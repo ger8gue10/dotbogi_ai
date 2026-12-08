@@ -475,6 +475,17 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+
+/* ============ AI 코치와 이어 하기 ============ */
+.coach{margin-top:14px;border:1px solid var(--gold);border-radius:14px;background:var(--paper);padding:16px 16px 14px;box-shadow:var(--shadow)}
+.coach .ch{font-size:15.5px;font-weight:700;color:var(--ink);display:flex;gap:8px;align-items:center}
+.coach .ch .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.coach .cs{font-size:14px;color:var(--ink-soft);line-height:1.65;margin-top:6px}
+.coach .btn{margin-top:12px;width:100%;background:var(--gold-soft);border-color:var(--gold)}
+.coach .cfirst{font-size:13px;color:var(--ink-faint);line-height:1.6;margin-top:8px}
+.coach .cfirst a,.coach .copen a{color:var(--gold-deep);font-weight:600}
+.coach .copen{font-size:14px;margin-top:8px}
+.coach .copen.is-hidden{display:none}
 </style>
 </head>
 <body>
@@ -488,6 +499,10 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 /* =====================================================================
    0. 기준 데이터
    ===================================================================== */
+/* AI 코치(제미나이 '돋보기-캔버스-코치' 스킬)로 이어 하기 */
+var COACH_SKILL_URL = "https://gemini.google.com/customize/skills/d/1TqC2NgDGDsNq-Hq-ogy9ZjkL_9SFjesc?usp=sharing";
+var GEMINI_URL = "https://gemini.google.com/app";
+
 var BR = {
   grow: {
     no: "1", track: "A", label: "현재 사업 성장",
@@ -1413,10 +1428,10 @@ function viewHome(){
         '<p class="ask">어떤 도움이 필요하신가요?</p>' +
       '</section>' +
       '<div class="branches">' + cards + '</div>' +
-      '<p class="home-note">한 단계에 질문 하나씩입니다. 9칸은 한 칸씩 묻고(6-1~6-9), 예시는 눈으로 참고만 하고 내 말로 적으면 됩니다. 끝까지 20분이면 충분합니다.</p>' +
+      '<p class="home-note">한 단계에 질문 하나씩입니다. 9칸은 한 칸씩 묻고(6-1~6-9), 예시는 눈으로 참고만 하고 내 말로 적으면 됩니다. 막히는 단계에서는 ‘AI 코치와 이어 하기’를 누르면 제미나이 돋보기 코치가 내 답을 이어받아 질문해 줍니다. 끝까지 20분이면 충분합니다.</p>' +
       '<p class="privacy">' +
         '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.2"/></svg>' +
-        '<span>입력한 내용은 이 브라우저에만 저장되고 밖으로 나가지 않습니다. 고객 이름·연락처·계약 금액은 적지 마세요.</span>' +
+        '<span>입력한 내용은 이 브라우저에만 저장됩니다. ‘AI 코치와 이어 하기’로 직접 붙여 넣을 때만 제미나이로 갑니다. 고객 이름·연락처·계약 금액은 적지 마세요.</span>' +
       '</p>' +
       footer() +
     '</main></div>';
@@ -1447,6 +1462,7 @@ function viewWizard(){
       '</div>' +
       '<div class="pbar" role="group" aria-label="단계 진행">' + dots + '</div>' +
       '<section class="stepwrap">' + stepBody(st) + '</section>' +
+      coachBlock(false) +
       '<p class="savenote" style="margin-top:10px">입력은 이 브라우저에 자동 저장됩니다. 위 눈금을 눌러 단계를 옮겨 갈 수 있습니다.</p>' +
     '</main></div>' +
     railWizard(steps, i);
@@ -2736,11 +2752,177 @@ function cellTable(){
   return '<div class="celltable">' + rows + '</div>';
 }
 
+/* =====================================================================
+   AI 코치와 이어 하기 — 지금까지 쓴 답 + 지금 단계를 복사하고 제미나이를 연다
+   ===================================================================== */
+function coachLine(label, v){
+  v = String(v == null ? "" : v).trim();
+  return v ? ("- " + label + ": " + v) : "";
+}
+function coachStepInfo(isFinal){
+  if (isFinal) return null;
+  var st = curStep();
+  if (!st) return null;
+  if (st.canvas){
+    var c = CANVAS[state.cellIdx];
+    return { id: "canvas", name: "⑥ 린 캔버스 9칸 중 " + c.no + " " + c.name, q: cellQ(c), mine: cellTouchedVal(c.id) ? cellAns(c.id) : "" };
+  }
+  if (st.decl) return { id: "decl", name: st.no + " " + st.name, q: DECLSTEP.q1, mine: (state.declA || "").trim() };
+  return { id: st.id, name: st.no + " " + st.name, q: qFor(st), mine: (state.ans[st.id] || "").trim() };
+}
+/* 학생용 돋보기 프롬프트 카드(2026-12-08)의 예시 원문 — 스킬이 없어도 AI가 예시를 지어내지 않게 함께 붙인다 */
+var COACH_EX = {
+  a1: [
+    "필라테스 원장이 “신규 회원을 더 모으고 싶다”에서 출발했다. 왜? → 돈을 더 벌고 싶어서. 그럼 뭐가 좋은데? → 지금보다 여유 있게 살 수 있어서. 그래서 상위 목표는 “덜 바쁘게 일하면서 수입은 늘리기”가 되었고, 당장 할 일은 광고·할인에서 '면접 2주 전 거북목 집중 프로그램'처럼 대상을 좁힌 고가 프로그램으로 바뀌었다.",
+    "향수 앱: “향수 매장용 AI 추천 앱 만들기”에서 출발했다. 왜? → 향수는 단가가 높아 하나만 더 팔려도 매장에 이익이 크니까. 그럼 뭐가 좋은데? → 직원이 모든 손님을 응대하지 못해도 매장이 팔 수 있으니까. 그래서 상위 목표는 “사장님이 매장에 없어도 손님이 고르고 결심하고 사게 만들기”가 되었고, 당장 할 일은 '멋진 앱 기능'에서 '이 한 줄을 이루는 질문·화면·제안서'로 바뀌었다."
+  ],
+  a2: [
+    "회사라면 계약된 것과 안된 것, 팔린 상품과 안 팔린 상품, 반응 좋은 광고와 나쁜 광고가 답안지다. 연애 코치라면 실제 연애로 이어진 대화와 끝나 버린 대화가, 캐스팅 디렉터라면 합격한 배우와 탈락한 배우의 프로필이 답안지다.",
+    "향수 앱: 손님인 척 향수 매장 약 27곳을 돌며 시향지 사진과 대화 녹음을 모았다. 향수를 사고 나오는 손님에게 구매 이유를 물었더니 “첫 향보다 잔향을 다시 맡아 보고 결정했다”는 답이 나왔다. 잘 파는 직원의 질문, 외국인 손님이 많다는 관찰도 답안지가 되었다."
+  ],
+  a3lens: [
+    "나무 10그루를 베라고 하면 도끼날을 더 잘 갈지만, 100그루를 베라고 하면 전기톱을 찾는다. 발표 자료를 1년 동안 준비하라면 폰트·디자인·효과까지 고민하지만, 10분 뒤에 발표하라면 가장 중요한 메시지 하나만 남긴다.",
+    "향수 앱: 매장 몇 곳이 아니라 수십 곳에 설치하는 것이 목표라면 발로 뛰는 방문 영업으로는 닿지 않는다. 창업자는 돌아보며, 먼저 온라인에 “나에게 맞는 향 찾기” 테스트를 열어 수백 명의 반응을 모으고 그 숫자로 사장님을 설득했어야 했다."
+  ],
+  a3: [
+    "루꼴라 피자 가게: 수많은 방법 중 “루꼴라 양을 두 배로” 하나였다. 루꼴라 피자를 시키는 사람은 루꼴라 때문에 시키기 때문이다. (협찬 메일은 “오래전부터 응원해 온 팬으로서의 구체적인 관심”이었다.)",
+    "향수 앱: 사장님 설득을 가른 딱 하나는 “상대(그 매장)의 이야기로 만든 제안”이었다(계약까지는 확인되지 않은 가설)."
+  ],
+  decl: [
+    "“좋은 사람 되기”는 너무 넓다. 하지만 “혼자 사는 어르신이 외롭지 않게 지낼 수 있는 서비스를 만든다”로 정하면, 어르신을 외롭지 않게 한 모든 행동이 답안지가 되고, 그 안에서 핵심 변수가 보이기 시작한다.",
+    "향수 앱: 고객의 상위 목표는 잘 찾았지만 계약으로 이어지지 못했다. 창업자가 꼽은 근본 원인은 향수가 좋아서가 아니라 돈과 인정을 원해서 시작했다는 점이었다. 고객의 상위 목표와 나의 상위 목표, 두 렌즈가 모두 맞아야 끝까지 간다."
+  ]
+};
+function coachPromptA(isFinal){
+  var A = state.ans, L = [];
+  var info = coachStepInfo(isFinal);
+  L.push("돋보기 캔버스 코치로 이어서 도와줘. 나는 뇌과학 경영 Ⅱ 수강생이고, 돋보기 미니앱(" + BR[state.branch].no + "번 " + BR[state.branch].label + ")에서 아래까지 적었어.");
+  L.push("");
+  var lines = [
+    coachLine("나와 일·풀고 싶은 문제", A.a0),
+    coachLine("상위 목표", A.a1),
+    coachLine("답안지(잘된 것·안된 것)", A.a2),
+    coachLine("10배 시야", A.a3lens),
+    coachLine("핵심 변수", A.a3)
+  ];
+  CANVAS.forEach(function(c){
+    if (cellTouchedVal(c.id)) lines.push(coachLine("린 캔버스 " + c.no + " " + c.name, cellAns(c.id)));
+  });
+  lines.push(coachLine("존재선언", state.declA));
+  lines = lines.filter(function(x){ return x; });
+  L.push("[내가 적은 답]");
+  if (lines.length) L.push.apply(L, lines); else L.push("- (아직 적은 답이 없음)");
+  L.push("");
+  if (info){
+    L.push("[지금 하는 단계]");
+    L.push(info.name + " — 미니앱 질문: “" + info.q + "”");
+    L.push("내 답: " + (info.mine || "(아직 못 씀 · 여기서 막혔어)"));
+    L.push("");
+    var ex = COACH_EX[info.id];
+    if (ex){
+      L.push("[이 단계 예시 — 수업 카드 원문]");
+      L.push("예시 ① " + ex[0]);
+      L.push("예시 ② " + ex[1]);
+      L.push("");
+    }
+    L.push("[부탁]");
+    L.push("- 이미 적은 단계는 다시 묻지 말고, 지금 단계부터 이어 줘.");
+    if (ex) L.push("- 위 예시 ①과 ② 향수 앱을 그대로 보여 줘. 예시를 새로 만들거나 바꾸지 마.");
+    else L.push("- 예시는 돋보기 캔버스 코치의 카드 예시 하나와 향수 앱 사례 하나만 써 줘. 해당하는 예시가 없으면 예시 없이 질문만 해 줘. 예시를 새로 지어내지 마.");
+    L.push("- 그다음 내 상황에 맞춘 질문을 딱 하나만 해 줘. 물음표 하나로 끝나는 한 문장으로.");
+    L.push("- 내 답이 있으면 질문 전에 그 답에서 약한 곳 하나만 짚어 줘.");
+  } else {
+    L.push("[지금 하는 단계]");
+    L.push("미니앱 단계를 끝까지 마쳤어.");
+    L.push("");
+    L.push("[부탁]");
+    L.push("- 위 답에서 비어 있거나 가장 약한 칸 하나부터 다듬어 줘. 질문은 한 번에 하나만.");
+    L.push("- 다 다듬으면 나의 상위 목표와 3분 피칭 초안으로 이어 줘.");
+  }
+  return L.join("\n");
+}
+function coachPromptB(isFinal){
+  var p = promptB();
+  var info = coachStepInfo(isFinal);
+  var start = info
+    ? ("지금 나는 " + info.name + " 단계에 있어. 미니앱 질문은 “" + info.q + "”이고, 내 답은 " + (info.mine ? "“" + info.mine + "”야" : "아직 없어") + ". 이미 적은 단계는 다시 묻지 말고, 이 단계부터 질문 하나만 해 줘.")
+    : "미니앱 단계를 끝까지 마쳤어. 위 답에서 가장 약한 곳 하나부터 질문 하나만 해 줘.";
+  var i = p.lastIndexOf("[시작]");
+  return (i >= 0 ? p.slice(0, i) : p + "\n\n") + "[시작]\n" + start;
+}
+function coachPrompt(isFinal){
+  return track() === "B" ? coachPromptB(isFinal) : coachPromptA(isFinal);
+}
+function coachBlock(isFinal){
+  var isB = track() === "B";
+  var head = isFinal ? "AI 코치와 이어서 다듬기" : "막히면 · AI 코치와 이어 하기";
+  var sub = isFinal
+    ? "지금까지 적은 답을 복사하고 제미나이를 엽니다. 입력창에 붙여 넣고 보내면, 약한 칸부터 질문 하나씩 이어 갑니다."
+    : "지금까지 적은 답과 이 단계 질문을 복사하고 제미나이를 엽니다. 입력창에 붙여 넣고(Ctrl+V · 휴대폰은 길게 눌러 붙여넣기) 보내면, " + (isB ? "질문 하나씩 이어 갑니다." : "예시 두 개와 질문 하나로 이어 갑니다.");
+  var first = isB ? "" :
+    '<p class="cfirst">처음 한 번만: <a href="' + COACH_SKILL_URL + '" target="_blank" rel="noopener">돋보기 캔버스 코치 스킬 추가하기</a> — 구글 계정으로 제미나이에 로그인한 뒤 ‘추가’를 누르면, 다음부터는 버튼만 누르면 됩니다.</p>';
+  return '<section class="coach" aria-label="AI 코치와 이어 하기">' +
+    '<p class="ch"><span class="dot" aria-hidden="true"></span>' + head + '</p>' +
+    '<p class="cs">' + sub + '</p>' +
+    '<button class="btn small" type="button" data-coach="' + (isFinal ? "final" : "step") + '">답 복사하고 제미나이 열기</button>' +
+    '<p class="copystat" id="coachStat" role="status"></p>' +
+    '<p class="copen is-hidden" id="coachOpen"><a href="' + GEMINI_URL + '" target="_blank" rel="noopener">제미나이 열기 →</a></p>' +
+    '<div class="fallback is-hidden" id="fallbackC"></div>' +
+    first +
+  '</section>';
+}
+function coachGo(isFinal){
+  var text = coachPrompt(isFinal);
+  var stat = document.getElementById("coachStat");
+  var ok = false;
+  try {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+  } catch(e){ ok = false; }
+  var openP = document.getElementById("coachOpen");
+  var box0 = document.getElementById("fallbackC");
+  if (ok){
+    if (stat) stat.textContent = "복사했습니다. 열린 제미나이 입력창에 붙여 넣고 보내세요.";
+    if (box0){ box0.className = "fallback is-hidden"; box0.innerHTML = ""; }
+    try { window.open(GEMINI_URL, "_blank", "noopener"); } catch(e){}
+    if (openP) openP.classList.remove("is-hidden");
+    return;
+  }
+  /* 예전 복사 방식이 막힌 브라우저 — 새 방식으로 한 번 더 시도하고, 열기는 링크로 */
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      if (stat) stat.textContent = "복사했습니다. 아래 ‘제미나이 열기’를 눌러 입력창에 붙여 넣고 보내세요.";
+      if (openP) openP.classList.remove("is-hidden");
+    }, function(){ coachFallback(text); });
+    return;
+  }
+  coachFallback(text);
+}
+function coachFallback(text){
+  var stat = document.getElementById("coachStat");
+  var openP = document.getElementById("coachOpen");
+  if (stat) stat.textContent = "이 화면에서는 자동 복사가 막혀 있습니다. 아래 칸을 전체 선택해 복사한 뒤, ‘제미나이 열기’를 눌러 붙여 넣으세요.";
+  var box = document.getElementById("fallbackC");
+  if (box){
+    box.className = "fallback";
+    box.innerHTML = '<textarea class="rinput small" id="fallbackTextC" readonly aria-label="복사할 내용">' + esc(text) + '</textarea>' +
+      '<button class="btn small ghost" type="button" id="fallbackSelC">전체 선택</button>';
+    var fta = document.getElementById("fallbackTextC"), fsel = document.getElementById("fallbackSelC");
+    if (fsel && fta) fsel.addEventListener("click", function(){ try { fta.focus(); fta.select(); fta.setSelectionRange(0, fta.value.length); } catch(e){} });
+  }
+  if (openP) openP.classList.remove("is-hidden");
+}
+
 function moreBlock(){
   var isB = track() === "B";
   var p = isB ? promptB() : promptA();
-  return '<details class="more"><summary>AI 코치에게 이어서 맡기기 (선택)</summary>' +
-    '<div class="morebody"><p class="soft" style="margin-top:0">아래를 그대로 복사해 ChatGPT·Gemini에 붙여 넣으면, 지금까지의 답을 들고 ' +
+  return coachBlock(true) + '<details class="more"><summary>다른 AI(챗GPT 등)에 붙여 넣을 긴 지시문 (선택)</summary>' +
+    '<div class="morebody"><p class="soft" style="margin-top:0">스킬 없이 다른 AI를 쓸 때는 아래를 그대로 복사해 붙여 넣으면, 지금까지의 답을 들고 ' +
     (isB ? '관계·성장 코칭을 이어 갑니다.' : '9칸 캔버스를 한 칸씩 완성합니다.') + '</p>' +
     '<pre class="prompt" id="promptBox">' + esc(p) + '</pre>' +
     '<button class="btn small" type="button" id="copyPrompt">프롬프트 복사</button>' +
@@ -3377,6 +3559,10 @@ function wire(){
 
   Array.prototype.forEach.call(app.querySelectorAll("[data-copy]"), function(b){
     b.addEventListener("click", function(){ copyText(buildText(), document.getElementById("copyStat")); });
+  });
+
+  Array.prototype.forEach.call(app.querySelectorAll("[data-coach]"), function(b){
+    b.addEventListener("click", function(){ coachGo(b.getAttribute("data-coach") === "final"); });
   });
 
   var cp = document.getElementById("copyPrompt");
