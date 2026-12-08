@@ -1492,7 +1492,7 @@ function viewWizard(){
 }
 
 function wtagOf(st, i){
-  if (st.canvas) return '<b>' + (i+1) + '-' + (state.cellIdx + 1) + '</b> / 9';
+  if (st.canvas) return '<b>' + (i + 1) + '</b> / ' + totalSteps() + ' · 9칸 중 ' + (state.cellIdx + 1) + '번째';
   return '<b>' + (i + 1) + '</b> / ' + totalSteps();
 }
 
@@ -1662,7 +1662,7 @@ function schemaRecoInner(text){
   }
   var cands = schemaCandidates(t);
   if (!cands.length){
-    h += '<p class="schask">이번 문장에서는 뚜렷한 핵심 표현을 찾지 못했습니다. 아래 ‘참고 · 5가지 영역과 18가지 스키마’ 표에서 직접 골라 보셔도 좋습니다.</p>';
+    h += '<p class="schask">이번 문장에서는 뚜렷한 핵심 표현을 찾지 못했습니다. 위에 펼친 ‘참고 · 5가지 영역과 18가지 스키마’ 표에서 직접 골라 보셔도 좋습니다.</p>';
     return h;
   }
   h += '<div class="schchips">';
@@ -1841,7 +1841,7 @@ var SLOT_META = {
   act:    { label:"선택",           ph:"조언부터 하지 않고 먼저 물어보고 필요한 것 하나를 해 주기" },
   who:    { label:"누구",           ph:"잠 못 드는 중년" },
   what:   { label:"무엇",           ph:"다시 푹 자는 하루를 돌려주기" },
-  with:   { label:"누구와",         ph:"고객" },
+  with:   { label:"함께하는 사람",  ph:"고객" },
   how:    { label:"어떤 방식으로",  ph:"끝까지 들어 주는 방식으로" },
   become: { label:"어떤 사람",      ph:"믿고 기대는 사람" }
 };
@@ -1871,7 +1871,7 @@ function condTail(s){
 }
 function objTail(s){
   var t = String(s || "").trim();
-  if (!t) return "을(를)";
+  if (!t) return "을";
   if (/[을를]$/.test(t)) return "";
   if (/[이가]$/.test(t)) return "";
   return eul(t);
@@ -1879,7 +1879,7 @@ function objTail(s){
 /* ‘…하기’로 끝나면 조사 없이 서술어가 바로 붙는다 — 해 주기 + 한다 */
 function verbTail(s){
   var t = String(s || "").trim();
-  if (!t) return "을(를)";
+  if (!t) return "";
   if (gerundStem(t)) return "";
   return objTail(t);
 }
@@ -1986,7 +1986,7 @@ function slotFieldHTML(k){
 }
 function valPhraseHTML(){
   var V = valueWordOf();
-  return V ? ('‘' + esc(V) + '’' + eul(V)) : '‘가치’을(를)';
+  return V ? ('‘' + esc(V) + '’' + eul(V)) : '‘가치’를';
 }
 function sameSentence(a, b){
   var x = String(a || "").replace(/[.。!?]/g, "").trim();
@@ -2034,14 +2034,14 @@ function relationSlotBlock(){
   var S = slotsOf(), V = valueWordOf();
   var h = "";
   h += '<div class="mline"><p class="stag" style="margin-top:0">9강 · 빈칸으로 적기</p>';
-  h += '<p class="q2">나는 (누구와) 와(과) (어떤 방식으로) 함께하며, (어떤 사람)이(가) 된다</p>';
+  h += '<p class="q2">나는 (누구)와 (어떤 방식으로) 함께하며, (어떤 사람)이 된다</p>';
   h += '<p class="hint">세 칸을 채우면 아래 <b>내 답</b>이 한 줄로 완성됩니다. 바로 적어도 됩니다 — 직접 고치면 그때부터 그 문장을 그대로 씁니다.</p>';
   h += '<div class="slotcard">';
   h += '<div class="slotrow"><span class="pre">나는</span>' + slotFieldHTML("with") +
-       '<span class="post"><span class="par" data-part="with">' + (slotOf(S, "with") ? gwa(slotOf(S, "with")) : "와(과)") + '</span></span></div>';
+       '<span class="post"><span class="par" data-part="with">' + (slotOf(S, "with") ? gwa(slotOf(S, "with")) : "과") + '</span></span></div>';
   h += '<div class="slotrow">' + slotFieldHTML("how") + '<span class="post">함께하며,</span></div>';
   h += '<div class="slotrow">' + slotFieldHTML("become") +
-       '<span class="post"><span class="par" data-part="become">' + (slotOf(S, "become") ? josa(slotOf(S, "become"), "이", "가") : "이(가)") + '</span> 된다.</span></div>';
+       '<span class="post"><span class="par" data-part="become">' + (slotOf(S, "become") ? josa(slotOf(S, "become"), "이", "가") : "이") + '</span> 된다.</span></div>';
   h += '</div>';
   h += lineHTML("line4", composeRelation(S, V), "세 칸을 채우면 여기에 관계 한 줄이 완성됩니다.");
   h += '</div>';
@@ -2343,10 +2343,10 @@ function declMapBlock(){
   h += '<div class="vmrow"><p class="vmlab">④ 관계 한 줄<em>9강 · 나는 …와, … 함께하며, …가 된다</em></p>';
   h += '<div class="slotcard">';
   h += '<div class="slotrow"><span class="pre">나는</span>' + slotFieldHTML("with") +
-       '<span class="post"><span class="par" data-part="with">' + (slotOf(S, "with") ? gwa(slotOf(S, "with")) : "와(과)") + '</span></span></div>';
+       '<span class="post"><span class="par" data-part="with">' + (slotOf(S, "with") ? gwa(slotOf(S, "with")) : "과") + '</span></span></div>';
   h += '<div class="slotrow">' + slotFieldHTML("how") + '<span class="post">함께하며,</span></div>';
   h += '<div class="slotrow">' + slotFieldHTML("become") +
-       '<span class="post"><span class="par" data-part="become">' + (slotOf(S, "become") ? josa(slotOf(S, "become"), "이", "가") : "이(가)") + '</span> 된다.</span></div>';
+       '<span class="post"><span class="par" data-part="become">' + (slotOf(S, "become") ? josa(slotOf(S, "become"), "이", "가") : "이") + '</span> 된다.</span></div>';
   h += '</div>';
   var line4 = composeRelation(S, V);
   var exLine4 = relationExampleText(exampleWord);
@@ -2382,8 +2382,8 @@ function refreshSlotUI(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-cond="scene"]'), function(el){ el.textContent = condTail(scene); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-part="act"]'), function(el){ el.textContent = verbTail(act); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-part="what"]'), function(el){ el.textContent = verbTail(what); });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-part="with"]'), function(el){ el.textContent = wth ? gwa(wth) : "와(과)"; });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-part="become"]'), function(el){ el.textContent = bcm ? josa(bcm, "이", "가") : "이(가)"; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-part="with"]'), function(el){ el.textContent = wth ? gwa(wth) : "과"; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-part="become"]'), function(el){ el.textContent = bcm ? josa(bcm, "이", "가") : "이"; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-val]'), function(el){ el.innerHTML = valPhraseHTML(); });
 
   var vm1 = document.getElementById("vm1");
@@ -2618,7 +2618,6 @@ function declBody(){
   h += '<h2 class="sname">존재선언</h2>';
   h += '<p class="q">' + esc(DECLSTEP.q1) + '</p>';
   h += whyDecl();
-  h += declMapBlock();
 
   h += '<div class="qblock">';
   h += '<p class="flabel" style="margin-top:0">최종 존재선언 <span class="lblnote">· 빈칸을 채우면 자동으로 완성 · 직접 고친 문장은 그대로 둡니다</span></p>';
@@ -2627,6 +2626,9 @@ function declBody(){
     '<button class="btn small ghost" type="button" data-redecl="1">빈칸에 맞춰 다시 만들기</button></div>';
   h += '<p class="savenote" style="margin-top:6px">9강 예 — ' + esc(DECL_FALLBACK_EX) + '</p>';
   h += '</div>';
+  var mapOpen = hasAnySlot(slotsOf()) || !!(state.valueA || "").trim();
+  h += '<details class="more declmore"' + (mapOpen ? ' open' : '') + '><summary>막히면 · 빈칸 네 줄로 만들어 보기 (8·9강 가치 · 선택 · 의미 · 관계)</summary>' +
+    '<div class="morebody">' + declMapBlock().replace('아래 <b>최종 존재선언</b>', '위 <b>최종 존재선언</b>') + '</div></details>';
 
   var nextLabel = (curIdx() >= lastIdx()) ? "정리 만들기" : "다음 단계";
   h += '<div class="wacts">' +
@@ -3496,6 +3498,8 @@ function wire(){
     if (st.id === "b2"){
       var box = document.getElementById("schReco");
       if (box) box.innerHTML = schemaRecoInner(ans.value);
+      var sref = document.querySelector(".schemaref");
+      if (sref && normKo(ans.value).length >= 6 && !schemaMatches(ans.value).length) sref.open = true;
     }
     /* ④ 관계 한 줄 — 직접 고치면 그때부터 빈칸이 덮어쓰지 않는다 */
     if (st.id === "b4"){
