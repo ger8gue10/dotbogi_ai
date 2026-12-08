@@ -1024,10 +1024,16 @@ function phFor(st){
 function exList(st, extra){
   var src = extra ? st.extra.ex : st.ex;
   var list = Array.isArray(src) ? src : (src[state.branch] || []);
-  return list.map(function(item){
+  var out = list.map(function(item){
     if (typeof item === "string") return { text:item, cells:null };
     return item;
   });
+  /* 가치 카드판 단계 — 고른 단어가 있으면 메인 예시문도 그 단어로 조합한 문장을 쓴다 */
+  if (!extra && st && st.vboard && out.length){
+    var w = (state.valueB || "").trim();
+    if (w) out[0] = { text: b3MainExampleText(w), cells: null };
+  }
+  return out;
 }
 /* 9칸 한 칸 */
 function cellQ(c){
@@ -1208,6 +1214,31 @@ function valueBoard(){
   return h;
 }
 
+/* 고른 가치 단어를 메인 예시문에 바로 조합한다 — 영역별 두 번째 문장 */
+var VALUE_TAIL = {
+  "자기주도": "내가 고른 기준을 분명히 말하고, 남이 정한 속도보다 내 속도로 움직이는 사람이요.",
+  "자극":     "익숙한 길에 머물지 않고, 한 번쯤 새로 나서 보는 사람이요.",
+  "쾌락":     "일이 몰려도 조급해하지 않고, 지금 이 순간을 누릴 줄 아는 사람이요.",
+  "성취":     "어제보다 한 걸음 더 나아지려고 매일 조금씩 애쓰는 사람이요.",
+  "권력":     "내가 맡은 몫을 분명히 말하고, 끝까지 감당하는 사람이요.",
+  "안전":     "무리해서 달리기보다, 나와 곁의 사람이 오래 갈 수 있게 살피는 사람이요.",
+  "순응":     "내 말과 태도를 가볍게 하지 않는 사람이요.",
+  "전통":     "당연하게 여기지 않고, 받은 것을 오래 기억하는 사람이요.",
+  "박애":     "상대의 사정을 먼저 헤아리고, 힘들 때 곁을 지켜 주는 사람이요.",
+  "보편주의": "편한 쪽이 아니라 바른 쪽에 서려고 애쓰는 사람이요."
+};
+function valueAreaOf(w){
+  var t = String(w || "").trim();
+  for (var i = 0; i < VALUE_AREAS.length; i++){
+    if (VALUE_AREAS[i].words.indexOf(t) >= 0) return VALUE_AREAS[i].name;
+  }
+  return "";
+}
+/* ‘책임’을 / ‘자율’을 — 받침에 따라 조사가 붙는다 */
+function b3MainExampleText(w){
+  var tail = VALUE_TAIL[valueAreaOf(w)] || "이 가치를 말로도 행동으로도 드러내는 사람이요.";
+  return "가까운 사람 앞에서 ‘" + w + "’" + eul(w) + " 끝까지 지키는 사람이고 싶어요. 좋은 사람처럼 보이기보다, " + tail;
+}
 function hlineExampleText(){
   var v = (state.valueB || "").trim() || "신뢰";
   return "만약 마감이 겹친 요청이 오면, 나는 " + v + eul(v) + " 위해 가능한 날짜를 먼저 말한다.";
@@ -1242,7 +1273,7 @@ function stepBody(st){
   h += guideBox(st.hint);
   if (st.refbox) h += schemaRef();
   if (st.vboard) h += valueBoard();
-  h += '<div data-ex="main">' + exOne(exs[0], val) + '</div>';
+  h += '<div data-ex="main">' + exOne(exs[0], val, st.vboard ? "exmain" : "") + '</div>';
   h += '<p class="flabel">내 답 · 직접 적기</p>';
   h += '<textarea class="ans" id="ans" rows="5" aria-label="' + esc(st.name) + ' 답" placeholder="' + esc(phFor(st)) + '">' + esc(val) + '</textarea>';
 
@@ -1337,12 +1368,12 @@ function whyBox(folded){
     '<div class="whybody">' + body + '</div></details>';
 }
 /* 예시는 하나만 보여 주고, 원하면 눌러서 채운다 */
-function exOne(e, val){
+function exOne(e, val, id){
   if (!e) return "";
   var on = !!(val.trim() && val.trim() === e.text.trim());
   return '<div class="exbox">' +
     '<p class="exlabel">예시</p>' +
-    '<p class="extext">' + nl2br(e.text) + '</p>' +
+    '<p class="extext"' + (id ? ' id="' + id + '"' : '') + '>' + nl2br(e.text) + '</p>' +
     '<button class="exbtn" type="button" data-ex="0" aria-pressed="' + (on ? "true" : "false") + '">' +
       '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 L6.2 11.7 L13 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '이 예시로 채워 보기</button>' +
@@ -1842,6 +1873,13 @@ function syncValueUI(keepOwn){
   if (sum) sum.innerHTML = valueSummary();
   var own = document.getElementById("vown");
   if (own && !keepOwn) own.value = isBoardWord(cur) ? "" : cur;
+  /* 메인 예시문도 고른 단어로 바로 바뀐다 (직접 적는 칸은 그대로 둔다) */
+  var mex = document.getElementById("exmain");
+  if (mex){
+    var mlist = exList(curStep());
+    mex.innerHTML = nl2br(cur ? b3MainExampleText(cur) : ((mlist[0] && mlist[0].text) || ""));
+  }
+  syncExUI();
   var hex = document.getElementById("hex");
   if (hex) hex.textContent = hlineExampleText();
   var hb = document.querySelector("[data-hfill]");
