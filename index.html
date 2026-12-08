@@ -1101,6 +1101,17 @@ function load(){
 
   migrateOldCanvas();
 
+  /* 자동 초안이 그대로 남은 칸(학생이 안 고친 칸)은 '안 고침'으로 표시해 둔다.
+     예전 판이 ⑤ 핵심 변수를 ⑧ 핵심 지표에 옮겨 넣은 초안은 비운다(지표는 숫자여야 한다). */
+  CANVAS.forEach(function(c){
+    if (sget(K.cellTouched + c.id) === "1") return;
+    var cur = String(state.ans[c.id] || "").trim();
+    if (!cur) return;
+    if (c.id === "c8" && cur === String(state.ans.a3 || "").trim()){ state.ans.c8 = ""; sset(K.ans + "c8", ""); sset(K.cellTouched + "c8", ""); return; }
+    var src = CANVAS_PREFILL[c.id];
+    if (src && cur === String(state.ans[src] || "").trim()) sset(K.cellTouched + c.id, "");
+  });
+
   /* 9칸 — 사용자가 고친 칸은 그대로 두고, 아직 안 고친 칸만 앞 단계 답으로 초안을 채운다 */
   state.cellTouched = {};
   CANVAS.forEach(function(c){
@@ -1200,7 +1211,8 @@ function setCellTouched(id, on){
 }
 var CUSTOMER_RE = /([^.。!?\n]{0,30}(?:20대|30대|40대|50대|60대|여성|남성|직장인|사장님|자영업|주부|엄마|아빠|대학생|학생|간호사|선생님|대표님|1인 사업|1인 기업)[^.。!?\n]{0,30})/;
 /* 9칸 자동 채우기 — 앞 단계에서 같은 뜻으로 이미 답한 칸만 옮겨 둔다(학생이 고치면 그 뒤로는 덮지 않음) */
-var CANVAS_PREFILL = { c1:"a0", c3:"a1", c4:"a3lens", c8:"a3" };
+/* ⑧ 핵심 지표는 숫자여야 하므로 ⑤ 핵심 변수(말)를 옮기지 않는다 — 옆 참고에서 숫자로 바꾸게 한다 */
+var CANVAS_PREFILL = { c1:"a0", c3:"a1", c4:"a3lens" };
 function canvasDraft(id){
   var src = CANVAS_PREFILL[id];
   return src ? String(state.ans[src] || "").trim() : "";
@@ -1229,6 +1241,7 @@ function syncCanvasDrafts(){
     if (String(state.ans[c.id] || "").trim() === d) return;
     state.ans[c.id] = d;
     sset(K.ans + c.id, d);
+    sset(K.cellTouched + c.id, "");
   });
 }
 /* ⑦ 존재선언 — 단계 입력창(declA)을 기존 저장키에 연결 */
@@ -2461,7 +2474,7 @@ var CANVAS_REFS = {
   c3: { ids:["a1","a3"], note:"상위 목표는 ‘내가’ 원하는 것이고, 가치 제안은 ‘고객이’ 다른 곳 대신 나를 고르는 이유입니다." },
   c4: { ids:["a3","a3lens"], note:"핵심 변수를 건드리는 가장 작은 것 하나면 됩니다." },
   c5: { ids:["a2"], note:"답안지에서 잘된 고객은 어디서, 누구를 통해 왔나요?" },
-  c8: { ids:["a3"], note:"핵심 변수를 이번 달에 셀 수 있는 숫자로 바꾸면 핵심 지표가 됩니다." },
+  c8: { ids:["a3"], note:"지표는 숫자입니다. 위 핵심 변수가 잘되고 있는지 이번 달에 셀 수 있는 숫자로 바꿔 적습니다. 예: ‘신뢰감’ → ‘상담 뒤 소개해 준 고객 수(월)’." },
   c9: { ids:["a2"], note:"답안지처럼 쌓아 온 기록·관계·이력이 우위가 됩니다." }
 };
 var REF_LABEL = { a0:"① 나와 일", a1:"② 상위 목표", a2:"③ 답안지", a3lens:"④ 10배 시야", a3:"⑤ 핵심 변수" };
