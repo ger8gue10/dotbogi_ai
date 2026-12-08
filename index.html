@@ -1710,7 +1710,7 @@ function hlineBlock(){
   h += '<div class="slotrow"><span class="pre">나는 <span data-val="1">' + valPhraseHTML() + '</span> 위해</span>' + slotFieldHTML("act") +
        '<span class="post"><span class="par" data-part="act">' + verbTail(slotOf(S, "act")) + '</span> 한다.</span></div>';
   h += '</div>';
-  h += lineHTML("hlineLine", composeHline(S, V), "두 칸을 채우면 여기에 선택 한 줄이 완성됩니다.");
+  h += lineHTML("line2", composeHline(S, V), "두 칸을 채우면 여기에 선택 한 줄이 완성됩니다.");
   h += '<div class="exbox"><p class="exlabel">예시</p>' +
     '<p class="extext" id="hex">' + esc(hlineExampleText()) + '</p></div>';
   h += '<p class="savenote" style="margin-top:8px">완성된 이 한 문장이 H칸에서 고쳐 쓴 새 가설입니다. 반응(“또 다 떠맡았다”)이 올라오면, 미리 정해 둔 이 한 줄이 응답의 자리를 만들어 줍니다.</p></div>';
@@ -1906,7 +1906,7 @@ function sameSentence(a, b){
   return !!x && x === y;
 }
 function lineHTML(id, text, emptyMsg){
-  return '<p class="vmline' + (text ? '' : ' empty') + '" id="' + id + '">' +
+  return '<p class="vmline' + (text ? '' : ' empty') + '" id="' + id + '" data-empty="' + esc(emptyMsg) + '">' +
     esc(text || emptyMsg) + '</p>';
 }
 
@@ -1934,7 +1934,7 @@ function meaningBlock(){
   h += '<div class="slotrow">' + slotFieldHTML("what") +
        '<span class="post"><span class="par" data-part="what">' + verbTail(slotOf(S, "what")) + '</span> 한다.</span></div>';
   h += '</div>';
-  h += lineHTML("meaningLine", composeMeaning(S, V), "두 칸을 채우면 여기에 의미 한 문장이 완성됩니다.");
+  h += lineHTML("line3", composeMeaning(S, V), "두 칸을 채우면 여기에 의미 한 문장이 완성됩니다.");
   h += '<div class="exbox"><p class="exlabel">예시</p>' +
     '<p class="extext" id="mex">' + nl2br(draft) + '</p></div>';
   h += '<p class="savenote" style="margin-top:8px">가치 카드판에서 단어를 바꾸면 위 예시도 그 단어로 바뀝니다.</p></div>';
@@ -2317,7 +2317,8 @@ function refreshSlotUI(){
 function fillLine(id, text, emptyMsg){
   var el = document.getElementById(id);
   if (!el) return;
-  el.textContent = text || emptyMsg;
+  var em = el.getAttribute ? (el.getAttribute("data-empty") || emptyMsg) : emptyMsg;
+  el.textContent = text || em;
   if (text) el.classList.remove("empty"); else el.classList.add("empty");
 }
 /* 예전 이름 — 가치 단어가 바뀌면 빈칸 줄·예시를 다시 칠한다 */
