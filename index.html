@@ -217,16 +217,8 @@ h1 .thin{font-weight:400;color:var(--gold-deep)}
 .whyfold[open] summary::after{content:"▴"}
 .whyfold .whybody{padding:0 15px 14px}
 .whyfold .whybody .wtxt:first-child{margin-top:2px}
-.exbox{margin-top:16px;border:1px dashed var(--line-strong);border-radius:11px;padding:12px 14px 11px}
+.exbox{margin-top:16px;border:1px dashed var(--line-strong);border-radius:11px;padding:12px 14px 13px}
 .exbox .extext{font-size:15px;line-height:1.7;color:var(--ink-soft);margin-top:6px;white-space:pre-wrap}
-.exbtn{
-  display:inline-flex;align-items:center;gap:6px;margin-top:11px;background:var(--paper-2);
-  border:1px solid var(--line);border-radius:9px;padding:10px 13px;font-size:14.5px;font-weight:600;
-  color:var(--ink);cursor:pointer;transition:.16s;
-}
-.exbtn:active{transform:scale(.99)}
-.exbtn[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-deep)}
-.exbtn svg{flex:0 0 15px}
 
 textarea.ans{
   width:100%;margin-top:8px;background:var(--field-bg);color:var(--ink);
@@ -1259,7 +1251,7 @@ function viewHome(){
         '<p class="ask">어떤 도움이 필요하신가요?</p>' +
       '</section>' +
       '<div class="branches">' + cards + '</div>' +
-      '<p class="home-note">한 단계에 질문 하나씩입니다. 9칸은 한 칸씩 묻고(6-1~6-9), 예시를 눌러 답해도 되고 내 말로 적어도 됩니다. 끝까지 20분이면 충분합니다.</p>' +
+      '<p class="home-note">한 단계에 질문 하나씩입니다. 9칸은 한 칸씩 묻고(6-1~6-9), 예시는 눈으로 참고만 하고 내 말로 적으면 됩니다. 끝까지 20분이면 충분합니다.</p>' +
       '<p class="privacy">' +
         '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.2"/></svg>' +
         '<span>입력한 내용은 이 브라우저에만 저장되고 밖으로 나가지 않습니다. 고객 이름·연락처·계약 금액은 적지 마세요.</span>' +
@@ -1599,9 +1591,7 @@ function hlineBlock(){
   h += '<p class="hint">2단계(D칸)에서 발견한 오래된 규칙 가설을 지우지 않고 그대로 둔 채, 그 사이에 틈을 내어 H칸에서 새로운 선택 한 줄(가설 수정)로 고쳐 쓰는 자리입니다. ‘만약 (어떤 장면)이면, 나는 (고른 가치)를 위해 (오늘 할 수 있는 행동)을 한다’로 적어 보세요.</p>';
   h += guideBox("2단계(D칸)에서 발견한 반복 패턴과 그 밑의 문장(예: ‘내가 참으면 관계가 유지된다’)은 지우지 말고 그대로 둡니다 — 그 사이에 틈을 내고, 새 칸을 만들지 않고 그 규칙 한 줄만 H칸에서 고쳐 씁니다. 불안을 피하면 반응(익숙한 규칙이 대신 고름)이고, 마주하면 응답(내가 고름)입니다. 이 문장은 규칙이 고르기 전에 내가 먼저 정해 두는 응답입니다. 요령은 셋 — 장면은 눈에 보이게, 행동은 오늘 할 수 있는 것으로, 가치는 한 단어로. 열다섯 단어 안쪽이면 외워집니다.");
   h += '<div class="exbox"><p class="exlabel">예시</p>' +
-    '<p class="extext" id="hex">' + esc(hlineExampleText()) + '</p>' +
-    '<button class="exbtn" type="button" data-hfill="1" aria-pressed="' + (v.trim() && v.trim() === hlineExampleText().trim() ? "true" : "false") + '">' +
-      CHECK_SVG + '이 예시로 채워 보기</button></div>';
+    '<p class="extext" id="hex">' + esc(hlineExampleText()) + '</p></div>';
   h += '<p class="flabel">내 답 · 직접 적기</p>';
   h += '<textarea class="ans" id="hlineB" rows="3" aria-label="7강 선택 한 줄(H칸 가설 수정 · 틈 만들기)" placeholder="예: 만약 마감이 겹친 요청이 오면, 나는 신뢰를 위해 가능한 날짜를 먼저 말한다">' + esc(v) + '</textarea>';
   h += '<p class="savenote" style="margin-top:8px">이 한 문장이 H칸에서 고쳐 쓴 새 가설입니다. 반응(“또 다 떠맡았다”)이 올라오면, 미리 정해 둔 이 한 줄이 응답의 자리를 만들어 줍니다.</p></div>';
@@ -1620,15 +1610,12 @@ function meaningDraftB(){
 function meaningBlock(){
   var v = (state.meaningB || "");
   var draft = meaningDraftB() || "나는 ‘신뢰’를 위해, 곁에 있는 사람에게, 내가 아는 것을 먼저 말한다.";
-  var on = !!(v.trim() && v.trim() === draft.trim());
   var h = "";
   h += '<div class="mline"><p class="stag" style="margin-top:0">8강 · 의미 한 문장</p>';
   h += '<p class="q2">나는 (가치)를 위해, (누구)에게, (무엇)을 하나요?</p>';
   h += '<p class="hint">8강 「의미경영」의 문장입니다. 위에서 고른 가치 단어를 가운데 두고, 그 가치가 향하는 사람과 실제로 하는 일을 한 문장에 담아 보세요. 여기 적은 한 문장이 마지막 존재선언 초안의 재료가 됩니다.</p>';
   h += '<div class="exbox"><p class="exlabel">예시</p>' +
-    '<p class="extext" id="mex">' + nl2br(draft) + '</p>' +
-    '<button class="exbtn" type="button" data-mfill="1" aria-pressed="' + (on ? "true" : "false") + '">' +
-      CHECK_SVG + '이 예시로 채워 보기</button></div>';
+    '<p class="extext" id="mex">' + nl2br(draft) + '</p></div>';
   h += '<p class="flabel">내 답 · 직접 적기</p>';
   h += '<textarea class="ans" id="meaningB" rows="3" aria-label="8강 의미 한 문장" placeholder="예: 나는 ‘신뢰’를 위해, 함께 일하는 동료에게, 어려운 말을 먼저 꺼낸다">' + esc(v) + '</textarea>';
   h += '<p class="savenote" style="margin-top:8px">가치 카드판에서 단어를 바꾸면 위 예시도 그 단어로 바뀝니다.</p></div>';
@@ -1793,7 +1780,7 @@ function stepBody(st){
   h += guideBox(st.hint);
   if (st.refbox) h += schemaRef();
   if (st.vboard) h += valueBoard();
-  h += '<div data-ex="main">' + exOne(exs[0], val, st.vboard ? "exmain" : "") + '</div>';
+  h += '<div data-ex="main">' + exOne(exs[0], st.vboard ? "exmain" : "") + '</div>';
   h += '<p class="flabel">내 답 · 직접 적기</p>';
   h += '<textarea class="ans" id="ans" rows="5" aria-label="' + esc(st.name) + ' 답" placeholder="' + esc(phFor(st)) + '">' + esc(val) + '</textarea>';
   /* 2단계 — 핵심 표현으로 18가지 스키마 중 가까운 후보를 실시간으로 */
@@ -1835,7 +1822,7 @@ function canvasBody(){
   h += '<p class="q2" style="margin-top:10px">' + esc(cellQ(c)) + '</p>';
   h += guideBox(cellHint(c));
 
-  h += '<div data-ex="main">' + exOne(exs[0], val) + '</div>';
+  h += '<div data-ex="main">' + exOne(exs[0]) + '</div>';
   h += '<p class="flabel">내 답 · 직접 적기</p>';
   h += '<textarea class="ans" id="ans" rows="5" aria-label="' + esc(c.no + ' ' + c.name) + ' 답" placeholder="' + esc(cellPh(c)) + '">' + esc(val) + '</textarea>';
 
@@ -1890,7 +1877,7 @@ function whyBox(folded){
   return '<details class="why whyfold"><summary>린 캔버스 9칸이란 — 왜 쓰고, 어디에 쓰나</summary>' +
     '<div class="whybody">' + body + '</div></details>';
 }
-/* 예시는 하나만 보여 주고, 원하면 눌러서 채운다 */
+/* 예시는 하나만 보여 주고, 학생은 입력창에 직접 적는다 */
 function ctxNote(txt){
   var t = String(state.ans.a0 || "").trim();
   if (!t) return "";
@@ -1899,15 +1886,11 @@ function ctxNote(txt){
   if (String(txt || "").indexOf(w) < 0) return "";
   return '<span class="ctxnote"> · ①에서 적으신 ‘' + esc(w) + '’' + eul(w) + ' 반영</span>';
 }
-function exOne(e, val, id){
+function exOne(e, id){
   if (!e) return "";
-  var on = !!(val.trim() && val.trim() === e.text.trim());
   return '<div class="exbox">' +
     '<p class="exlabel">예시' + ctxNote(e.text) + '</p>' +
     '<p class="extext"' + (id ? ' id="' + id + '"' : '') + '>' + nl2br(e.text) + '</p>' +
-    '<button class="exbtn" type="button" data-ex="0" aria-pressed="' + (on ? "true" : "false") + '">' +
-      '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 L6.2 11.7 L13 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '이 예시로 채워 보기</button>' +
     '</div>';
 }
 
@@ -1917,29 +1900,23 @@ function extraBlock(extra, mainVal){
   return '<div class="extra' + hidden + '" id="extra">' +
     '<p class="flabel">' + esc(extra.label) + '</p>' +
     '<p class="q2">' + esc(extra.q) + '</p>' +
-    '<div data-ex="extra">' + exOne(exList({extra:extra}, true)[0], v) + '</div>' +
+    '<div data-ex="extra">' + exOne(exList({extra:extra}, true)[0]) + '</div>' +
     '<p class="flabel">내 답 · 직접 적기</p>' +
     '<textarea class="ans" id="' + extra.id + '" rows="4" aria-label="' + esc(extra.q) + '" placeholder="' + esc(ctxSub(extra.ph || "")) + '">' + esc(v) + '</textarea>' +
     '</div>';
 }
 
 /* ===== ⑦ 존재선언 · 멈춤선 (1~9강 기반) — 두 질문으로 결과물을 만든다 ===== */
-var CHECK_SVG = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 L6.2 11.7 L13 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
 function declEx(which){
   var src = (DECLSTEP.ex && DECLSTEP.ex[which]) || {};
   var list = src[state.branch] || src.grow || [];
   return list.map(function(t){ return { text:ctxSub(t) }; });
 }
-function exOneFill(e, val, id, i){
+function exOneFill(e){
   if (!e) return "";
-  var v = String(val || "").trim();
-  var on = !!(v && v === e.text.trim());
   return '<div class="exbox">' +
     '<p class="exlabel">예시' + ctxNote(e.text) + '</p>' +
-    '<p class="extext">' + nl2br(e.text) + '</p>' +
-    '<button class="exbtn" type="button" data-fill="' + id + '" data-i="' + (i || 0) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
-      CHECK_SVG + '이 예시로 채워 보기</button></div>';
+    '<p class="extext">' + nl2br(e.text) + '</p></div>';
 }
 function whyDecl(){
   var body =
@@ -1969,7 +1946,7 @@ function declBody(){
   h += '<p class="stag">질문 1 · 존재선언 · 7·8·9강 가치와 관계</p>';
   h += '<p class="q2">' + esc(DECLSTEP.q1) + '</p>';
   h += guideBox(DECLSTEP.guide1);
-  h += exOneFill(declEx("decl")[0], dv, "declA", 0);
+  h += exOneFill(declEx("decl")[0]);
   h += '<p class="flabel">내 답 · 직접 적기</p>';
   h += '<p class="savenote" style="margin-top:4px">위 네 줄로 자동 조립한 초안이 들어 있습니다. 그대로 쓰거나, 내 말투로 살짝 고쳐 쓰세요.</p>';
   h += '<textarea class="ans" id="declA" rows="3" aria-label="존재선언 답" placeholder="' + esc(DECLSTEP.ph1) + '">' + esc(dv || declDraftA()) + '</textarea>';
@@ -1981,7 +1958,7 @@ function declBody(){
   h += '<div class="morebody">';
   h += '<p class="q2">' + esc(DECLSTEP.q2) + '</p>';
   h += guideBox(DECLSTEP.guide2);
-  h += exOneFill(declEx("stop")[0], sv, "stopA", 0);
+  h += exOneFill(declEx("stop")[0]);
   h += '<p class="flabel">내 답 · 직접 적기</p>';
   h += '<textarea class="ans" id="stopA" rows="3" aria-label="멈춤선 답" placeholder="' + esc(DECLSTEP.ph2) + '">' + esc(sv) + '</textarea>';
   h += '<p class="savenote" style="margin-top:8px">비워 두어도 됩니다. 지금 정하지 않았으면 건너뛰고 다음으로 넘어가세요.</p>';
@@ -2423,14 +2400,10 @@ function syncValueUI(keepOwn){
     var mlist = exList(curStep());
     mex.innerHTML = nl2br(cur ? b3MainExampleText(cur) : ((mlist[0] && mlist[0].text) || ""));
   }
-  syncExUI();
   var hex = document.getElementById("hex");
   if (hex) hex.textContent = hlineExampleText();
   var mex = document.getElementById("mex");
   if (mex) mex.innerHTML = nl2br(meaningDraftB() || "나는 ‘신뢰’를 위해, 곁에 있는 사람에게, 내가 아는 것을 먼저 말한다.");
-  var hb = document.querySelector("[data-hfill]");
-  var ht = document.getElementById("hlineB");
-  if (hb && ht) hb.setAttribute("aria-pressed", (ht.value.trim() && ht.value.trim() === hlineExampleText().trim()) ? "true" : "false");
 }
 function syncChipUI(){
   var cur = curStep();
@@ -2450,18 +2423,6 @@ function syncChipUI(){
   if (fill) fill.textContent = filledCells() + " / 9칸 채움";
   var note = document.getElementById("cgNote");
   if (note) note.innerHTML = canvasNote();
-}
-function syncExUI(){
-  var ta = document.getElementById("ans");
-  if (!ta) return;
-  var val = ta.value.trim();
-  var st = curStep();
-  var list = st.canvas ? cellEx(CANVAS[state.cellIdx]) : exList(st);
-  Array.prototype.forEach.call(document.querySelectorAll('[data-ex="main"] .exbtn'), function(b){
-    var idx = parseInt(b.getAttribute("data-ex"), 10);
-    var e = list[idx];
-    b.setAttribute("aria-pressed", (e && val && val === e.text.trim()) ? "true" : "false");
-  });
 }
 function revealExtra(){
   var ta = document.getElementById("ans");
@@ -2515,45 +2476,10 @@ function wire(){
     });
   });
 
-  Array.prototype.forEach.call(app.querySelectorAll('[data-ex="main"] .exbtn'), function(b){
-    b.addEventListener("click", function(){
-      var idx = parseInt(b.getAttribute("data-ex"), 10);
-      var st = curStep();
-      var e = (st.canvas ? cellEx(CANVAS[state.cellIdx]) : exList(st))[idx];
-      if (!e) return;
-      var ta = document.getElementById("ans");
-      if (!ta) return;
-      ta.value = e.text;
-      saveAns(st.canvas ? CANVAS[state.cellIdx].id : st.id, e.text);
-      syncExUI();
-      syncChipUI();
-      revealExtra();
-    });
-  });
-
-  Array.prototype.forEach.call(app.querySelectorAll('[data-ex="extra"] .exbtn'), function(b){
-    b.addEventListener("click", function(){
-      var st = curStep();
-      if (!st.extra) return;
-      var idx = parseInt(b.getAttribute("data-ex"), 10);
-      var e = exList(st, true)[idx];
-      if (!e) return;
-      var ta = document.getElementById(st.extra.id);
-      if (!ta) return;
-      ta.value = e.text;
-      saveAns(st.extra.id, e.text);
-      Array.prototype.forEach.call(app.querySelectorAll('[data-ex="extra"] .exbtn'), function(x){
-        x.setAttribute("aria-pressed", "false");
-      });
-      b.setAttribute("aria-pressed", "true");
-    });
-  });
-
   var ans = document.getElementById("ans");
   if (ans) ans.addEventListener("input", function(){
     var st = curStep();
     saveAns(st.canvas ? CANVAS[state.cellIdx].id : st.id, ans.value);
-    syncExUI();
     syncChipUI();
     revealExtra();
     if (st.id === "b2"){
@@ -2578,7 +2504,6 @@ function wire(){
     ta.value = lab ? (base + " — (" + lab + ")") : base;
     saveAns("b2", ta.value);
     schBox.innerHTML = schemaRecoInner(ta.value);
-    syncExUI();
   });
 
   /* 8강 의미 한 문장 */
@@ -2586,20 +2511,7 @@ function wire(){
   if (meaning) meaning.addEventListener("input", function(){
     state.meaningB = meaning.value;
     sset(K.meaningB, meaning.value);
-    var mb = document.querySelector("[data-mfill]");
-    if (mb) mb.setAttribute("aria-pressed", (meaning.value.trim() && meaning.value.trim() === meaningDraftB().trim()) ? "true" : "false");
     refreshDeclDraft();
-  });
-  Array.prototype.forEach.call(app.querySelectorAll("[data-mfill]"), function(b){
-    b.addEventListener("click", function(){
-      var ta = document.getElementById("meaningB");
-      if (!ta) return;
-      var txt = meaningDraftB() || "나는 ‘신뢰’를 위해, 곁에 있는 사람에게, 내가 아는 것을 먼저 말한다.";
-      ta.value = txt;
-      state.meaningB = txt; sset(K.meaningB, txt);
-      b.setAttribute("aria-pressed", "true");
-      refreshDeclDraft();
-    });
   });
 
   /* 가치·의미 지도 4줄 — 고치면 존재선언 초안도 바로 따라 바뀐다 */
@@ -2642,9 +2554,6 @@ function wire(){
       var st = curStep();
       if (!st.extra) return;
       saveAns(st.extra.id, exTa.value);
-      Array.prototype.forEach.call(extra.querySelectorAll(".exbtn"), function(x){
-        x.setAttribute("aria-pressed", "false");
-      });
     });
   }
 
@@ -2689,46 +2598,14 @@ function wire(){
   if (hl) hl.addEventListener("input", function(){
     state.hlineB = hl.value;
     sset(K.hlineB, hl.value);
-    var exb = document.querySelector("[data-hfill]");
-    if (exb) exb.setAttribute("aria-pressed", (hl.value.trim() && hl.value.trim() === hlineExampleText().trim()) ? "true" : "false");
-  });
-  Array.prototype.forEach.call(app.querySelectorAll("[data-hfill]"), function(b){
-    b.addEventListener("click", function(){
-      var ta = document.getElementById("hlineB");
-      if (!ta) return;
-      ta.value = hlineExampleText();
-      state.hlineB = ta.value;
-      sset(K.hlineB, ta.value);
-      b.setAttribute("aria-pressed", "true");
-    });
   });
 
-  /* ⑦단계 — 존재선언 · 멈춤선 입력과 예시 */
-  Array.prototype.forEach.call(app.querySelectorAll("[data-fill]"), function(b){
-    b.addEventListener("click", function(){
-      var id = b.getAttribute("data-fill");
-      var ta = document.getElementById(id);
-      if (!ta) return;
-      var which = (id === "declA") ? "decl" : "stop";
-      var e = declEx(which)[parseInt(b.getAttribute("data-i"), 10) || 0];
-      if (!e) return;
-      ta.value = e.text;
-      saveDeclField(id, ta.value);
-      Array.prototype.forEach.call(app.querySelectorAll('[data-fill="' + id + '"]'), function(x){
-        x.setAttribute("aria-pressed", "false");
-      });
-      b.setAttribute("aria-pressed", "true");
-    });
-  });
-
+  /* ⑦단계 — 존재선언 · 멈춤선 입력 */
   ["declA", "stopA"].forEach(function(id){
     var ta = document.getElementById(id);
     if (!ta) return;
     ta.addEventListener("input", function(){
       saveDeclField(id, ta.value);
-      Array.prototype.forEach.call(app.querySelectorAll('[data-fill="' + id + '"]'), function(x){
-        x.setAttribute("aria-pressed", "false");
-      });
     });
   });
 
