@@ -177,6 +177,7 @@ h1 .thin{font-weight:400;color:var(--gold-deep)}
 .vmquote.empty{color:var(--ink-faint)}
 .vmjump{margin-top:6px;background:none;border:0;padding:4px 0;font-size:12.5px;color:var(--gold-deep);font-weight:600;cursor:pointer;min-height:32px}
 .vmap .wsrc{margin-top:11px}
+.lblnote{font-weight:400;letter-spacing:0;color:var(--ink-faint)}
 .vmap .vmex{margin-top:6px;font-size:13.5px;line-height:1.62;color:var(--ink-soft);background:var(--paper);border-left:2px solid var(--gold);border-radius:0 6px 6px 0;padding:7px 9px}
 .vmap .vmex b{color:var(--ink);font-weight:700}
 .vmapwords{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
@@ -2095,13 +2096,9 @@ function declBody(){
   }
 
   h += '<div class="qblock">';
-  h += '<p class="stag">질문 1 · 존재선언 · 7·8·9강 가치와 관계</p>';
-  h += '<p class="q2">' + esc(DECLSTEP.q1) + '</p>';
-  h += guideBox(DECLSTEP.guide1);
-  h += exOneFill(declEx("decl")[0]);
-  h += '<p class="flabel">내 답 · 직접 적기</p>';
-  h += '<p class="savenote" style="margin-top:4px">위 네 줄로 자동 조립한 초안이 들어 있습니다. 그대로 쓰거나, 내 말투로 살짝 고쳐 쓰세요.</p>';
-  h += '<textarea class="ans" id="declA" rows="3" aria-label="존재선언 답" placeholder="' + esc(DECLSTEP.ph1) + '">' + esc(dv || declDraftA()) + '</textarea>';
+  h += '<p class="flabel" style="margin-top:0">최종 존재선언 <span class="lblnote">· 위 네 줄로 자동 조립 · 직접 수정 가능</span></p>';
+  h += '<p class="savenote" style="margin-top:2px">돈이나 인정이 없어도 계속하고 싶은 이유가 이 문장에 담겼는지 한 번 보고, 내 말투로 고쳐 쓰세요. 위 네 줄을 고치면 이 초안도 바로 따라 바뀝니다.</p>';
+  h += '<textarea class="ans" id="declA" rows="4" aria-label="최종 존재선언" placeholder="' + esc(DECLSTEP.ph1) + '">' + esc(dv.trim() ? dv : declDraftA()) + '</textarea>';
   h += '</div>';
 
   h += '<p class="savenote optnote">멈춤선은 일의 목적이나 방향에 따라 필요할 수도, 굳이 정하지 않아도 될 수도 있습니다. 필요한 분만 펼쳐 적어 보세요.</p>';
@@ -2382,8 +2379,8 @@ function declDraftB(){
   return "나는 " + k + ", 곁에 있는 사람과 함께 서는 사람입니다.";
 }
 function effDecl(){
-  if (track() === "B") return state.declB || declDraftB();
-  return state.declA || declDraftA();
+  if (track() === "B") return (state.declB || "").trim() ? state.declB : declDraftB();
+  return (state.declA || "").trim() ? state.declA : declDraftA();
 }
 function effStop(){
   return track() === "B" ? state.stopB : state.stopA;
