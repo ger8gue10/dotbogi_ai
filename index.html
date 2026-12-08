@@ -86,6 +86,7 @@ h1 .thin{font-weight:400;color:var(--gold-deep)}
 .hello + .hello{margin-top:5px}
 .hello b{color:var(--ink)}
 .hello.lead{font-size:17px;font-weight:600;color:var(--ink);line-height:1.65}
+.hello.lead .nb{white-space:nowrap}
 .ask{font-family:var(--serif);font-size:clamp(20px,5.7vw,23px);font-weight:600;line-height:1.4;margin-top:12px;letter-spacing:-.01em}
 .branches{display:grid;gap:11px;margin-top:18px}
 .branch{
@@ -1096,7 +1097,7 @@ function viewHome(){
   return '<div class="col">' + masthead(false) +
     '<main>' +
       '<section class="greet">' +
-        '<p class="hello lead">안녕하세요, 생각을 함께 정리하는 파트너 돋보기 AI입니다.</p>' +
+        '<p class="hello lead">안녕하세요, 생각을 함께 정리하는 <span class="nb">파트너 돋보기 AI입니다.</span></p>' +
         '<p class="hello">사업은 한 장의 린 캔버스로, 고민은 한 걸음 가까이에서 봅니다. 1인 사업, 창업 준비, 관계와 성장 이야기, 무엇이든 편하게 들려주세요.</p>' +
         '<p class="ask">어떤 도움이 필요하신가요?</p>' +
       '</section>' +
