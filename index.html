@@ -295,6 +295,13 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .cchip[aria-current="true"]{background:var(--chip-on-bg);border-color:var(--chip-on-bg);color:var(--chip-on-ink)}
 .cchip[aria-current="true"] .cli,.cchip[aria-current="true"] .cno{color:var(--chip-on-ink);opacity:.82}
 .cchip[aria-current="true"] .cval{color:var(--chip-on-ink);opacity:.9}
+.subq{margin-top:16px}
+.matlist{margin:6px 0 0;padding:10px 12px 10px 28px;background:var(--gold-soft);border-radius:8px;font-size:14px;line-height:1.6}
+.matlist li{margin:2px 0}
+.subq .q2{margin:4px 0 6px}
+.subin{width:100%;box-sizing:border-box;font:inherit;font-size:15.5px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:#fff;color:var(--ink)}
+.subin:focus{outline:2px solid var(--gold-soft);border-color:var(--gold-deep)}
+.ans.small{min-height:70px}
 .draftnote{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--gold-deep);background:var(--gold-soft);border-radius:8px;padding:8px 10px}
 .cgridnote{font-size:13px;color:var(--ink-soft);margin-top:8px;line-height:1.6}
 .cgridnote b{color:var(--ink);font-weight:600}
@@ -445,6 +452,7 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
   .nl-v{font-size:8.6pt;line-height:1.45;color:#111}
   .nl-v .ph{color:#9a9a9a}
   .nl-x{margin:2mm 0 0;font-size:7.8pt;font-weight:700;color:#0f7173}
+  .nl-x b{font-weight:500;color:#111}
   .nl-key{border:.5pt solid #cfcfcf;background:#fff;padding:2.4mm 4mm;font-size:9.4pt;font-weight:700;color:#8a5a12;display:flex;gap:8mm}
   .nl-key b{font-weight:500;color:#111}
   .nl-key i{display:inline-block;min-width:60mm;border-bottom:.6pt solid #777;font-style:normal}
@@ -564,19 +572,19 @@ var BR = {
   grow: {
     no: "1", track: "A", label: "현재 사업 성장",
     title: "현재 사업 성장을 디벨롭하고 싶으신가요?",
-    sub: "이미 있는 고객·매출·운영 기록을 답안지로 삼아, 린 캔버스 9칸을 다시 깎습니다.",
+    sub: "이미 있는 고객·매출·운영 기록으로 9칸을 다시 깎습니다. 린 캔버스와 존재 선언문이 함께 나옵니다.",
     steps: 8
   },
   idea: {
     no: "2", track: "A", label: "새 아이디어 구체화",
     title: "새로운 비즈니스 아이디어를 구체화하고 싶으신가요?",
-    sub: "아직 데이터가 없으니 가설과 작은 실험으로 9칸을 세웁니다.",
+    sub: "아직 데이터가 없으니 가설과 작은 실험으로 9칸을 세웁니다. 린 캔버스와 존재 선언문이 함께 나옵니다.",
     steps: 8
   },
   life: {
     no: "3", track: "B", label: "관계·개인 성장",
     title: "기타 관계나 개인의 성장 계획을 도와드릴까요?",
-    sub: "사업 캔버스 없이, 반복되는 장면과 내 자동 반응을 5단계로 봅니다.",
+    sub: "사업이 없어도 됩니다. 반복되는 장면과 내 자동 반응을 보고, 존재 선언문으로 마칩니다.",
     steps: 5
   }
 };
@@ -1094,6 +1102,8 @@ var state = {
   CELLS.forEach(function(c){ state.ans[c.id] = ""; });
   /* ② 상위 목표 사다리 — 1-1 왜? · 1-2 그럼 뭐가 좋은데? */
   state.ans.a1why = ""; state.ans.a1good = "";
+  /* 11강 워크시트의 작은 줄 · 이번 주 실행 · 제안 줄 · 약속 줄 */
+  ["c1x","c2x","c3x","biz","a3act","keepA","offerA","promiseA","keepB","offerB","promiseB"].forEach(function(id){ state.ans[id] = ""; });
 })();
 
 function load(){
@@ -1307,6 +1317,118 @@ function refreshDeclDraft(){
   var note = document.getElementById("declNote");
   if (note) note.textContent = declNoteText();
 }
+/* ===== 11강 워크시트 빈칸과 짝을 이루는 작은 질문 (모두 선택) ===== */
+var SUBQ = {
+  c1: [{ id:"c1x", label:"지금 쓰는 대안", q:"그래서 고객은 지금 무엇으로 버티고 있나요?", ph:"예: 수면 앱 · 영양제 · 주말에 몰아 자기" }],
+  c2: [{ id:"c2x", label:"먼저 만날 사람", q:"그중 이번 주에 먼저 만날 한 사람은? (이미 대안에 돈이나 시간을 써 본 사람)", ph:"예: 관리 중에 잠 이야기를 꺼낸 기존 고객" }],
+  c3: [{ id:"c3x", label:"한 줄 비유", q:"한 줄로 빗대면? ‘○○판 △△’ · ‘○○ 안의 △△’", ph:"예: 피부 관리실 안의 수면 코치" }],
+  a0: [{ id:"biz", label:"사업 이름", q:"워크시트 맨 위에 적을 사업 이름 (사업체가 없으면 ‘나라는 1인 기업’)", ph:"예: 이천 ○○ 피부관리실" }],
+  a3: [{ id:"a3act", label:"이번 주 실행", q:"이 변수 하나로 이번 주에 해 볼 작은 실천 하나는?", ph:"예: 첫 상담 마지막 5분을 고객과 일지 쓰기로" }]
+};
+function subInputs(key){
+  var list = SUBQ[key];
+  if (!list) return "";
+  return list.map(function(f){
+    var v = state.ans[f.id] || "";
+    if (!String(v).trim() && f.id === "c1x") v = altFromC1();
+    return '<div class="subq"><p class="flabel">' + esc(f.label) + ' <span class="lblnote">· 선택 · 워크시트의 같은 줄로 들어갑니다</span></p>' +
+      '<p class="q2">' + esc(f.q) + '</p>' +
+      '<input class="subin" type="text" data-sub="' + f.id + '" aria-label="' + esc(f.label) + '" placeholder="' + esc(f.ph) + '" value="' + esc(v) + '"></div>';
+  }).join("");
+}
+/* 예전에 ① 문제 칸 안에 함께 적은 ‘(기존 대안: …)’ · ‘지금 대안은 …’을 찾아 작은 줄로 옮긴다 */
+function altFromC1(){
+  var t = String(state.ans.c1 || "");
+  var m = t.match(/(?:기존 대안|지금 쓰는 대안|지금 대안은|대안은|대안)\s*[:：]?\s*([^)\n]+?)\s*(?:\)|$)/);
+  if (!m) m = t.match(/지금은\s+([^.\n]+?)(?:로|으로)\s*(?:버틴|해결|대신|확인)/);
+  return m ? m[1].replace(/[.。]\s*$/, "").trim() : "";
+}
+/* ① 본문에 함께 적은 ‘(기존 대안: …)’은 작은 줄로 옮겼으면 본문에서 뺀다 */
+function c1Body(){
+  var t = cellAns("c1");
+  if (!subVal("c1x")) return t;
+  return t.replace(/\s*\((?:기존 대안|지금 쓰는 대안|대안)\s*[:：][^)]*\)\s*/, " ").trim();
+}
+function subVal(id){
+  var v = String(state.ans[id] || "").trim();
+  if (!v && id === "c1x") v = altFromC1();
+  return v;
+}
+/* 약속 줄 — ‘지킬 기준’과 ‘이번 주 실행’ 두 짧은 답으로만 초안을 만든다.
+   (긴 캔버스 문장을 잘라 붙이면 말이 안 되는 문장이 되므로, 제안 줄·8강 의미는 자동으로 만들지 않는다) */
+var HANGUL0 = 0xAC00;
+function dropFinalN(ch){
+  var c = ch.charCodeAt(0) - HANGUL0;
+  if (c < 0 || c > 11171 || c % 28 !== 4) return null;
+  return String.fromCharCode(HANGUL0 + c - 4);
+}
+function keepConj(k){
+  k = String(k || "").trim().replace(/[.。]$/, "");
+  if (!k) return "";
+  if (/다$/.test(k)){
+    var st = k.slice(0, -1);
+    if (/는$/.test(st)) return st.slice(0, -1) + "으며";
+    var last = st.slice(-1), d = dropFinalN(last);
+    if (d) return st.slice(0, -1) + d + "며";
+    return st + (hasJong(last) ? "으며" : "며");
+  }
+  return k + eul(k) + " 지키며";
+}
+function actPhrase(a){
+  a = String(a || "").trim().replace(/[.。]$/, "");
+  if (!a) return "";
+  if (/(으로|로)$/.test(a)) return a;
+  if (/(다|요)$/.test(a)) return "‘" + a + "’" + ro(a);
+  return a + ro(a);
+}
+function keepOf(isB){ return String(state.ans[isB ? "keepB" : "keepA"] || "").trim(); }
+function actOf(isB){ return isB ? String(state.ans.b4x || "").trim() : subVal("a3act"); }
+function promiseDraft(isB){
+  var k = keepOf(isB), a = actOf(isB);
+  if (!k || !a) return "";
+  return "나는 " + keepConj(k) + ", " + actPhrase(a) + " 먼저 확인한다.";
+}
+function offerEff(isB){ return String(state.ans[isB ? "offerB" : "offerA"] || "").trim(); }
+function promiseEff(isB){ var v = String(state.ans[isB ? "promiseB" : "promiseA"] || "").trim(); return v || promiseDraft(isB); }
+/* 워크시트 약속 줄 — 한쪽만 있으면 있는 쪽은 넣고 나머지는 손글씨 빈칸 */
+function promiseHTML(isB, B){
+  var own = String(state.ans[isB ? "promiseB" : "promiseA"] || "").trim();
+  if (own) return '<span class="mine">' + esc(own) + '</span>';
+  var k = keepOf(isB), a = actOf(isB);
+  if (!k && !a) return '<span>나는 ' + B + ' 을 지키며, ' + B + ' 으로 먼저 확인한다.</span>';
+  return '<span class="mine">나는 ' + (k ? esc(keepConj(k)) : B + ' 을 지키며') + ', ' + (a ? esc(actPhrase(a)) : B + ' 으로') + ' 먼저 확인한다.</span>';
+}
+function offerMaterials(){
+  var rows = [["⑨ 지나온 길", cellAns("c9")], ["② 고객", subVal("c2x") || cellAns("c2")], ["① 문제", cellAns("c1")], ["③ 달라진 하루", cellAns("c3")]];
+  var h = rows.filter(function(r){ return r[1]; }).map(function(r){ return '<li><b>' + esc(r[0]) + '</b> · ' + esc(clip(r[1], 70)) + '</li>'; }).join("");
+  return h ? '<ul class="matlist">' + h + '</ul>' : '';
+}
+function lineQ(id, label, q, ph, val, note){
+  return '<div class="subq"><p class="flabel">' + esc(label) + '</p><p class="q2">' + esc(q) + '</p>' +
+    '<textarea class="ans small" rows="3" data-line="' + id + '" aria-label="' + esc(label) + '" placeholder="' + esc(ph) + '">' + esc(val) + '</textarea>' +
+    (note ? '<p class="savenote" style="margin-top:6px">' + esc(note) + '</p>' : '') + '</div>';
+}
+function declLinesBlock(isB){
+  var h = '<div class="qblock">';
+  h += '<p class="stag">11강 · 존재 선언문 세 줄</p>';
+  h += '<p class="soft scr" style="margin-top:4px">위 문장이 <b>존재 줄</b>입니다. 아래 두 줄을 더하면 11강 존재 선언문 세 줄이 됩니다. 비워 두면 워크시트에 손으로 쓸 빈 줄이 남습니다.</p>';
+  var oid = isB ? "offerB" : "offerA", pid = isB ? "promiseB" : "promiseA", kid = isB ? "keepB" : "keepA";
+  if (!isB) h += '<p class="flabel">제안 줄 재료 · 캔버스에서</p>' + (offerMaterials() || '<p class="soft">캔버스 ⑨ · ② · ① · ③을 채우면 여기에 재료가 보입니다.</p>');
+  h += lineQ(oid, "제안 줄 · 무엇을 내놓는가",
+    isB ? "어떤 길을 지나온 사람으로서, 누가 무엇에서 벗어나도록 돕고 싶나요?" : "나는 [지나온 길]을 지나온 사람으로서, [고객]이 [문제]에서 벗어나 [달라진 하루]를 갖도록 돕는다.",
+    isB ? "예: 나는 조직에서 15년을 지나온 사람으로서, 첫 팀장이 화 대신 대화를 고르도록 돕는다." : "예: 나는 오랜 불면을 지나온 사람으로서, 새벽에 깨는 40~50대 직장 여성이 다시 푹 자는 하루를 되찾도록 돕는다.",
+    offerEff(isB), isB ? "재료 · ② 반복 패턴을 지나온 나, ④ 관계 한 줄의 ‘누구와’." : "위 재료를 한 문장으로 잇되, 내 말로 짧게 쓰세요.");
+  h += '<div class="subq"><p class="flabel">지킬 기준 <span class="lblnote">· 약속 줄 앞부분</span></p><p class="q2">' +
+    (isB ? "이 관계에서 무슨 일이 있어도 지킬 기준 하나는? (③ 지키고 싶은 것을 행동으로)" : "이 일에서 무슨 일이 있어도 꼭 지킬 기준 하나는?") + '</p>' +
+    '<input class="subin" type="text" data-sub="' + kid + '" aria-label="지킬 기준" placeholder="' + (isB ? "예: 괜찮은 척하지 않고 내 사정을 먼저 말한다" : "예: 확인되지 않은 효과는 약속하지 않는다") + '" value="' + esc(state.ans[kid] || "") + '"></div>';
+  h += lineQ(pid, "약속 줄 · 어떻게 지킬 것인가",
+    "나는 [지킬 기준]을 지키며, [다음 30일 실험]으로 먼저 확인한다.",
+    "예: 나는 진단하지 않고 끝까지 들으며, 이번 달 팀장 다섯 명과 화 일지 4주로 먼저 확인한다.",
+    promiseEff(isB), isB ? "지킬 기준과 ④ 이번 주 실천을 적으면 초안이 들어갑니다. 고쳐 써도 됩니다." : "지킬 기준과 ⑤ 이번 주 실행을 적으면 초안이 들어갑니다. 고쳐 써도 됩니다.");
+  h += '</div>';
+  return h;
+}
+
 function cellAns(id){
   return (state.ans[id] || "").trim();
 }
@@ -1510,7 +1632,7 @@ function viewHome(){
       '</section>' +
       '<div class="branches">' + cards + '</div>' +
       '<div class="repbar" style="margin:10px 0 4px"><button class="btn" type="button" id="loadAnsBtn">저장한 답 불러오기 (.json)</button></div>' +
-      '<p class="home-note">한 단계에 질문 하나씩입니다. 9칸은 한 칸씩 묻고(6-1~6-9), 예시는 눈으로 참고만 하고 내 말로 적으면 됩니다. 막히는 단계에서는 ‘AI 코치와 이어 하기’를 누르면 제미나이 돋보기 코치가 내 답을 이어받아 질문해 줍니다. 끝까지 20분이면 충분합니다.</p>' +
+      '<p class="home-note"><b>한 갈래만 끝까지 하면 됩니다.</b> 사업이 있거나 준비 중이면 1·2번 — 린 캔버스와 존재 선언문이 함께 나옵니다. 사업이 없으면 3번 — 존재 선언문이 나옵니다. 한 단계에 질문 하나씩입니다. 9칸은 한 칸씩 묻고(6-1~6-9), 예시는 눈으로 참고만 하고 내 말로 적으면 됩니다. 막히는 단계에서는 ‘AI 코치와 이어 하기’를 누르면 제미나이 돋보기 코치가 내 답을 이어받아 질문해 줍니다. 끝까지 20분이면 충분합니다.</p>' +
       '<p class="privacy">' +
         '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.2"/></svg>' +
         '<span>입력한 내용은 이 브라우저에만 저장됩니다. ‘AI 코치와 이어 하기’로 직접 붙여 넣을 때만 제미나이로 갑니다. 고객 이름·연락처·계약 금액은 적지 마세요.</span>' +
@@ -2496,6 +2618,7 @@ function stepBody(st){
   /* 2단계 — 핵심 표현으로 18가지 스키마 중 가까운 후보를 실시간으로 */
   if (st.id === "b2") h += '<div id="schReco">' + schemaRecoInner(val) + '</div>';
 
+  h += subInputs(st.id);
   if (st.hline) h += hlineBlock();
   if (st.meaning) h += meaningBlock();
   if (st.extra) h += extraBlock(st.extra, val);
@@ -2562,6 +2685,7 @@ function canvasBody(){
   h += '<p class="flabel">내 답 · 직접 적기</p>';
   h += '<textarea class="ans" id="ans" rows="5" aria-label="' + esc(c.no + ' ' + c.name) + ' 답" placeholder="' + esc(cellPh(c)) + '">' + esc(val) + '</textarea>';
   if (isDraft && CANVAS_PREFILL[c.id]) h += '<p class="draftnote" id="draftNote">' + REF_LABEL[CANVAS_PREFILL[c.id]] + ' 단계에서 적은 답을 옮겨 두었습니다. 이 칸 질문에 맞게 내 말로 고쳐 쓰세요.</p>';
+  h += subInputs(c.id);
 
   h += '<p class="cgridhead">9칸 현황 <span class="soft">— 아무 칸이나 눌러 바로 이동·수정</span></p>';
   h += '<div class="cgrid" role="group" aria-label="린 캔버스 9칸 현황">' + chipList() + '</div>';
@@ -2684,6 +2808,7 @@ function declBody(){
   h += '<textarea class="ans" id="declA" rows="4" aria-label="최종 존재선언" placeholder="' + esc(DECLSTEP.ph1) + '">' + esc(declShown()) + '</textarea>';
   h += '<p class="savenote" style="margin-top:6px">9강 예 — ' + esc(DECL_FALLBACK_EX) + '</p>';
   h += '</div>';
+  h += declLinesBlock(false);
 
   var nextLabel = (curIdx() >= lastIdx()) ? "정리 만들기" : "다음 단계";
   h += '<div class="wacts">' +
@@ -2720,8 +2845,8 @@ function viewResult(){
   var isB = track() === "B";
   var br = BR[state.branch];
   var now = new Date();
-  var title = isB ? "관계·성장 돋보기 정리" : "나의 뉴로-린 캔버스와 존재 선언문";
-  var kicker = isB ? "돋보기 AI · 관계·성장 정리" : "돋보기 AI · 제11강 워크시트";
+  var title = isB ? "나의 존재 선언문" : "나의 뉴로-린 캔버스와 존재 선언문";
+  var kicker = "돋보기 AI · 제11강 워크시트";
 
   var h = '<div class="col">' + masthead(true) + '<main><div id="result">';
   h += '<article class="report-card">';
@@ -2734,7 +2859,7 @@ function viewResult(){
   h += isB ? bodyB() : bodyA();
   h += '</div></article>';
   h += '<div class="repbar">' +
-    '<button class="btn primary" type="button" id="printBtn">린 캔버스로 보기</button>' +
+    '<button class="btn primary" type="button" id="printBtn">' + (isB ? "선언문 보기" : "린 캔버스/선언문 보기") + '</button>' +
     '<button class="btn" type="button" id="reportBtn">PDF(보고서)로 보기</button>' +
     '</div>' +
     '<div class="repbar" style="margin-top:0">' +
@@ -2742,7 +2867,7 @@ function viewResult(){
     '<button class="btn" type="button" id="loadAnsBtn">저장한 답 불러오기</button>' +
     '</div>' +
     '<p class="savenote" style="margin:-4px 0 12px">‘내 답 파일로 저장’은 지금까지 쓴 답을 작은 파일(.json) 하나로 내려받습니다. 다른 컴퓨터·다른 날에도 이 파일을 불러오면 그대로 이어서 고치고 출력할 수 있습니다.</p>' +
-    '<p class="savenote" style="margin:-4px 0 12px">린 캔버스는 11강 워크시트 꼴(A4 가로 2장), 보고서는 위 정리 그대로(A4 세로)로 열립니다. 열린 화면에서 ‘PDF로 저장’을 누르세요.</p>';
+    '<p class="savenote" style="margin:-4px 0 12px">' + (isB ? "존재 선언문은 11강 워크시트 꼴(A4 가로 1장)" : "린 캔버스는 11강 워크시트 꼴(A4 가로 2장)") + ', 보고서는 위 정리 그대로(A4 세로)로 열립니다. 열린 화면에서 ‘PDF로 저장’을 누르세요.</p>';
   h += '<p class="copystat" id="copyStat" role="status"></p>';
   h += '<div class="fallback is-hidden" id="fallback"></div>';
   h += '<div class="wacts-sub" style="margin-top:6px">' +
@@ -2792,6 +2917,7 @@ function bodyA(){
 
   h += '<section class="rsec" id="sec-key"><span class="secno">05</span><h3>핵심 변수</h3>' +
     quoteOr(key, "5단계로 돌아가 이 하나가 무너지면 전체가 무너지는 결정적 변수를 적어 주세요.") +
+    (subVal("a3act") ? '<p class="flabel">이번 주 실행</p>' + quoteOr(subVal("a3act"), "") : '') +
     '<p class="soft">매출·재방문·입소문은 이 변수가 서 있을 때 함께 서는 결과입니다.</p></section>';
 
   h += '<section class="rsec" id="sec-canvas"><span class="secno">06</span><h3>린 캔버스 9칸</h3>' +
@@ -2800,9 +2926,11 @@ function bodyA(){
       ? '9칸을 모두 채웠습니다. 한 줄로 말해 보고, 말이 걸리는 칸만 다시 고쳐 보세요.'
       : nFill + '칸을 채웠습니다. 빈 칸은 6단계로 돌아가 칸을 눌러 채우면 됩니다.') + '</p></section>';
 
-  h += '<section class="rsec" id="sec-decl"><span class="secno">07</span><h3>존재선언</h3>' +
-    '<p class="flabel" style="margin-top:4px">존재선언</p>' +
+  h += '<section class="rsec" id="sec-decl"><span class="secno">07</span><h3>존재 선언문 세 줄</h3>' +
+    '<p class="flabel" style="margin-top:4px">존재 줄</p>' +
     quoteOr(declText, "⑦단계로 돌아가 나를 한 문장으로 세워 주세요.", "declQuote") +
+    '<p class="flabel">제안 줄</p>' + quoteOr(offerEff(false), "⑦단계에서 제안 줄을 적어 주세요.") +
+    '<p class="flabel">약속 줄</p>' + quoteOr(promiseEff(false), "⑦단계에서 지킬 기준과, ⑤단계에서 이번 주 실행을 적어 주세요.") +
     '<p class="soft">기술이나 스펙이 아니라, 상대 곁에 어떤 존재로 서는가를 세운 문장입니다. 1~9강의 가치·관계 언어를 ⑦단계에서 한 문장으로 모았습니다.</p>' +
     '<details class="more"><summary>여기서 바로 다듬기</summary><div class="morebody">' +
       '<p class="flabel" style="margin-top:0">존재선언</p>' +
@@ -2851,8 +2979,8 @@ function bodyB(){
     '<p class="flabel">이번 주 작은 실천</p>' + quoteOr(exp, "4단계에서 이어서 적어 주세요.") +
     '<p class="soft">9강 틀은 ‘나는 누구와, 어떻게 함께하며, 무엇이 된다’입니다. 실천은 1주 안에 끝나는 하나면 충분합니다.</p></section>';
 
-  h += '<section class="rsec" id="sec-decl"><span class="secno">05</span><h3>존재선언</h3>' +
-    '<p class="soft" style="margin-top:0">빈칸에 적은 대로 조립한 초안입니다. 빈칸을 고치면 아래 문장도 바로 바뀌고, 직접 고쳐도 됩니다.</p>' +
+  h += '<section class="rsec" id="sec-decl"><span class="secno">05</span><h3>존재 선언문 세 줄</h3>' +
+    '<p class="soft scr" style="margin-top:0">빈칸에 적은 대로 조립한 초안입니다. 빈칸을 고치면 아래 문장도 바로 바뀌고, 직접 고쳐도 됩니다.</p>' +
     declMapBlock() +
     '<p class="flabel">존재선언</p>' +
     '<textarea class="rinput" id="decl" rows="3" aria-label="존재선언" placeholder="나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.">' + esc(declShown()) + '</textarea>' +
@@ -2860,6 +2988,7 @@ function bodyB(){
     '<button class="btn small ghost" type="button" data-redecl="1">빈칸에 맞춰 다시 만들기</button></div>' +
     '<p class="skeleton">틀: 나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.' +
       ((state.valueB || "").trim() ? ' ③에서 고른 ‘' + esc((state.valueB || "").trim()) + '’' + josa((state.valueB || "").trim(), "이", "가") + ' 초안에 한 번 들어가 있습니다.' : '') +
+    declLinesBlock(true) +
     '</section>';
 
   h += moreBlock();
@@ -2879,8 +3008,9 @@ function cellTable(){
   var rows = CANVAS.map(function(c){
     var v = cellAns(c.id);
     if (v) {
+      var sq = SUBQ[c.id] ? SUBQ[c.id].map(function(f){ var x = subVal(f.id); return x ? '<p class="cg"><b>' + esc(f.label) + '</b> · ' + esc(x) + '</p>' : ''; }).join("") : "";
       return '<div class="crow"><span class="ch">' + c.no + ' ' + esc(c.name) + '</span>' +
-        '<p class="cc">' + nl2br(v) + '</p></div>';
+        '<p class="cc">' + nl2br(v) + '</p>' + sq + '</div>';
     }
     return '<div class="crow"><span class="ch">' + c.no + ' ' + esc(c.name) + '</span>' +
       '<p class="cc empty">— 아직 비어 있음</p>' +
@@ -3293,36 +3423,36 @@ function nlCell(cls, area, head, sub, val, extra){
   return '<div class="nl-c ' + cls + '" style="grid-area:' + area + '">' +
     '<p class="nl-h">' + head + '</p><p class="nl-s">' + esc(sub) + '</p>' +
     '<div class="nl-v">' + psBody(val, "　") + '</div>' +
-    (extra ? '<p class="nl-x">' + esc(extra) + ' :</p>' : '') + '</div>';
+    (extra ? '<p class="nl-x">' + esc(extra[0]) + ' : ' + (extra[1] ? '<b>' + esc(extra[1]) + '</b>' : '') + '</p>' : '') + '</div>';
 }
-function nlFoot(page){
-  return '<div class="nl-foot"><span>뇌과학 경영 Ⅱ · 제11강 · [워크숍] 뉴로-린 캔버스 9단계 설계 · 돋보기 AI</span><span>' + page + ' / 2</span></div>';
+function nlFoot(page, total){
+  return '<div class="nl-foot"><span>뇌과학 경영 Ⅱ · 제11강 · [워크숍] 뉴로-린 캔버스 9단계 설계 · 돋보기 AI</span><span>' + page + ' / ' + (total || 2) + '</span></div>';
 }
 function pageCanvasNL(){
   var A = state.ans;
   var h = '<section class="sheet nl">';
   h += '<div class="nl-top"><div><p class="nl-kick">워크시트 1</p><h1 class="nl-title">나의 뉴로-린 캔버스</h1></div>' +
-    '<p class="nl-right">사업 (또는 ‘나라는 1인 기업’) : <u>&nbsp;</u><br>[확인됨] · [가설] · ‘확인 필요’를 칸마다 표시</p></div>';
+    '<p class="nl-right">사업 (또는 ‘나라는 1인 기업’) : <u>' + (subVal("biz") ? esc(subVal("biz")) : '&nbsp;') + '</u><br>[확인됨] · [가설] · ‘확인 필요’를 칸마다 표시</p></div>';
   h += '<div class="nl-grid">';
-  h += nlCell("t", "1 / 1 / 3 / 3", "① 문제", "고객이 한 말로 · 1~3개", cellAns("c1"), "지금 쓰는 대안");
+  h += nlCell("t", "1 / 1 / 3 / 3", "① 문제", "고객이 한 말로 · 1~3개", c1Body(), ["지금 쓰는 대안", subVal("c1x")]);
   h += nlCell("g", "1 / 3 / 2 / 5", "④ 솔루션", "문제 하나에 해결 하나", cellAns("c4"));
   h += nlCell("g", "2 / 3 / 3 / 5", "⑧ 핵심 지표", "행동 숫자 하나 · 지금 몇?", cellAns("c8"));
-  h += nlCell("t", "1 / 5 / 3 / 7", "③ 고유 가치", "[고객]에게, [달라진 하루]를", cellAns("c3"), "한 줄 비유");
+  h += nlCell("t", "1 / 5 / 3 / 7", "③ 고유 가치", "[고객]에게, [달라진 하루]를", cellAns("c3"), ["한 줄 비유", subVal("c3x")]);
   h += nlCell("b", "1 / 7 / 2 / 9", "⑨ 경쟁 우위", "숫자와 관계 · 지나온 길", cellAns("c9"));
   h += nlCell("g", "2 / 7 / 3 / 9", "⑤ 채널", "언제 · 어디서 만나나", cellAns("c5"));
-  h += nlCell("t", "1 / 9 / 3 / 11", "② 고객", "상황으로 · 한 사람", cellAns("c2"), "먼저 만날 사람");
+  h += nlCell("t", "1 / 9 / 3 / 11", "② 고객", "상황으로 · 한 사람", cellAns("c2"), ["먼저 만날 사람", subVal("c2x")]);
   h += nlCell("b", "3 / 1 / 4 / 6", "⑦ 비용 구조", "월 ○만 원 · 주 ○시간 · 한계선", cellAns("c7"));
   h += nlCell("b", "3 / 6 / 4 / 11", "⑥ 수익 구조", "상품 · 가격 · 한 번 / 반복", cellAns("c6"));
   h += '</div>';
   var kv = String(A.a3 || "").trim();
   h += '<div class="nl-key"><span>핵심 변수 하나 (가설) : ' + (kv ? '<b>' + esc(kv) + '</b>' : '<i>&nbsp;</i>') + '</span>' +
-    '<span>이번 주 실행 : <i>&nbsp;</i></span></div>';
+    '<span>이번 주 실행 : ' + (subVal("a3act") ? '<b>' + esc(subVal("a3act")) + '</b>' : '<i>&nbsp;</i>') + '</span></div>';
   h += '<p class="nl-src">Source: Maurya (2012) Lean Canvas 배치 · 뉴로-린 세 축은 교수 모델 (○) · 이 워크시트는 제출하지 않습니다</p>';
   h += nlFoot(1);
   h += '</section>';
   return h;
 }
-function pageDeclNL(){
+function pageDeclNL(isB){
   var A = state.ans;
   function cv(no, id){ var v = cellAns(id); return v ? (no + " " + clip(v, 70)) : ""; }
   var canvasMat = [cv("②","c2"), cv("①","c1"), cv("③","c3"), cv("⑨","c9")].filter(Boolean).join("  ·  ");
@@ -3331,28 +3461,41 @@ function pageDeclNL(){
   var decl = String(effDecl() || "").trim();
   var B = '<i>&nbsp;</i>';
   var h = '<section class="sheet nl">';
-  h += '<div class="nl-top"><div><p class="nl-kick">워크시트 2</p><h1 class="nl-title">나의 존재 선언문 세 줄</h1></div></div>';
-  h += '<table class="nl-mat"><thead><tr><th>재료</th><th>내가 이미 쓴 문장</th></tr></thead><tbody>' +
-    '<tr><td>8강 의미 한 문장</td><td>' + psBody(state.meaningA, "　") + '</td></tr>' +
-    '<tr><td>9강 존재 선언 초안</td><td>' + psBody(decl, "　") + '</td></tr>' +
-    '<tr><td>캔버스 ② · ① · ③ · ⑨</td><td>' + psBody(canvasMat, "　") + '</td></tr>' +
-    '<tr><td>7강 선택 한 줄 · ⑧</td><td>' + psBody(choiceMat, "　") + '</td></tr>' +
-    '</tbody></table>';
+  h += '<div class="nl-top"><div><p class="nl-kick">' + (isB ? '워크시트 · 관계·개인 성장' : '워크시트 2') + '</p><h1 class="nl-title">나의 존재 선언문 세 줄</h1></div></div>';
+  var mean = String((isB ? state.meaningB : state.meaningA) || "").trim();
+  var copyNote = '<span class="ph">7강 워크시트에서 옮겨 적기</span>';
+  h += '<table class="nl-mat"><thead><tr><th>재료</th><th>내가 이미 쓴 문장</th></tr></thead><tbody>';
+  if (isB){
+    var keepStop = [String(A.b3 || "").trim(), String(A.b3x || "").trim() ? ("멈출 반응 · " + String(A.b3x).trim()) : ""].filter(Boolean).join("  ·  ");
+    h += '<tr><td>8강 의미 한 문장</td><td>' + psBody(mean, "　") + '</td></tr>' +
+      '<tr><td>7강 선택 한 줄</td><td>' + psBody(state.hlineB, "　") + '</td></tr>' +
+      '<tr><td>9강 관계 한 줄</td><td>' + psBody(firstSentence(A.b4 || ""), "　") + '</td></tr>' +
+      '<tr><td>지키고 싶은 것 · 멈출 반응</td><td>' + psBody(clip(keepStop, 150), "　") + '</td></tr>' +
+      '<tr><td>이번 주 작은 실천</td><td>' + psBody(A.b4x, "　") + '</td></tr>';
+  } else {
+    h += '<tr><td>8강 의미 한 문장</td><td>' + (mean ? psBody(mean, "　") : '<span class="ph">8강 워크시트에서 옮겨 적기</span>') + '</td></tr>' +
+      '<tr><td>9강 존재 선언 초안</td><td>' + psBody(decl, "　") + '</td></tr>' +
+      '<tr><td>캔버스 ② · ① · ③ · ⑨</td><td>' + psBody(canvasMat, "　") + '</td></tr>' +
+      '<tr><td>7강 선택 한 줄 · ⑧</td><td>' + (hl ? '' : copyNote + (c8 ? '  ·  ' : '')) + (choiceMat ? esc(choiceMat) : '') + '</td></tr>';
+  }
+  h += '</tbody></table>';
   h += '<div class="nl-line s1"><b>존재 줄</b>' + (decl ? '<span class="mine">' + esc(decl) + '</span>' :
     '<span>나는 ' + B + ' 로, ' + B + ' 와 함께하는 ' + B + ' 다.</span>') + '</div>';
-  h += '<div class="nl-line s2"><b>제안 줄</b><span>나는 ' + B + ' 을 지나온 사람으로서, ' + B + ' 이 ' + B + ' 에서 벗어나 ' + B + ' 을 갖도록 돕는다.</span></div>';
-  h += '<div class="nl-line s3"><b>약속 줄</b><span>나는 ' + B + ' 을 지키며, ' + B + ' 으로 먼저 확인한다.</span></div>';
+  var offer = offerEff(isB);
+  h += '<div class="nl-line s2"><b>제안 줄</b>' + (offer ? '<span class="mine">' + esc(offer) + '</span>' :
+    '<span>나는 ' + B + ' 을 지나온 사람으로서, ' + B + ' 이 ' + B + ' 에서 벗어나 ' + B + ' 을 갖도록 돕는다.</span>') + '</div>';
+  h += '<div class="nl-line s3"><b>약속 줄</b>' + promiseHTML(isB, B) + '</div>';
   h += '<p class="nl-chk">점검 · ☐ 넓지 않은가　☐ 내 말인가　☐ 지킬 수 있는가　☐ 존재가 보이는가　☐ 소리 내어 1분 안에 들어오는가</p>';
   h += '<div class="nl-spacer"></div>';
   h += '<p class="nl-src">Source: 교수 모델 (○) · 이 워크시트는 제출하지 않습니다 · 12강 발표 때 가져옵니다</p>';
-  h += nlFoot(2);
+  h += isB ? nlFoot(1, 1) : nlFoot(2);
   h += '</section>';
   return h;
 }
 function buildPrintSheet(){
   if (state.view !== "result") return "";
   var isB = track() === "B";
-  return isB ? (pageMapB() + pageDecl(true)) : (pageCanvasNL() + pageDeclNL());
+  return isB ? pageDeclNL(true) : (pageCanvasNL() + pageDeclNL(false));
 }
 function refreshPrintSheet(){
   var box = document.getElementById("printsheet");
@@ -3408,6 +3551,23 @@ function reportDocHtml(){
   if (card){
     /* 보고서에는 화면에서만 쓰는 것(다듬기 · AI 코치 · 긴 지시문 · 버튼 · 입력칸)을 빼고 답만 남긴다 */
     var cl = card.cloneNode(true);
+    var live = card.querySelectorAll("textarea"), copies = cl.querySelectorAll("textarea");
+    Array.prototype.forEach.call(copies, function(ta, k){
+      if (ta.closest && ta.closest("details")) return;
+      var p = document.createElement("p"); p.className = "quote";
+      p.textContent = (live[k] && live[k].value) || ta.value || "—";
+      ta.parentNode.replaceChild(p, ta);
+    });
+    /* 작은 입력칸(지킬 기준 등) — 적은 글이 있으면 글로, 없으면 그 묶음을 뺀다 */
+    var liveIn = card.querySelectorAll("input[data-sub]");
+    Array.prototype.forEach.call(cl.querySelectorAll("input[data-sub]"), function(inp, k){
+      var v = (liveIn[k] && liveIn[k].value || "").trim();
+      var box = inp.closest ? inp.closest(".subq") : null;
+      if (!v){ if (box && box.parentNode) box.parentNode.removeChild(box); return; }
+      var p = document.createElement("p"); p.className = "quote"; p.textContent = v;
+      inp.parentNode.replaceChild(p, inp);
+    });
+    Array.prototype.forEach.call(cl.querySelectorAll(".scr, .vmap, .subq .q2, .subq .savenote, .declacts, .skeleton, .matlist"), function(n){ if (n.parentNode) n.parentNode.removeChild(n); });
     Array.prototype.forEach.call(cl.querySelectorAll("details, .coach, button, textarea, input, .copystat, .fallback, script"), function(n){
       if (n.parentNode) n.parentNode.removeChild(n);
     });
@@ -3431,7 +3591,7 @@ function openPdfView(mode){
   wrap.innerHTML =
     '<div class="pv-bar">' +
       '<button class="btn small ghost" type="button" id="pvClose">← 닫기</button>' +
-      '<span class="pv-t">' + (isReport ? '보고서 · A4 세로' : '린 캔버스 · 존재 선언문 · A4 가로 2장') + '</span>' +
+      '<span class="pv-t">' + (isReport ? '보고서 · A4 세로' : (track() === "B" ? '존재 선언문 · A4 가로 1장' : '린 캔버스 · 존재 선언문 · A4 가로 2장')) + '</span>' +
       '<button class="btn small primary" type="button" id="pvSave">PDF로 저장</button>' +
     '</div>' +
     '<p class="pv-note" id="pvNote">‘PDF로 저장’을 누르고, 인쇄 창의 대상을 <b>PDF로 저장</b>으로 고르세요.</p>' +
@@ -3456,7 +3616,7 @@ function closePdfView(){
 }
 function sheetHTMLForFile(){
   var isB = track() === "B";
-  return isB ? (pageMapB() + pageDecl(true)) : (pageCanvasNL() + pageDeclNL());
+  return isB ? pageDeclNL(true) : (pageCanvasNL() + pageDeclNL(false));
 }
 
 function buildText(){
@@ -3768,6 +3928,19 @@ function wire(){
       refreshSlotUI();
       refreshDeclDraft();
     });
+  });
+
+  /* 작은 질문 · 제안 줄 · 약속 줄 */
+  Array.prototype.forEach.call(app.querySelectorAll("[data-sub]"), function(el){
+    el.addEventListener("input", function(){
+      saveAns(el.getAttribute("data-sub"), el.value);
+      var isB = track() === "B";
+      var pta = app.querySelector('[data-line="' + (isB ? "promiseB" : "promiseA") + '"]');
+      if (pta && !String(state.ans[isB ? "promiseB" : "promiseA"] || "").trim()) pta.value = promiseDraft(isB);
+    });
+  });
+  Array.prototype.forEach.call(app.querySelectorAll("[data-line]"), function(el){
+    el.addEventListener("input", function(){ saveAns(el.getAttribute("data-line"), el.value); });
   });
 
   var extra = document.getElementById("extra");
