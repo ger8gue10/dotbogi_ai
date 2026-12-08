@@ -678,19 +678,19 @@ var STEPS = {
         grow:"방금 말한 그 일, 왜 하려고 하세요? 이 일을 통해 결국 무엇이 좋아지면 성공인가요?",
         idea:"말씀하신 그 일을 왜 하려고 하세요? 이 일을 통해 결국 무엇이 좋아지면 성공인가요?"
       },
-      hint:"돈은 도착지입니다. ‘그럼 뭐가 좋은데요?’를 한 번 더 물어보세요 — 매출이 아니라 그 너머(덜 바쁘게, 무너지지 않게, 내 설명이 팔리게)가 상위 목표입니다.",
+      hint:"왜 이 일을 하려는지, 이 일로 고객이나 나의 무엇이 좋아지면 성공인지를 한두 문장으로 적어 보세요. 매출·구독자 수는 결과일 뿐이니, 그 숫자가 좋아져서 실제로 무엇이 달라지는지까지 쓰면 됩니다.",
       ph:{
-        grow:"예: 이번 달 매출이 아니라, 예약이 끊겨도 무너지지 않는 구조",
-        idea:"예: 아직 가설이지만, 이 아이디어로 누구의 어떤 하루가 달라지는지"
+        grow:"예: 예약이 끊겨도 무너지지 않는 구조 — 제가 자리를 비워도 예약이 절반 넘게 유지되면 성공",
+        idea:"예: 이 아이디어로 누구의 어떤 하루가 달라지는지 — 수강생이 2주 안에 자기 일에 한 가지를 적용하면 성공"
       },
       ex:{
         grow:[
-          "{S:을} 더 키우고 싶어요. → 돈을 더 벌고 싶고, 그럼 여유 있게 살 수 있어서요. 결국 ‘덜 바쁘게 일하면서 수입은 늘리기’가 진짜 목표예요.",
-          "지금은 예약이 꽉 차 있어요. → 그럼 뭐가 좋은데요? → 몸이 아파도 운영이 흔들리지 않는 구조를 만들고 싶어요."
+          "{S:을} 더 키우고 싶어서가 아니라, 제가 아파도 운영이 흔들리지 않는 구조를 남기고 싶어서 이 일을 합니다. 제가 자리를 비워도 예약이 절반 넘게 유지되면 성공입니다.",
+          "혼자 운영하며 쌓인 기록으로 단골이 조용히 끊기는 일을 줄이고 싶습니다. 3개월에 한 번 오던 손님이 다시 돌아오고, 제가 일하는 시간이 하루 두 시간쯤 줄면 성공입니다."
         ],
         idea:[
-          "아직 매출이 없어요. → 그럼 뭐가 좋은데요? → {N:이} 실제로 누군가의 하루를 바꾸는 것 — 그 사람이 다음 주에 한 가지라도 달라지게 하는 것, 그게 목표예요.",
-          "내 설명을 영상으로 만들어 두고 싶어요. → 같은 설명을 매번 반복하는 게 아까워서요. → ‘내가 없어도 내 설명이 팔리는 구조’를 만들고 싶어요."
+          "{N:이} 실제로 누군가의 하루를 바꾸는 것이 목표입니다. 수강생이 4주 뒤 자기 사업을 한 장으로 설명하고, 그중 하나를 그 주에 해 보면 성공입니다.",
+          "좋은 강의를 듣고도 자기 사업에 못 쓰고 멈추는 사장님을 줄이고 싶습니다. 수강생 열 명 중 일곱 명이 2주 안에 자기 일에 한 가지를 적용하면 성공입니다."
         ]
       }
     },
@@ -1647,59 +1647,139 @@ function firstSentence(s){
   var m = t.match(/^(.+?[.。!?])(?:\s|$)/);
   return (m ? m[1] : t).trim();
 }
-function clipPhrase(s, max){
-  var t = String(s || "").replace(/\s+/g, " ").trim().replace(/[.,;:]+$/, "");
+/* ---------------------------------------------------------------------
+   존재선언 자동 조립 — 8·9강 네 줄을 자연스러운 2~3문장으로 잇는다
+   · 사용자가 ~다 · ~요 · ~하기 · ~하는 것 어떤 어미로 적어도 단어가 잘리거나
+     문장이 끊기지 않게 형태를 다듬어 한 문장씩 세운다.
+   · 고른 가치 단어는 선언문 안에서 한 번만 나온다.
+   --------------------------------------------------------------------- */
+function declNorm(s){
+  return String(s == null ? "" : s).replace(/\s+/g, " ")
+    .replace(/^[\s\-–—•·]+/, "").replace(/[\s.,;:!?…·]+$/, "").trim();
+}
+function lastJong(w){
+  var t = String(w || "");
+  if (!t) return -1;
+  var c = t.charCodeAt(t.length - 1);
+  if (!(c >= 0xAC00 && c <= 0xD7A3)) return -1;
+  return (c - 0xAC00) % 28;
+}
+/* 줄기 → 현재형 서술어 : 지키 → 지킵니다 · 살 → 삽니다 · 있 → 있습니다 */
+function predPhrase(stem){
+  var j = lastJong(stem);
+  if (j < 0) return stem + "습니다";
+  var c = stem.charCodeAt(stem.length - 1);
+  if (j === 0) return stem.slice(0, -1) + String.fromCharCode(c + 17) + "니다";
+  if (j === 8) return stem.slice(0, -1) + String.fromCharCode(c - 8 + 17) + "니다";
+  return stem + "습니다";
+}
+/* 줄기 → 이어 주는 꼴 : 지키 → 지키며 · 있 → 있으며 */
+function conjPhrase(stem){
+  var j = lastJong(stem);
+  if (j === 0 || j === 8) return stem + "며";
+  return stem + "으며";
+}
+/* 줄 끝의 어미를 떼어 줄기를 얻는다. 문장이 아닌 줄에만 쓴다 */
+function declStem(w){
+  var t = String(w || "").trim().replace(/\s*(?:것|거)\s*[을를이가]?$/, "");
   if (!t) return "";
-  if (t.length <= max) return t;
-  var cut = t.slice(0, max);
-  var sp = cut.lastIndexOf(" ");
-  if (sp > max * 0.5) cut = cut.slice(0, sp);
-  return cut.replace(/[,\s]+$/, "").trim();
+  var cut = "";
+  if (/합니다$/.test(t)) cut = t.slice(0, -3) + "하";
+  else if (/습니다$/.test(t)) cut = t.slice(0, -3);
+  else if (/ㅂ니다$/.test(t)) cut = t.slice(0, -2);
+  else if (/니다$/.test(t)) cut = t.slice(0, -2);
+  else if (/(한다|된다|는다)$/.test(t)) cut = t.slice(0, -1);   /* 전달한다 → 전달한 */
+  else if (/다$/.test(t) && lastJong(t.slice(0, -1)) === 4) cut = t.slice(0, -1);  /* 꺼낸다 → 꺼낸 */
+  else if (/(기|는|던|음)$/.test(t)) cut = t.slice(0, -1);       /* 말하기 → 말하 · …하는 → …하 */
+  else if (lastJong(t) === 4) cut = t.slice(0, -1) + String.fromCharCode(t.charCodeAt(t.length - 1) - 4);  /* 간 → 가 */
+  else if (lastJong(t) === 16) cut = t.slice(0, -1) + String.fromCharCode(t.charCodeAt(t.length - 1) - 16); /* 지킴 → 지키 */
+  else return "";
+  if (!cut) return "";
+  if (lastJong(cut) === 4) cut = cut.slice(0, -1) + String.fromCharCode(cut.charCodeAt(cut.length - 1) - 4); /* 전달한 → 전달하 */
+  return cut;
 }
-function whoShortA(){
-  var t = firstSentence(cellClean("c2"));
-  if (!t) return "";
-  t = t.split(",")[0].trim();
-  t = t.replace(/\s*(으로|이고|이며|인|이고요)$/, "");
-  var j = t.search(/\s중(\s|,|$)/);
-  if (j > 3) t = t.slice(0, j);
-  t = t.replace(/[,\s]+$/, "").trim();
-  if (t.length > 24) return "";
-  return t;
+function isSentenceLine(w){
+  return /(니다|이다|한다|된다|싶다|어요|아요|해요|예요|이에요|죠|네요|요|다)$/.test(String(w || ""));
 }
-function whoFromLines(L){
-  var rel = firstSentence(L.relation);
-  var m = rel.match(/^\s*나는\s*([^,]{1,30}?)\s*(?:와|과)\s/);
-  if (m && m[1].trim()) return m[1].trim();
-  var m2 = rel.match(/^\s*나는\s*([^,]{1,30}?)\s*(?:에게|께)/);
-  if (m2 && m2[1].trim()) return m2[1].trim();
-  var m3 = L.meaning.match(/[,\s]+([^,]{1,24}?)\s*(?:에게|께)/);
-  if (m3 && m3[1].trim()) return m3[1].replace(/^나는\s*/, "").trim();
-  return "";
+/* 한 줄을 완결된 한 문장으로 — 어미가 무엇이든 단어가 잘리지 않게 */
+function declSentence(line, keepSub){
+  var t0 = declNorm(line);
+  var hadSub = /^(?:나는|저는|제가)\s+/.test(t0);
+  var w = t0.replace(/^(?:나는|저는|제가)\s+/, "");
+  if (!w) return "";
+  function fin(x){ return (keepSub && hadSub) ? "나는 " + x : x; }
+  if (isSentenceLine(w)){
+    if (/(니다|습니다|요)$/.test(w)) return fin(w + ".");
+    if (/이다$/.test(w)) return fin(w.replace(/이다$/, "입니다"));
+    /* ‘…한다 · …된다’도 ‘…합니다 · …됩니다’로 맞춘다 */
+    var sEnd = declStem(w);
+    if (sEnd) return fin(predPhrase(sEnd) + ".");
+    return fin(w + ".");
+  }
+  /* ‘…하는 것 / …하기’ 처럼 명사로 맺은 줄 */
+  var base = w.replace(/\s*(?:것|거)\s*[을를이가]?$/, "");
+  if (base !== w){
+    if (isSentenceLine(base)) return fin(base + ".");
+    var s0 = declStem(base);
+    if (s0) return fin(predPhrase(s0) + ".");
+    return fin(base + " 것입니다.");
+  }
+  if (/(하기|기)$/.test(w)){
+    var s1 = declStem(w);
+    if (s1) return fin(predPhrase(s1) + ".");
+  }
+  if (/(사람|존재|리더|사업가|대표|선생님|엄마|아빠)$/.test(w)) return fin(w + "입니다.");
+  /* 관형형(…하는 · …한)으로 맺은 줄 */
+  var s2 = declStem(w);
+  if (s2 && /(는$|던$)/.test(w)) return fin(predPhrase(s2) + ".");
+  if (s2) return fin(w + " 사람입니다.");
+  return fin(w + ".");
 }
-function beingFromLines(L){
-  var rel = firstSentence(L.relation);
-  var m = rel.match(/관계\s*속에서\s*([^.。]{2,40}?)(?:이|가)?\s*(?:된다|됩니다|되는)/);
-  if (m && m[1].trim()) return m[1].trim();
-  var mn = firstSentence(L.meaning).replace(/[.。]$/, "");
-  var m2 = mn.match(/[,\s]([^,]{3,40}?)(?:한다|합니다|해요)$/);
-  if (m2 && m2[1].trim()) return m2[1].trim().replace(/(한다|합니다|해요)$/, "") + "하는 사람";
-  return "";
+function declHasValue(text, v){
+  if (!v) return false;
+  return String(text || "").indexOf(v) >= 0;
 }
 function assembleDecl(){
   var isB = track() === "B";
   var L = mapLines();
-  if (isB && !L.meaning) L.meaning = meaningDraftB();
-  var who = whoFromLines(L);
-  var being = beingFromLines(L);
-  if (!who) who = isB ? "곁에 있는 사람" : (whoShortA() || "내 고객");
-  var material = L.value || L.meaning || L.relation || L.hline ||
-    (isB ? (state.ans.b1 || "") : ((state.ans.a1 || "") + (state.ans.c2 || "") + (state.ans.a0 || "")));
-  if (!String(material || "").trim()) return "";
-  var head = L.value ? ("나는 ‘" + L.value + "’로, ") : "나는 ";
-  /* ‘어떤 사람이 되는지’(관계 한 줄)가 있으면 그 자리까지 넣고, 없으면 짧게 세운다 */
-  if (!being) return head + who + gwa(who) + " 함께하는 사람입니다.";
-  return head + who + gwa(who) + " 함께하는, " + being + (/(입니다|이다|\.)$/.test(being) ? "" : "입니다") + ".";
+  var V = declNorm(L.value).replace(/^[‘’'"“”\s]+|[‘’'"“”\s]+$/g, "");
+  var R = declNorm(L.relation);
+  var M = declNorm(L.meaning);
+  var H = declNorm(L.hline);
+  if (!V && !R && !M && !H) return "";
+
+  var out = [];
+  /* ① 가치 한 줄 — 다른 줄에 이미 그 단어가 있으면 겹쳐 넣지 않는다 */
+  var valAgain = V && declHasValue([R, M, H].join(" "), V);
+  if (V && !valAgain) out.push("나는 ‘" + V + "’" + eul(V) + " 지키는 사람입니다.");
+
+  /* ② 관계 한 줄 · 의미 한 문장 — 둘 다 짧은 구(句)면 ‘~며’로 이어 한 문장으로 */
+  var rStem = (R && !isSentenceLine(R)) ? declStem(R) : "";
+  var mStem = (M && !isSentenceLine(M)) ? declStem(M) : "";
+  if (R && M && rStem && mStem && (R.length + M.length) <= 80){
+    out.push(conjPhrase(rStem) + ", " + predPhrase(mStem) + ".");
+  } else {
+    if (R) out.push(declSentence(R, !out.length));
+    if (M) out.push(declSentence(M, !out.length));
+  }
+
+  /* ③ 선택 한 줄 — 오늘의 행동으로 한 문장 붙인다 */
+  if (H){
+    var hSent = declSentence(H, !out.length);
+    if (/^만약/.test(H) || !out.length) out.push(hSent);
+    else out.push("그래서 오늘도 " + hSent.replace(/^나는\s+/, ""));
+  }
+
+  if (!out.length) return "";
+  /* 가치 한 단어만 고른 경우 — 선언문이 한 문장으로 끝나지 않게 방향 한 줄을 붙인다 */
+  if (out.length === 1 && V && !valAgain && !R && !M && !H){
+    out.push("오늘도 내가 정한 방향으로 나아갑니다.");
+  }
+  var joined = out.join(" ");
+  if (!/사람입|사람이 됩|사람이고 싶/.test(joined)) {
+    out.push("그런 사람이고 싶습니다.");
+  }
+  return out.join(" ");
 }
 function valueWordChips(){
   var picked = (state.valueA || "").trim();
@@ -2045,7 +2125,7 @@ function bodyA(){
 
   h += '<section class="rsec" id="sec-goal"><span class="secno">02</span><h3>상위 목표</h3>' +
     quoteOr(goal, "2단계로 돌아가 이 일을 왜 하려는지 적어 주세요.") +
-    '<p class="soft">‘그럼 뭐가 좋은데요?’까지 내려간 문장인지 확인해 보세요. 돈이나 매출에서 멈춰 있으면 한 단계 더 내려가야 합니다.</p></section>';
+    '<p class="soft">왜 이 일을 하는지와, 이 일로 고객이나 나의 무엇이 좋아지면 성공인지가 함께 적혀 있는지 확인해 보세요. 돈이나 매출에서 멈춰 있으면, 그 숫자가 좋아져서 실제로 무엇이 달라지는지 한 줄 더 붙이면 됩니다.</p></section>';
 
   h += '<section class="rsec" id="sec-sheet"><span class="secno">03</span><h3>답안지 — 잘된 것과 안 된 것</h3>' +
     quoteOr(sheet, "3단계로 돌아가 실제로 있었던 일을 적어 주세요.") +
@@ -2138,7 +2218,7 @@ function bodyB(){
     '<p class="flabel">존재선언</p>' +
     '<textarea class="rinput" id="decl" rows="3" aria-label="존재선언" placeholder="나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.">' + esc(effDecl()) + '</textarea>' +
     '<p class="skeleton">틀: 나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.' +
-      ((state.valueB || "").trim() ? ' ③에서 고른 ‘' + esc((state.valueB || "").trim()) + '’가 가치 자리에 들어가 있습니다.' : '') + '</p>' +
+      ((state.valueB || "").trim() ? ' ③에서 고른 ‘' + esc((state.valueB || "").trim()) + '’' + eul((state.valueB || "").trim()) + ' 초안에 한 번 들어가 있습니다.' : '') + '</p>' +
     '<p class="flabel">멈춤선</p>' +
     '<textarea class="rinput small" id="stop" rows="2" aria-label="멈춤선" placeholder="내가 끝까지 하지 않겠다고 정한 선">' + esc(state.stopB) + '</textarea></section>';
 
@@ -2215,14 +2295,14 @@ function declDraftA(){
   if (!goal) return "";
   var value = clip(cellClean("c3"), 44) || clip(state.ans.a3, 40);
   var who = clip(cellClean("c2"), 28) || "내 고객";
-  return "나는 " + (value ? "‘" + value + "’" + ro(value) + " " : "") + who + gwa(who) +
+  return "나는 " + (value ? "‘" + value + "’" + eul(value) + " 지키며, " : "") + who + gwa(who) +
     " 함께, ‘" + goal + "’" + eul(goal) + " 향해 서는 사람입니다.";
 }
 function declDraftB(){
   var d = assembleDecl();
   if (d) return d;
   var v = (state.valueB || "").trim();
-  if (v) return "나는 ‘" + v + "’로, 곁에 있는 사람과 함께하는, 곁을 지키는 사람입니다.";
+  if (v) return "나는 ‘" + v + "’" + eul(v) + " 지키며, 곁에 있는 사람과 함께 서는 사람입니다.";
   var keep = clip(state.ans.b3, 40);
   if (!keep) return "";
   var k = keep.replace(/(이고\s*싶어요|고\s*싶어요|이고\s*싶다|고\s*싶다|싶어요|싶다|이에요|예요|입니다)\.?$/, "").trim();
@@ -2329,7 +2409,7 @@ function promptA(){
   P.push("");
   P.push("[진행 순서 — 한 번에 질문 하나]");
   P.push("1. 나와 일: 하는 일과 지금 가장 해결하고 싶은 문제를 먼저 듣는다. 잘 정리되지 않아도 된다고 알려 준다.");
-  P.push("2. 상위 목표: 이어서 ‘그 일을 왜 하려는가’ → ‘결국 무엇이 좋아지면 성공인가’를 묻고, ‘그럼 뭐가 좋은데?’까지 두 번 캔다. 매출·구독자 수는 도착지이지 상위 목표가 아니라고 짚는다.");
+  P.push("2. 상위 목표: ‘그 일을 왜 하려는가’와 ‘그 일로 고객이나 나의 무엇이 좋아지면 성공인가’를 한 번에 묻는다. 매출·구독자 수는 결과일 뿐이니, 그 숫자가 좋아져서 실제로 무엇이 달라지는지까지 받아 적는다.");
   P.push("3. 답안지: 잘된 것과 안 된 것을 나란히. 기억이 아니라 결과가 붙은 기록을 요청한다.");
   P.push("4. 10배 시야: 시간을 1/10로 줄이거나 시장을 10배로 늘려 보게 하고, 그때 지금 방식이 어디서 못 쓰게 되는지, 대신 어떤 구조가 보이는지 묻는다. 실현 가능성은 따지지 않고 시야를 넓히는 데 쓴다.");
   P.push("5. 핵심 변수: 후보 2~3개만 제시하고 내가 고르게 한다. ‘할 일’이 아니라 ‘요인’으로 쓰게 하고, 그것이 무너지면 나머지(매출·재방문·입소문·운영)가 도미노처럼 같이 무너지는 단 하나인지 확인한다.");
