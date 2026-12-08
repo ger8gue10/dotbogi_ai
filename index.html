@@ -2718,8 +2718,8 @@ function viewResult(){
   var isB = track() === "B";
   var br = BR[state.branch];
   var now = new Date();
-  var title = isB ? "관계·성장 돋보기 정리" : "사업 정리 — 린 캔버스";
-  var kicker = isB ? "돋보기 AI · 관계·성장 정리" : "돋보기 AI · 사업 정리";
+  var title = isB ? "관계·성장 돋보기 정리" : "나의 뉴로-린 캔버스와 존재 선언문";
+  var kicker = isB ? "돋보기 AI · 관계·성장 정리" : "돋보기 AI · 제11강 워크시트";
 
   var h = '<div class="col">' + masthead(true) + '<main><div id="result">';
   h += '<article class="report-card">';
@@ -3433,7 +3433,7 @@ function buildText(){
   var isB = track() === "B";
   var br = BR[state.branch];
   var L = [];
-  L.push(isB ? "돋보기 AI · 관계·성장 돋보기 정리" : "돋보기 AI · 사업 정리 (린 캔버스)");
+  L.push(isB ? "돋보기 AI · 관계·성장 돋보기 정리" : "돋보기 AI · 나의 뉴로-린 캔버스와 존재 선언문");
   L.push("");
   L.push("- 날짜: " + dateStamp(new Date()));
   L.push("- 갈래: " + br.no + "번 " + br.label);
