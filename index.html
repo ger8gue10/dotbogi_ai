@@ -142,6 +142,29 @@ h1 .thin{font-weight:400;color:var(--gold-deep)}
 .why .wsrc{font-size:11.8px;line-height:1.5;color:var(--ink-faint);margin-top:8px}
 .schemaref .wtxt{font-size:13.8px;line-height:1.65}
 .schemaref .scn{color:var(--ink-faint);font-weight:400}
+/* 8강 가치 카드판 */
+.vwrap{margin-top:18px;border:1px solid var(--line);border-radius:12px;background:var(--paper-2);padding:13px 13px 14px}
+.vwrap .hint{font-size:13.8px;line-height:1.7;margin-top:6px}
+.vwrap .hint b{color:var(--ink);font-weight:700}
+.vboard{display:grid;gap:8px;margin-top:13px}
+@media (min-width:520px){.vboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.varea{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px 10px;min-width:0}
+.varea .vaname{font-size:11.5px;letter-spacing:.06em;color:var(--gold-deep);font-weight:700;margin:0 0 7px}
+.vchips{display:flex;flex-wrap:wrap;gap:6px}
+.vchip{border:1px solid var(--line-strong);background:var(--paper);border-radius:8px;padding:7px 10px;font-size:14.5px;font-weight:600;cursor:pointer;line-height:1.3;min-height:40px;transition:.14s}
+.vchip:active{transform:scale(.99)}
+.vchip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--band-ink)}
+@media (prefers-color-scheme: dark){.vchip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#10263A}}
+.vsum{margin-top:12px;font-size:14.5px;color:var(--ink-soft);line-height:1.6}
+.vsum b{color:var(--ink);font-weight:700}
+.vsum .vchg{font-size:12.5px;color:var(--ink-faint)}
+.vown{margin-top:10px}
+.vownl{display:block;font-size:12px;letter-spacing:.04em;color:var(--gold-deep);font-weight:700;margin-bottom:6px}
+.vown input{width:100%;background:var(--field-bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-family:var(--sans);font-size:15.5px}
+.vown input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.vwrap .wsrc{margin-top:10px}
+.vpick{display:inline-block;background:var(--navy);color:var(--band-ink);border-radius:8px;padding:6px 13px;font-family:var(--serif);font-size:17px;line-height:1.4}
+@media (prefers-color-scheme: dark){.vpick{background:var(--gold);color:#10263A}}
 .whyfold{padding:0}
 .whyfold summary{font-size:14px;font-weight:600;padding:12px 15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--ink)}
 .whyfold summary::-webkit-details-marker{display:none}
@@ -701,7 +724,7 @@ var STEPS = {
       ]
     },
     {
-      id:"b3", no:"③", tag:"7·8강 · 선택과 의미", name:"가치와 선택",
+      id:"b3", no:"③", tag:"7·8강 · 선택과 의미", name:"가치와 선택", vboard:true,
       q:"이 관계에서 내가 진짜 지키고 싶은 것은 무엇인가요?",
       hint:"좋은 사람처럼 보이는 것이 아니라, 내가 어떤 사람으로 서고 싶은지로 적어 보세요.",
       ph:"예: 가까운 사람 앞에서 솔직한 사람이고 싶다",
@@ -818,6 +841,7 @@ var K = {
   stopA:  "dotbogi.v2.stopA",
   declB:  "dotbogi.v2.declB",
   stopB:  "dotbogi.v2.stopB",
+  valueB: "dotbogi.v2.valueB",
   ans:    "dotbogi.v2.ans."
 };
 
@@ -842,7 +866,7 @@ var state = {
   done: false,
   cellIdx: 0,
   declA: "", stopA: "", declB: "", stopB: "",
-  goalOld: "",
+  goalOld: "", valueB: "",
   ans: {}
 };
 
@@ -873,6 +897,7 @@ function load(){
   d = sget(K.stopA); if (d != null) state.stopA = d;
   d = sget(K.declB); if (d != null) state.declB = d;
   d = sget(K.stopB); if (d != null) state.stopB = d;
+  d = sget(K.valueB); if (d != null) state.valueB = d;
 
   Object.keys(state.ans).forEach(function(id){
     var v = sget(K.ans + id);
@@ -1128,6 +1153,49 @@ function schemaRef(){
     '내가 어디에 속하는지 정하려는 것이 아니라, 반복되는 반응에 이름을 붙여 보는 참고입니다.</p></div></details>';
 }
 
+/* 8강 「의미경영」 31쪽 가치 카드판 — 열 영역, 서른 단어 (Schwartz(1992) 열 영역, 단어 선정·번역은 교수 재구성) */
+var VALUE_AREAS = [
+  { name:"자기주도", words:["자율", "창의", "호기심"] },
+  { name:"자극",   words:["도전", "모험", "새로움"] },
+  { name:"쾌락",   words:["즐거움", "여유", "기쁨"] },
+  { name:"성취",   words:["탁월함", "성장", "유능"] },
+  { name:"권력",   words:["영향력", "주도", "책임"] },
+  { name:"안전",   words:["건강", "안정", "질서"] },
+  { name:"순응",   words:["약속", "예의", "절제"] },
+  { name:"전통",   words:["감사", "겸손", "뿌리"] },
+  { name:"박애",   words:["돌봄", "정직", "신뢰"] },
+  { name:"보편주의", words:["공정", "조화", "배움"] }
+];
+function isBoardWord(w){
+  var t = String(w || "").trim();
+  return VALUE_AREAS.some(function(a){ return a.words.indexOf(t) >= 0; });
+}
+function valueSummary(){
+  var v = (state.valueB || "").trim();
+  if (v) return '지금 내가 끝까지 붙들 한 단어 — <b>‘' + esc(v) + '’</b> <span class="vchg">(다른 단어를 누르면 바뀝니다)</span>';
+  return '<b>아직 고르지 않았습니다.</b> 서른 단어 중 지금의 하나만 눌러 보세요.';
+}
+function valueBoard(){
+  var picked = (state.valueB || "").trim();
+  var h = "";
+  h += '<div class="vwrap"><p class="stag" style="margin-top:0">가치 카드판 · 열 영역, 서른 단어</p>';
+  h += '<p class="hint">8강 활동은 <b>일곱 장 → 세 장 → 한 장</b>입니다. 카드판에서 일단 7개를 고르고, 버리기 아까운 것끼리 “둘 중 하나만 지킨다면?”으로 비교해 3개로 줄인 뒤, <b>지금 내 상황에서 끝까지 붙들 한 장</b>만 남깁니다. 이 앱에서는 그 마지막 한 단어만 눌러 주세요 — 나머지는 머릿속으로 지워 보시면 됩니다. 정답이 아니라 지금의 우선순위입니다.</p>';
+  h += '<div class="vboard">';
+  VALUE_AREAS.forEach(function(a){
+    h += '<div class="varea"><p class="vaname">' + a.name + '</p><div class="vchips">' +
+      a.words.map(function(w){
+        return '<button class="vchip" type="button" data-v="' + w + '" aria-pressed="' + (picked === w ? "true" : "false") + '">' + w + '</button>';
+      }).join("") + '</div></div>';
+  });
+  h += '</div>';
+  h += '<p class="vsum" id="vsum">' + valueSummary() + '</p>';
+  h += '<div class="vown"><label class="vownl" for="vown">빈 카드 · 마음에 드는 단어가 없으면 직접 적습니다</label>' +
+    '<input id="vown" type="text" maxlength="20" value="' + esc(isBoardWord(picked) ? "" : picked) + '" placeholder="예: 소박함"></div>';
+  h += '<p class="wsrc">출처 — 8강 「의미경영」 31쪽 가치 카드판(열 영역, 서른 단어) · Schwartz(1992) 열 영역을 교수 재구성, Miller 등(2001) Personal Values Card Sort 방식. ' +
+    '박애·보편주의 두 영역은 9강 「관계적 존재론과 돌봄의 리더십」으로 이어집니다.</p></div>';
+  return h;
+}
+
 function stepBody(st){
   if (st.canvas) return canvasBody();
   if (st.decl) return declBody();
@@ -1140,6 +1208,7 @@ function stepBody(st){
   h += '<p class="q">' + esc(qFor(st)) + '</p>';
   h += guideBox(st.hint);
   if (st.refbox) h += schemaRef();
+  if (st.vboard) h += valueBoard();
   h += '<div data-ex="main">' + exOne(exs[0], val) + '</div>';
   h += '<p class="flabel">내 답 · 직접 적기</p>';
   h += '<textarea class="ans" id="ans" rows="5" aria-label="' + esc(st.name) + ' 답" placeholder="' + esc(phFor(st)) + '">' + esc(val) + '</textarea>';
@@ -1472,7 +1541,12 @@ function bodyB(){
     '<p class="soft">반복되는 장면 → 내 자동 반응 → 그 밑의 문장, 이 세 층이 한 번에 보이면 스키마가 드러난 것입니다.</p></section>';
 
   h += '<section class="rsec" id="sec-value"><span class="secno">03</span><h3>가치와 선택</h3>' +
-    '<p class="flabel" style="margin-top:6px">지키고 싶은 것</p>' + quoteOr(keep, "3단계로 돌아가 지키고 싶은 것을 적어 주세요.") +
+    ((state.valueB || "").trim()
+      ? '<p class="flabel" style="margin-top:6px">고른 가치 · 8강 가치 카드판(열 영역, 서른 단어)</p>' +
+        '<p><span class="vpick">' + esc((state.valueB || "").trim()) + '</span></p>' +
+        '<p class="skeleton">7장 → 3장 → 한 장으로 줄여 남긴 단어입니다. 목표(끝나는 것)·욕구(채우면 가라앉는 것)가 아니라 계속 고르는 방향인지 한 번 더 봐 주세요.</p>'
+      : '') +
+    '<p class="flabel">지키고 싶은 것</p>' + quoteOr(keep, "3단계로 돌아가 지키고 싶은 것을 적어 주세요.") +
     '<p class="flabel">멈추고 싶은 반응</p>' + quoteOr(stop, "3단계에서 이어서 적어 주세요.") +
     '<p class="soft">둘이 어긋나는 지점이 있으면, 그곳이 이번 주에 가장 먼저 볼 자리입니다.</p></section>';
 
@@ -1485,7 +1559,8 @@ function bodyB(){
     '<p class="soft" style="margin-top:0">초안입니다. 그대로 써도 되고, 내 말로 고쳐도 됩니다.</p>' +
     '<p class="flabel">존재선언</p>' +
     '<textarea class="rinput" id="decl" rows="3" aria-label="존재선언" placeholder="나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.">' + esc(effDecl()) + '</textarea>' +
-    '<p class="skeleton">틀: 나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.</p>' +
+    '<p class="skeleton">틀: 나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.' +
+      ((state.valueB || "").trim() ? ' ③에서 고른 ‘' + esc((state.valueB || "").trim()) + '’가 가치 자리에 들어가 있습니다.' : '') + '</p>' +
     '<p class="flabel">멈춤선</p>' +
     '<textarea class="rinput small" id="stop" rows="2" aria-label="멈춤선" placeholder="내가 끝까지 하지 않겠다고 정한 선">' + esc(state.stopB) + '</textarea></section>';
 
@@ -1563,6 +1638,8 @@ function declDraftA(){
     " 함께, ‘" + goal + "’" + eul(goal) + " 향해 서는 사람입니다.";
 }
 function declDraftB(){
+  var v = (state.valueB || "").trim();
+  if (v) return "나는 ‘" + v + "’로, 곁에 있는 사람과 함께 서는 사람입니다.";
   var keep = clip(state.ans.b3, 40);
   if (!keep) return "";
   var k = keep.replace(/(이고\s*싶어요|고\s*싶어요|이고\s*싶다|고\s*싶다|싶어요|싶다|이에요|예요|입니다)\.?$/, "").trim();
@@ -1594,6 +1671,7 @@ function buildText(){
     L.push("2. 반복 패턴과 스키마");
     L.push((A.b2 || "—").trim()); L.push("");
     L.push("3. 가치와 선택");
+    L.push("· 고른 가치(8강 가치 카드판): " + (((state.valueB || "").trim()) || "—"));
     L.push("· 지키고 싶은 것: " + ((A.b3 || "—").trim()));
     L.push("· 멈추고 싶은 반응: " + ((A.b3x || "—").trim())); L.push("");
     L.push("4. 핵심 변수와 이번 주 실험");
@@ -1692,6 +1770,7 @@ function promptB(){
   P.push("- 2) 반복되는 반응과 그 밑의 문장: " + ((A.b2 || "").trim() || "(비어 있음)"));
   P.push("- 3) 지키고 싶은 것: " + ((A.b3 || "").trim() || "(비어 있음)"));
   P.push("- 3-1) 멈추고 싶은 반응: " + ((A.b3x || "").trim() || "(비어 있음)"));
+  P.push("- 3-2) 8강 가치 카드판(열 영역·서른 단어)에서 내가 고른 한 단어: " + (((state.valueB || "").trim()) || "(아직 고르지 않음)"));
   P.push("- 4) 핵심 변수: " + ((A.b4 || "").trim() || "(비어 있음)"));
   P.push("- 4-1) 이번 주 작은 실험: " + ((A.b4x || "").trim() || "(비어 있음)"));
   P.push("");
@@ -1716,6 +1795,16 @@ function promptB(){
 /* =====================================================================
    10. 동작
    ===================================================================== */
+function syncValueUI(keepOwn){
+  var cur = (state.valueB || "").trim();
+  Array.prototype.forEach.call(document.querySelectorAll("[data-v]"), function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-v") === cur ? "true" : "false");
+  });
+  var sum = document.getElementById("vsum");
+  if (sum) sum.innerHTML = valueSummary();
+  var own = document.getElementById("vown");
+  if (own && !keepOwn) own.value = isBoardWord(cur) ? "" : cur;
+}
 function syncChipUI(){
   var cur = curStep();
   if (!cur || !cur.canvas) return;
@@ -1873,6 +1962,22 @@ function wire(){
       var q = document.getElementById("stopQuote");
       if (q) q.textContent = stop.value.trim() || "—";
     }
+  });
+
+  /* 트랙 B ③ — 8강 가치 카드판에서 최종 한 단어 */
+  Array.prototype.forEach.call(app.querySelectorAll("[data-v]"), function(b){
+    b.addEventListener("click", function(){
+      var w = b.getAttribute("data-v");
+      state.valueB = (state.valueB === w) ? "" : w;
+      sset(K.valueB, state.valueB);
+      syncValueUI();
+    });
+  });
+  var vown = document.getElementById("vown");
+  if (vown) vown.addEventListener("input", function(){
+    state.valueB = vown.value.trim();
+    sset(K.valueB, state.valueB);
+    syncValueUI(true);
   });
 
   /* ⑦단계 — 존재선언 · 멈춤선 입력과 예시 */
