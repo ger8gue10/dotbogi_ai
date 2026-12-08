@@ -1111,12 +1111,6 @@ function load(){
       state.cellTouched[c.id] = "1"; sset(K.cellTouched + c.id, "1");
     }
   });
-  /* 사용자가 고친 적 없이 예전 자동 초안 그대로 남은 칸은 비운다 */
-  CANVAS.forEach(function(c){
-    if (state.cellTouched[c.id] === "1") return;
-    var cur = String(state.ans[c.id] || "").trim();
-    if (cur && cur === oldCanvasDraft(c.id)) { state.ans[c.id] = ""; sset(K.ans + c.id, ""); }
-  });
 
   var v = sget(K.view);
   if (v === "home" || v === "wizard" || v === "result") state.view = v;
@@ -1205,7 +1199,12 @@ function setCellTouched(id, on){
   sset(K.cellTouched + id, on ? "1" : "");
 }
 var CUSTOMER_RE = /([^.。!?\n]{0,30}(?:20대|30대|40대|50대|60대|여성|남성|직장인|사장님|자영업|주부|엄마|아빠|대학생|학생|간호사|선생님|대표님|1인 사업|1인 기업)[^.。!?\n]{0,30})/;
-function canvasDraft(id){ return ""; }
+/* 9칸 자동 채우기 — 앞 단계에서 같은 뜻으로 이미 답한 칸만 옮겨 둔다(학생이 고치면 그 뒤로는 덮지 않음) */
+var CANVAS_PREFILL = { c1:"a0", c3:"a1", c4:"a3lens", c8:"a3" };
+function canvasDraft(id){
+  var src = CANVAS_PREFILL[id];
+  return src ? String(state.ans[src] || "").trim() : "";
+}
 /* 예전 판(2026-12-09 오전)이 1·2·5단계 답을 9칸에 옮겨 넣던 계산 — 그 초안이 그대로 남은 칸을 비우는 데만 쓴다 */
 function oldCanvasDraft(id){
   var A = state.ans;
@@ -2504,6 +2503,7 @@ function canvasBody(){
   h += '<div data-ex="main">' + exOne(exs[0]) + '</div>';
   h += '<p class="flabel">내 답 · 직접 적기</p>';
   h += '<textarea class="ans" id="ans" rows="5" aria-label="' + esc(c.no + ' ' + c.name) + ' 답" placeholder="' + esc(cellPh(c)) + '">' + esc(val) + '</textarea>';
+  if (isDraft && CANVAS_PREFILL[c.id]) h += '<p class="draftnote" id="draftNote">' + REF_LABEL[CANVAS_PREFILL[c.id]] + ' 단계에서 적은 답을 옮겨 두었습니다. 이 칸 질문에 맞게 내 말로 고쳐 쓰세요.</p>';
 
   h += '<p class="cgridhead">9칸 현황 <span class="soft">— 아무 칸이나 눌러 바로 이동·수정</span></p>';
   h += '<div class="cgrid" role="group" aria-label="린 캔버스 9칸 현황">' + chipList() + '</div>';
@@ -3504,9 +3504,9 @@ function wire(){
     var st = curStep();
     saveAns(st.canvas ? CANVAS[state.cellIdx].id : st.id, ans.value);
     /* 9칸 — 사용자가 이 칸을 직접 고쳤으니 앞 단계 초안으로 덮지 않는다 */
-    if (st.canvas) setCellTouched(CANVAS[state.cellIdx].id, true);
+    if (st.canvas){ setCellTouched(CANVAS[state.cellIdx].id, true); var dn = document.getElementById("draftNote"); if (dn) dn.remove(); }
     /* 1·2·5단계 답이 바뀌면 아직 안 고친 9칸 초안도 따라 바뀐다 */
-    if (st.id === "a0" || st.id === "a1" || st.id === "a3") syncCanvasDrafts();
+    if (st.id === "a0" || st.id === "a1" || st.id === "a3lens" || st.id === "a3") syncCanvasDrafts();
     syncChipUI();
     revealExtra();
     if (st.id === "b2"){
