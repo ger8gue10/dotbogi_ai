@@ -1672,11 +1672,13 @@ function clipPhrase(s, max){
 function whoShortA(){
   var t = firstSentence(cellClean("c2"));
   if (!t) return "";
-  t = t.split(",")[0];
+  t = t.split(",")[0].trim();
   t = t.replace(/\s*(으로|이고|이며|인|이고요)$/, "");
-  var j = t.indexOf(" 중 ");
+  var j = t.search(/\s중(\s|,|$)/);
   if (j > 3) t = t.slice(0, j);
-  return clipPhrase(t, 22);
+  t = t.replace(/[,\s]+$/, "").trim();
+  if (t.length > 24) return "";
+  return t;
 }
 function whoFromLines(L){
   var rel = firstSentence(L.relation);
@@ -1703,16 +1705,13 @@ function assembleDecl(){
   if (isB && !L.meaning) L.meaning = meaningDraftB();
   var who = whoFromLines(L);
   var being = beingFromLines(L);
-  if (!being && !isB){
-    var goal = clipPhrase(state.ans.a1, 30);
-    if (goal) being = "‘" + goal + "’" + eul(goal) + " 향해 서는 사람";
-  }
   if (!who) who = isB ? "곁에 있는 사람" : (whoShortA() || "내 고객");
-  if (!being) being = "곁을 지키는 사람";
   var material = L.value || L.meaning || L.relation || L.hline ||
     (isB ? (state.ans.b1 || "") : ((state.ans.a1 || "") + (state.ans.c2 || "") + (state.ans.a0 || "")));
   if (!String(material || "").trim()) return "";
   var head = L.value ? ("나는 ‘" + L.value + "’로, ") : "나는 ";
+  /* ‘어떤 사람이 되는지’(관계 한 줄)가 있으면 그 자리까지 넣고, 없으면 짧게 세운다 */
+  if (!being) return head + who + gwa(who) + " 함께하는 사람입니다.";
   return head + who + gwa(who) + " 함께하는, " + being + (/(입니다|이다|\.)$/.test(being) ? "" : "입니다") + ".";
 }
 function valueWordChips(){
