@@ -130,21 +130,25 @@ h1 .thin{font-weight:400;color:var(--gold-deep)}
 .q2{font-size:17.5px;font-weight:700;line-height:1.55;margin:6px 0 0;color:var(--ink)}
 
 .flabel{font-size:12px;letter-spacing:.09em;color:var(--gold-deep);font-weight:700;margin:18px 0 0}
-.exlabel{font-size:13.5px;color:var(--ink-faint);margin-top:4px}
-.ex{display:grid;gap:9px;margin-top:10px}
+.exlabel{font-size:12px;letter-spacing:.08em;color:var(--gold-deep);font-weight:700;margin:0}
+.gbox{margin-top:16px;background:var(--paper-2);border-left:3px solid var(--gold);border-radius:0 9px 9px 0;padding:12px 14px 13px}
+.gbox .glabel{font-size:11.5px;letter-spacing:.08em;color:var(--gold-deep);font-weight:700;margin:0}
+.gbox .gtext{font-size:14.8px;line-height:1.72;color:var(--ink-soft);margin-top:5px}
+.exbox{margin-top:16px;border:1px dashed var(--line-strong);border-radius:11px;padding:12px 14px 11px}
+.exbox .extext{font-size:15px;line-height:1.7;color:var(--ink-soft);margin-top:6px;white-space:pre-wrap}
 .exbtn{
-  display:block;width:100%;text-align:left;background:var(--paper-2);border:1px solid var(--line);
-  border-radius:11px;padding:13px 14px;font-size:15.5px;line-height:1.62;color:var(--ink);
-  cursor:pointer;transition:.16s;
+  display:inline-flex;align-items:center;gap:6px;margin-top:11px;background:var(--paper-2);
+  border:1px solid var(--line);border-radius:9px;padding:10px 13px;font-size:14.5px;font-weight:600;
+  color:var(--ink);cursor:pointer;transition:.16s;
 }
-.exbtn:active{transform:scale(.997)}
-.exbtn .tag{display:block;font-size:11px;letter-spacing:.08em;color:var(--gold-deep);font-weight:700;margin-bottom:4px}
-.exbtn[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold)}
+.exbtn:active{transform:scale(.99)}
+.exbtn[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-deep)}
+.exbtn svg{flex:0 0 15px}
 
 textarea.ans{
-  width:100%;margin-top:12px;background:var(--field-bg);color:var(--ink);
-  border:1px solid var(--line);border-radius:11px;padding:13px 14px;
-  font-family:var(--sans);font-size:16.5px;line-height:1.7;resize:vertical;min-height:104px;
+  width:100%;margin-top:8px;background:var(--field-bg);color:var(--ink);
+  border:1px solid var(--line);border-radius:11px;padding:14px 15px;
+  font-family:var(--sans);font-size:16.5px;line-height:1.75;resize:vertical;min-height:132px;
   transition:border-color .18s, box-shadow .18s;
 }
 textarea.ans::placeholder{color:var(--ink-faint)}
@@ -154,19 +158,31 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .extra.is-hidden{display:none}
 .extra .reveal{font-size:13px;color:var(--ink-faint);margin-top:14px;line-height:1.6}
 
-.cellgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px}
-.cell{
-  display:flex;gap:8px;align-items:baseline;text-align:left;background:var(--paper-2);
-  border:1px solid var(--line);border-radius:10px;padding:11px 10px;font-size:14px;
-  line-height:1.4;min-height:50px;cursor:pointer;transition:.16s;min-width:0;
+/* 9칸 한 칸씩 */
+.cprog{display:flex;align-items:baseline;gap:7px;margin-top:16px;padding-bottom:11px;border-bottom:1px dashed var(--line)}
+.cprog .cpn{font-family:var(--num);font-size:27px;line-height:1;color:var(--gold-deep)}
+.cprog .cpt{font-size:14px;font-weight:600;color:var(--ink-soft);line-height:1.4}
+.cprog .cpfill{margin-left:auto;font-size:12.5px;color:var(--ink-faint);white-space:nowrap}
+.cgridhead{font-size:12px;letter-spacing:.08em;color:var(--gold-deep);font-weight:700;margin:20px 0 0}
+.cgridhead .soft{font-weight:400;letter-spacing:0;color:var(--ink-faint);font-size:12.5px;display:inline}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+.cchip{
+  display:block;text-align:left;background:var(--paper-2);border:1px solid var(--line);
+  border-radius:9px;padding:8px 9px;cursor:pointer;min-width:0;min-height:58px;transition:.16s;
 }
-.cell .cn{font-family:var(--num);font-size:13px;color:var(--gold-deep);flex:0 0 auto}
-.cell[aria-pressed="true"]{background:var(--chip-on-bg);color:var(--chip-on-ink);border-color:var(--chip-on-bg)}
-.cell[aria-pressed="true"] .cn{color:var(--gold)}
-@media (prefers-color-scheme: dark){.cell[aria-pressed="true"] .cn{color:#10263A}}
-.cellnote{font-size:13px;color:var(--gold-deep);margin-top:8px;min-height:0}
-.cellorder{font-size:14px;color:var(--ink-soft);margin-top:10px;line-height:1.6}
-.cellorder b{color:var(--ink);font-weight:600}
+.cchip .cli{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink-soft);line-height:1.25}
+.cchip .cno{font-family:var(--num);font-size:12.5px;color:var(--gold-deep)}
+.cchip .cval{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:12px;line-height:1.38;color:var(--ink-faint);margin-top:3px;
+}
+.cchip[data-filled="1"]{border-color:var(--gold);background:var(--gold-soft)}
+.cchip[data-filled="1"] .cval{color:var(--ink)}
+.cchip[aria-current="true"]{background:var(--chip-on-bg);border-color:var(--chip-on-bg);color:var(--chip-on-ink)}
+.cchip[aria-current="true"] .cli,.cchip[aria-current="true"] .cno{color:var(--chip-on-ink);opacity:.82}
+.cchip[aria-current="true"] .cval{color:var(--chip-on-ink);opacity:.9}
+.cgridnote{font-size:13px;color:var(--ink-soft);margin-top:8px;line-height:1.6}
+.cgridnote b{color:var(--ink);font-weight:600}
 
 /* ============ 6. 버튼 ============ */
 .btn{
@@ -315,13 +331,13 @@ var BR = {
     no: "1", track: "A", label: "현재 사업 성장",
     title: "현재 사업 성장을 디벨롭하고 싶으신가요?",
     sub: "이미 있는 고객·매출·운영 기록을 답안지로 삼아, 린 캔버스 9칸을 다시 깎습니다.",
-    steps: 6
+    steps: 7
   },
   idea: {
     no: "2", track: "A", label: "새 아이디어 구체화",
     title: "새로운 비즈니스 아이디어를 구체화하고 싶으신가요?",
     sub: "아직 데이터가 없으니 가설과 작은 실험으로 9칸을 세웁니다.",
-    steps: 6
+    steps: 7
   },
   life: {
     no: "3", track: "B", label: "관계·개인 성장",
@@ -331,27 +347,228 @@ var BR = {
   }
 };
 
-var CELLS = [
-  { id:"c1", no:"①", name:"문제",         guide:"고객이 겪는 문제 한 문장과, 지금 쓰는 대안" },
-  { id:"c2", no:"②", name:"고객 세그먼트", guide:"한 사람, 어떤 상황에서" },
-  { id:"c3", no:"③", name:"고유 가치 제안", guide:"무엇이 다른지 한 문장으로" },
-  { id:"c4", no:"④", name:"솔루션",       guide:"가장 작은 하나" },
-  { id:"c5", no:"⑤", name:"채널",         guide:"그 사람이 지나가는 길" },
-  { id:"c6", no:"⑥", name:"수익 구조",     guide:"누가 · 무엇에 · 얼마 · 반복인지" },
-  { id:"c7", no:"⑦", name:"비용 구조",     guide:"내 시간을 반드시 포함" },
-  { id:"c8", no:"⑧", name:"핵심 지표",     guide:"숫자 하나" },
-  { id:"c9", no:"⑨", name:"경쟁 우위",     guide:"이력 · 관계 · 기록" }
+/* 린 캔버스 9칸 — 4단계에서 한 칸씩 묻는 순서와 내용 */
+var CANVAS = [
+  {
+    id:"c1", no:"①", name:"문제", short:"문제",
+    guide:"고객이 겪는 문제 한 문장과, 지금 쓰는 대안",
+    sub:"지금 쓰는 대안까지",
+    q:{
+      grow:"지금 고객이 겪는 문제 하나를 한 문장으로 적어 주세요. 그 문제를 고객은 지금 무엇으로 해결하고 있나요?",
+      idea:"만들려는 것이 풀려는 문제 하나를 한 문장으로 적어 주세요. 그 문제를 사람들은 지금 무엇으로 해결하고 있나요?"
+    },
+    hint:"누가 · 언제 · 무엇 때문에 멈추는지까지 넣으면 좋습니다. ‘지금 쓰는 대안’(참는 것, 직접 하는 것, 다른 서비스)을 함께 적어야 문제가 진짜인지 드러납니다.",
+    ph:{
+      grow:"예: 예약이 비는데도 단골이 조용히 끊긴다. 지금은 기억에 의존해 확인한다",
+      idea:"예: 향수 매장 손님이 자기 향을 못 골라 그냥 나간다. 지금은 인터넷 후기로 대신한다"
+    },
+    ex:{
+      grow:[
+        "단골이 매출의 70%인데 3개월에 한 번 오던 회원이 말없이 끊깁니다. 물어보면 ‘시간이 안 맞아서’라고만 하고, 지금은 예약을 놓치면 그냥 다음 달로 미룹니다. 대안은 집에서 유튜브 보고 따라 하는 것입니다.",
+        "피부관리실을 혼자 합니다. 손님은 ‘내 피부에 뭐가 맞는지 모르겠다’고 하면서도 지금은 유명한 제품을 인터넷으로 사서 씁니다. 상담을 받으려면 전화로 예약해야 해서 대부분 그냥 삽니다."
+      ],
+      idea:[
+        "동네 향수 매장 사장님은 손님이 ‘나한테 맞는 향’을 물으면 자기 취향대로 몇 개를 발라 보게 합니다. 손님은 30분 서성이다 그냥 나가고, 지금 대안은 인터넷 후기와 유튜브 리뷰입니다.",
+        "1인 강사입니다. 수강생이 강의는 들었는데 내 사업에 어떻게 적용할지 몰라 그대로 멈춥니다. 지금은 물어볼 곳이 없어 카톡방에 남기거나 포기합니다."
+      ]
+    }
+  },
+  {
+    id:"c2", no:"②", name:"고객 세그먼트", short:"고객",
+    guide:"한 사람, 어떤 상황에서 (＋ 얼리 어답터)",
+    sub:"얼리 어답터까지",
+    q:{
+      grow:"그 문제를 가장 크게 겪는 사람 한 명을 그려 주세요. 그중 지금 돈을 낼 만큼 절박한 사람(얼리 어답터)은 누구인가요?",
+      idea:"이걸 가장 먼저 써 볼 사람은 누구인가요? 그중에서도 지금 돈을 낼 만큼 절박한 사람(얼리 어답터)까지 적어 주세요."
+    },
+    hint:"‘30~40대 여성’처럼 넓게 쓰면 아무도 아닙니다. 업종 · 상황 · 마음이 한 줄에 보이게 쓰고, 얼리 어답터는 ‘이미 그 문제에 돈을 쓰고 있는 사람’으로 고르세요.",
+    ph:{
+      grow:"예: 아이 키우며 몸 돌볼 시간이 없는 40대 직장 여성, 이미 PT를 3개월 결제해 본 사람",
+      idea:"예: 향수 3병 이상 갖고 유튜브 리뷰를 보는 30대 여성"
+    },
+    ex:{
+      grow:[
+        "35~45세 직장 여성 중 아이를 키우느라 자기 몸을 돌볼 시간이 없는 사람입니다. 얼리 어답터는 다른 곳에서 PT를 3개월 이상 결제해 본 사람 — 돈을 쓸 준비가 이미 된 사람입니다.",
+        "혼자 사는 40대 남성으로, 어깨·허리가 아프지만 병원에 갈 정도는 아니라고 생각하는 사람. 얼리 어답터는 한 달에 한 번은 지압이나 마사지를 받는 사람입니다."
+      ],
+      idea:[
+        "향수를 처음 사는 20대 후반~30대 여성으로, 백화점에서 시향하다 부담스러워 그냥 나오는 사람. 얼리 어답터는 향수 3병 이상을 갖고 유튜브 리뷰를 보는 사람입니다.",
+        "동네에서 작은 매장을 혼자 운영하는 사장님. 얼리 어답터는 매출이 꺾여 뭔가 바꿔야 한다고 느끼고, 지난 6개월에 온라인 강의나 컨설팅에 돈을 써 본 사람입니다."
+      ]
+    }
+  },
+  {
+    id:"c3", no:"③", name:"고유 가치 제안", short:"가치",
+    guide:"무엇이 다른지 한 문장으로 (＋ 상위 개념)",
+    sub:"상위 개념까지",
+    q:{
+      grow:"이 사람이 다른 곳이 아니라 당신을 고르는 이유를 한 문장으로 적어 주세요. 그게 무엇의 대안인지(상위 개념)도 한 단어로 붙여 주세요.",
+      idea:"이 사람이 기존 방식 대신 이것을 고르는 이유를 한 문장으로 적어 주세요. 그게 무엇의 대안인지(상위 개념)도 한 단어로 붙여 주세요."
+    },
+    hint:"‘친절하다 · 저렴하다’는 이유가 되지 못합니다. 고객이 그 말을 듣고 무엇을 상상하는지 — ‘1회 마사지’가 아니라 ‘3개월 몸 사용법’처럼 — 를 적으세요.",
+    ph:{
+      grow:"예: 첫 상담에서 내 몸 상태를 내 말로 정리하게 하는 곳 — ‘운동 교정’이 아니라 ‘몸 사용법 3개월’",
+      idea:"예: 질문 3개로 취향을 찾아 주는 곳 — ‘향수 판매’가 아니라 ‘취향 상담’"
+    },
+    ex:{
+      grow:[
+        "첫 상담에서 손님이 자기 몸 상태를 자기 말로 정리하게 만드는 곳입니다. 상위 개념은 ‘운동 교정’이 아니라 ‘몸 사용법을 배우는 3개월’입니다.",
+        "예약이 비어도 대표가 없어도 매출이 유지되는 안내 구조를 갖춘 곳입니다. 상위 개념은 ‘인력이 아니라 구조로 버는 가게’입니다."
+      ],
+      idea:[
+        "질문 세 개로 손님 취향을 찾아 주고, 나간 뒤에도 카톡으로 한 번 더 확인하는 매장. 상위 개념은 ‘향수 판매’가 아니라 ‘취향 상담’입니다.",
+        "강의를 듣고 끝나는 게 아니라 내 사업 9칸을 한 장으로 남겨 주는 수업. 상위 개념은 ‘지식 전달’이 아니라 ‘사업 설계’입니다."
+      ]
+    }
+  },
+  {
+    id:"c4", no:"④", name:"솔루션", short:"솔루션",
+    guide:"가장 작은 하나",
+    sub:"가장 작은 하나",
+    q:{
+      grow:"그 가치를 고객에게 전하는 방법은 무엇인가요? 한 번에 다 만들지 말고 가장 작은 하나부터 적어 주세요.",
+      idea:"그 가치를 처음 구현할 가장 작은 것을 적어 주세요. 앱·홈페이지를 다 만들 생각은 잠시 내려 주세요."
+    },
+    hint:"이번 주에 고객이 실제로 겪는 장면 하나면 충분합니다. 내가 손대지 않아도 돌아가는 형태일수록 좋습니다.",
+    ph:{
+      grow:"예: 재등록 안내 카톡을 자동으로 보내고, 마지막 5분에 다음 예약을 그 자리에서 잡기",
+      idea:"예: 매장에서 태블릿 한 대로 3분 테스트를 돌려 결과를 카톡으로 보내기"
+    },
+    ex:{
+      grow:[
+        "재등록 안내를 카톡으로 자동으로 보내고, 마지막 5분에 다음 예약을 그 자리에서 잡게 하는 것. 지금은 말로만 하니 안내문 한 장부터 만듭니다.",
+        "첫 상담 끝에 손님이 자기 몸 상태를 한 줄로 적어 가는 카드 한 장. 다음 방문 때 그 카드를 다시 꺼내 확인합니다."
+      ],
+      idea:[
+        "매장에서 사장님이 태블릿 한 대로 3분 테스트를 돌려 손님 취향을 보여 주고, 결과를 카톡으로 보내는 것. 앱은 그다음입니다.",
+        "수업 마지막 10분에 9칸을 한 장으로 채워 사진으로 보내 주는 것. 다음 주에 한 칸만 고쳐 다시 보냅니다."
+      ]
+    }
+  },
+  {
+    id:"c5", no:"⑤", name:"채널", short:"채널",
+    guide:"그 사람이 지나가는 길",
+    sub:"그 사람이 지나가는 길",
+    q:"그 사람이 평소 어디를 지나가나요? 그 길목에서 어떻게 만날지 한 가지만 적어 주세요.",
+    hint:"돈을 안 쓰고 시작할 수 있는 길부터 고르세요. 이미 그 사람이 모여 있는 곳(단체방 · 동네 커뮤니티 · 거래처)이 가장 빠릅니다.",
+    ph:"예: 재방문 손님이 있는 단체 카톡방, 지난 손님 20명에게 안내문 보내기",
+    ex:{
+      grow:[
+        "재방문 손님이 있는 단체 카톡방과 매장 앞을 지나는 동네 주민. 이번 주에는 지난 손님 20명에게 카톡으로 안내문을 보냅니다.",
+        "같은 건물의 다른 사업장 대표들 — 점심시간에 인사하는 사이입니다. 그중 3명에게 먼저 말을 겁니다."
+      ],
+      idea:[
+        "동네 향수 매장 27곳을 직접 방문해 3분 테스트를 보여 주는 것. 먼저 5곳만 갑니다.",
+        "내 강의를 이미 들은 수강생의 카톡방과 유튜브 설명란. 무료 3강 마지막에 9칸 링크를 겁니다."
+      ]
+    }
+  },
+  {
+    id:"c6", no:"⑥", name:"수익 구조", short:"수익",
+    guide:"누가 · 무엇에 · 얼마 · 반복인지",
+    sub:"누가 · 얼마 · 반복",
+    q:"누가, 무엇에, 얼마를 내나요? 한 번인지 반복인지도 적어 주세요.",
+    hint:"지금 받고 있는 금액을 그대로 적으면 됩니다. 반복(재등록 · 구독)이 없으면 그 자리가 가장 약한 칸입니다.",
+    ph:"예: 3회 재등록권 36만 원, 1회 15만 원보다 재등록을 기본으로 권함",
+    ex:{
+      grow:[
+        "손님이 3회 재등록권에 36만 원을 냅니다. 1회 15만 원보다 재등록이 남는 구조라 3회권을 기본으로 권합니다.",
+        "월 12만 원 정기 관리(4주)에 첫 상담 3만 원. 첫 상담비는 다음 결제에서 빼 줍니다."
+      ],
+      idea:[
+        "매장이 월 5만 원에 테스트 화면을 쓰고, 손님이 그 자리에서 향수를 살 때 결제의 3%를 받습니다. 반복은 매장 월 이용료입니다.",
+        "수강생이 39만 원에 4주 과정을 한 번 내고, 3개월 뒤 9만 원에 재점검 세션을 신청합니다."
+      ]
+    }
+  },
+  {
+    id:"c7", no:"⑦", name:"비용 구조", short:"비용",
+    guide:"내 시간을 반드시 포함",
+    sub:"내 시간 포함",
+    q:"한 달에 나가는 돈과 시간을 적어 주세요. 내 시간도 꼭 넣어 주세요.",
+    hint:"임대료와 재료비만 적으면 실제보다 남는 것처럼 보입니다. 내 시간을 시급으로 계산해 넣어야 진짜 이익이 보입니다.",
+    ph:"예: 월세 80만 · 재료비 60만 · 내 시간 하루 7시간(시급 3만 원이면 400만 원)",
+    ex:{
+      grow:[
+        "월세 80만 원, 재료비 60만 원, 카드 수수료 10만 원. 제 시간은 하루 5시간 운영에 밤 카톡 2시간 — 시급 3만 원으로 치면 400만 원이 비용입니다.",
+        "재료비가 매출의 25%, 광고비 월 20만 원, 직원 인건비 250만 원. 제가 대신 서는 시간이 주 6시간입니다."
+      ],
+      idea:[
+        "매장 방문 교통비와 샘플 20만 원, 태블릿 1대, 제 시간은 주 10시간입니다. 첫 3개월은 매출 0원으로 계산합니다.",
+        "편집 외주 30만 원, 줌 4회, 제 준비 시간 주 4시간. 강의 하나에 최소 20시간이 들어갑니다."
+      ]
+    }
+  },
+  {
+    id:"c8", no:"⑧", name:"핵심 지표", short:"지표",
+    guide:"숫자 하나",
+    sub:"숫자 하나",
+    q:"이번 달에 딱 하나만 본다면 어떤 숫자인가요? 그 숫자가 얼마면 성공인지도 적어 주세요.",
+    hint:"매출은 결과입니다. 그 매출을 만드는 앞단의 숫자 하나(재등록률 · 소개 건수 · 상담 전환)를 고르세요.",
+    ph:"예: 재등록률 지난달 42% → 이번 달 55%면 성공",
+    ex:{
+      grow:[
+        "재등록률입니다. 지난달 42%였고 이번 달 55%를 넘으면 성공으로 봅니다.",
+        "소개로 온 신규 예약 건수. 지난달 3건이었고 이번 달 6건이면 성공입니다."
+      ],
+      idea:[
+        "테스트를 해 본 매장 수. 5곳 중 2곳이 다음 주에 다시 만나자고 하면 성공입니다.",
+        "무료 3강을 끝까지 본 사람 중 9칸을 채운 사람 수. 이번 달 20명이면 성공입니다."
+      ]
+    }
+  },
+  {
+    id:"c9", no:"⑨", name:"경쟁 우위", short:"우위",
+    guide:"이력 · 관계 · 기록",
+    sub:"이력 · 관계 · 기록",
+    q:"다른 곳이 쉽게 따라 하지 못할 것을 적어 주세요. 이력 · 관계 · 기록 중에서 고르면 됩니다.",
+    hint:"실력이나 열정은 우위가 아닙니다. ‘이 사람과의 3년’, ‘내가 쌓은 200건의 기록’, ‘이 동네에서 아는 사람’처럼 시간이 만든 것만 우위가 됩니다.",
+    ph:"예: 8년 단골 200명의 몸 상태를 적어 둔 수첩",
+    ex:{
+      grow:[
+        "8년 동안 이 동네에서 운영해 온 기록과, 단골 200명의 몸 상태를 적어 둔 수첩입니다. 새로 들어온 곳은 이 수첩을 가질 수 없습니다.",
+        "같은 건물 사업장 대표들과의 관계. 소개가 오는 이유가 광고가 아니라 옆집 대표의 말이기 때문입니다."
+      ],
+      idea:[
+        "이미 강의를 들은 수강생 300명과 그들의 9칸 기록입니다. 새로 시작한 사람은 이 기록에서 출발할 수 없습니다.",
+        "10년 매장을 직접 운영해 본 경험 — 사장님 말을 알아듣는 것은 이력에서 나옵니다."
+      ]
+    }
+  }
 ];
+var CELLS = CANVAS;
 
 var STEPS = {
   A: [
     {
-      id:"a1", no:"①", tag:"볼록렌즈 · 상위 목표", name:"상위 목표",
+      id:"a0", no:"①", tag:"도입 · 나와 일", name:"나와 일 · 풀고 싶은 문제",
       q:{
-        grow:"지금 하시는 일에서, 이 일을 왜 하려고 하세요?",
-        idea:"시작하려는 일이 있다면, 그 일을 왜 하려고 하세요?"
+        grow:"지금 어떤 일을 하고 계신가요? 하는 일과, 요즘 가장 해결하고 싶은 문제·고민을 편하게 적어 주세요.",
+        idea:"어떤 일을 하고 계신지, 지금 만들려는 것이 무엇인지 먼저 알려 주세요. 그 일에서 해결하고 싶은 문제·고민도 함께 적어 주세요."
       },
-      hint:"답이 나오면 한 번 더 물어보세요 — ‘그럼 뭐가 좋은데요?’ 돈은 도착지이고, 그 너머가 상위 목표입니다.",
+      hint:"잘 정리하지 않아도 됩니다. 업종과 규모(혼자·직원 몇 명), 요즘 머리에 남는 장면 하나면 충분합니다. 여기 적은 내용이 다음 질문의 재료가 됩니다.",
+      ph:{
+        grow:"예: 이천에서 피부관리실을 혼자 운영한 지 8년, 요즘은 단골이 줄어드는 게 가장 큰 고민입니다",
+        idea:"예: 10년 매장 운영 경험으로 1인 사업자용 사업 설계 앱을 만들려고 합니다"
+      },
+      ex:{
+        grow:[
+          "이천에서 피부관리실을 혼자 운영한 지 8년입니다. 직원 없이 저 혼자 하고, 요즘은 3개월에 한 번 오던 단골이 조용히 끊기는 게 가장 큰 고민입니다.",
+          "국민대에서 뇌과학 경영을 강의하고, 1인 사업자 대상 온라인 강좌를 준비하고 있습니다. 강의를 들은 사람이 내 사업에 적용하지 못하고 멈추는 게 고민입니다."
+        ],
+        idea:[
+          "10년 매장을 운영한 경험으로, 1인 사업자가 9칸 한 장으로 자기 사업을 정리하는 앱을 만들려고 합니다. 아직 화면은 없습니다.",
+          "뷰티·미용 원장님들을 위한 4주 온라인 과정을 만들려고 합니다. 어떤 사람에게 먼저 팔아야 할지가 고민입니다."
+        ]
+      }
+    },
+    {
+      id:"a1", no:"②", tag:"볼록렌즈 · 상위 목표", name:"상위 목표",
+      q:{
+        grow:"방금 말한 그 일, 왜 하려고 하세요? 이 일을 통해 결국 무엇이 좋아지면 성공인가요?",
+        idea:"말씀하신 그 일을 왜 하려고 하세요? 이 일을 통해 결국 무엇이 좋아지면 성공인가요?"
+      },
+      hint:"돈은 도착지입니다. ‘그럼 뭐가 좋은데요?’를 한 번 더 물어보세요 — 매출이 아니라 그 너머(덜 바쁘게, 무너지지 않게, 내 설명이 팔리게)가 상위 목표입니다.",
       ph:{
         grow:"예: 이번 달 매출이 아니라, 예약이 끊겨도 무너지지 않는 구조",
         idea:"예: 아직 가설이지만, 이 아이디어로 누구의 어떤 하루가 달라지는지"
@@ -368,7 +585,7 @@ var STEPS = {
       }
     },
     {
-      id:"a2", no:"②", tag:"땔감 · 답안지", name:"답안지",
+      id:"a2", no:"③", tag:"땔감 · 답안지", name:"답안지",
       q:{
         grow:"지난 1~3개월에 실제로 있었던 일 중, 잘된 것과 안 된 것을 하나씩 말씀해 주세요.",
         idea:"지인 인터뷰나 시험 삼아 해 본 것 중, 반응이 온 것과 없던 것을 하나씩 말씀해 주세요."
@@ -390,7 +607,7 @@ var STEPS = {
       }
     },
     {
-      id:"a3", no:"③", tag:"초점 · 핵심 변수", name:"핵심 변수와 10배 시야",
+      id:"a3", no:"④", tag:"초점 · 핵심 변수", name:"핵심 변수와 10배 시야",
       q:"성공과 실패를 가른 요인 하나는 무엇인가요? ‘할 일’이 아니라 ‘요인’으로 적어 주세요.",
       hint:"그 하나를 건드리면 나머지 수십 가지를 안 해도 될 만큼 강력해야 합니다. 아직 확인되지 않았으면 ‘가설’이라고 적어 두세요.",
       ph:"예: 소개로 온 손님만 다시 왔다 → ‘지난 손님이 소개할 이유를 남기는 마지막 5분’",
@@ -420,24 +637,11 @@ var STEPS = {
       }
     },
     {
-      id:"a4", no:"④", tag:"린 캔버스 · 핵심 칸", name:"9칸 핵심 칸 정리",
-      q:"핵심 변수가 가장 먼저 닿는 칸을 1~3개 고르고, 그 칸에 들어갈 문장을 적어 주세요.",
-      hint:"칸마다 한 줄씩, 줄을 바꿔 적으면 마지막 정리 표에 그대로 들어갑니다. 9칸을 다 채우는 단계는 아닙니다.",
-      ph:"⑤ 채널: 재방문 손님이 있는 단체방\n③ 고유 가치 제안: 설명이 명확한 첫 상담",
-      cells:true,
-      ex:{
-        grow:[
-          { cells:["c5","c3"], text:"⑤ 채널: 재방문 손님이 있는 단체방\n③ 고유 가치 제안: 설명이 명확한 첫 상담" },
-          { cells:["c8","c6"], text:"⑧ 핵심 지표: 소개로 온 예약 수\n⑥ 수익 구조: 재등록 3회권" }
-        ],
-        idea:[
-          { cells:["c3","c8"], text:"③ 고유 가치 제안: 상대 매장 이야기로 만든 한 장 제안서\n⑧ 핵심 지표: 제안서를 받고 답장한 사장님 수" },
-          { cells:["c5","c4"], text:"⑤ 채널: 동네 향수 매장 27곳 직접 방문\n④ 솔루션: 질문 세 개로 향을 고르는 화면" }
-        ]
-      }
+      id:"a4", no:"⑤", tag:"린 캔버스 · 한 칸씩", name:"린 캔버스 9칸",
+      canvas:true
     },
     {
-      id:"a5", no:"⑤", tag:"나 · 지속 가능성", name:"나의 상위 목표",
+      id:"a5", no:"⑥", tag:"나 · 지속 가능성", name:"나의 상위 목표",
       q:"이 일을 돈이나 인정이 없어도 계속하고 싶으신가요? 그렇다면 죽기 전에 꼭 풀고 싶은 문제는 무엇인가요?",
       hint:"고객의 상위 목표와 내 상위 목표가 둘 다 맞아야 오래 갑니다. 한쪽만 맞으면 잘돼도 곧 지칩니다.",
       ph:"예: 돈이 없어도 계속하고 싶은가? 그렇다면 꼭 풀고 싶은 문제는 무엇인가",
@@ -554,7 +758,8 @@ var K = {
   stepA:  "dotbogi.v2.stepA",
   stepB:  "dotbogi.v2.stepB",
   done:   "dotbogi.v2.done",
-  cells:  "dotbogi.v2.cells",
+  cells:  "dotbogi.v2.cells",      /* 옛 4단계(한 칸에 몰아 적기) — 옮기기용으로만 읽는다 */
+  cellIdx:"dotbogi.v3.cellIdx",    /* 9칸 중 지금 보고 있는 칸 */
   declA:  "dotbogi.v2.declA",
   stopA:  "dotbogi.v2.stopA",
   declB:  "dotbogi.v2.declB",
@@ -581,7 +786,7 @@ var state = {
   branch: "", view: "home",
   stepA: 0, stepB: 0,
   done: false,
-  cells: [],
+  cellIdx: 0,
   declA: "", stopA: "", declB: "", stopB: "",
   ans: {}
 };
@@ -591,6 +796,7 @@ var state = {
     state.ans[st.id] = "";
     if (st.extra) state.ans[st.extra.id] = "";
   });
+  CELLS.forEach(function(c){ state.ans[c.id] = ""; });
 })();
 
 function load(){
@@ -604,12 +810,8 @@ function load(){
 
   state.done = sget(K.done) === "1";
 
-  var cs = sget(K.cells);
-  if (cs) {
-    state.cells = cs.split(",").filter(function(id){
-      return CELLS.some(function(c){ return c.id === id; });
-    });
-  }
+  var ci = parseInt(sget(K.cellIdx), 10);
+  if (!isNaN(ci) && ci >= 0 && ci < CELLS.length) state.cellIdx = ci;
 
   var d;
   d = sget(K.declA); if (d != null) state.declA = d;
@@ -621,6 +823,8 @@ function load(){
     var v = sget(K.ans + id);
     if (v != null) state.ans[id] = v;
   });
+
+  migrateOldCanvas();
 
   var v = sget(K.view);
   if (v === "home" || v === "wizard" || v === "result") state.view = v;
@@ -657,15 +861,55 @@ function goStep(i){
   if (i > max) i = max;
   if (track() === "B") { state.stepB = i; sset(K.stepB, String(i)); }
   else { state.stepA = i; sset(K.stepA, String(i)); }
+  var st = stepsFor()[i];
+  if (st && st.canvas) {
+    var firstEmpty = firstEmptyCell();
+    if (firstEmpty >= 0) { state.cellIdx = firstEmpty; sset(K.cellIdx, String(firstEmpty)); }
+  }
   state.view = "wizard"; sset(K.view, "wizard");
+  render(); window.scrollTo(0,0);
+}
+function goCell(k){
+  if (k < 0) k = 0;
+  if (k > CELLS.length - 1) k = CELLS.length - 1;
+  state.cellIdx = k;
+  sset(K.cellIdx, String(k));
   render(); window.scrollTo(0,0);
 }
 function saveAns(id, v){
   state.ans[id] = v;
   sset(K.ans + id, v);
 }
-function saveCells(){
-  sset(K.cells, state.cells.join(","));
+function cellAns(id){
+  return (state.ans[id] || "").trim();
+}
+function filledCells(){
+  return CANVAS.filter(function(c){ return cellAns(c.id); }).length;
+}
+function firstEmptyCell(){
+  for (var i = 0; i < CANVAS.length; i++) {
+    if (!cellAns(CANVAS[i].id)) return i;
+  }
+  return -1;
+}
+/* 옛 4단계(9칸 중 1~3개를 한 칸에 몰아 적기) 답을 9칸으로 옮긴다 */
+function migrateOldCanvas(){
+  var old = sget(K.ans + "a4");
+  if (!old) return;
+  var has = CANVAS.some(function(c){ return cellAns(c.id); });
+  if (has) return;
+  var order = (sget(K.cells) || "").split(",").filter(function(id){
+    return CANVAS.some(function(c){ return c.id === id; });
+  });
+  if (!order.length) return;
+  var lines = old.split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+  order.forEach(function(id, idx){
+    var line = lines[idx];
+    if (!line) return;
+    var v = stripCellPrefix(line) || line;
+    state.ans[id] = v;
+    sset(K.ans + id, v);
+  });
 }
 
 /* =====================================================================
@@ -686,6 +930,17 @@ function exList(st, extra){
     if (typeof item === "string") return { text:item, cells:null };
     return item;
   });
+}
+/* 9칸 한 칸 */
+function cellQ(c){
+  return typeof c.q === "string" ? c.q : (c.q[state.branch] || c.q.grow || "");
+}
+function cellPh(c){
+  return typeof c.ph === "string" ? c.ph : (c.ph[state.branch] || "");
+}
+function cellEx(c){
+  var list = c.ex[state.branch] || c.ex.grow || [];
+  return list.map(function(t){ return { text:t, cells:null }; });
 }
 
 /* =====================================================================
@@ -747,7 +1002,7 @@ function viewHome(){
         '<p class="ask">어떤 도움이 필요하신가요?</p>' +
       '</section>' +
       '<div class="branches">' + cards + '</div>' +
-      '<p class="home-note">한 단계는 질문 하나입니다. 예시를 눌러도 되고, 내 말로 적어도 됩니다. 끝까지 10분이면 충분합니다.</p>' +
+      '<p class="home-note">한 단계에 질문 하나씩입니다. 9칸은 한 칸씩 묻고(5-1~5-9), 예시를 눌러 답해도 되고 내 말로 적어도 됩니다. 끝까지 20분이면 충분합니다.</p>' +
       '<p class="privacy">' +
         '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.2"/></svg>' +
         '<span>입력한 내용은 이 브라우저에만 저장되고 밖으로 나가지 않습니다. 고객 이름·연락처·계약 금액은 적지 마세요.</span>' +
@@ -777,7 +1032,7 @@ function viewWizard(){
         '<button class="back" type="button" id="backHome">' +
           '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true"><path d="M10 3 L5 8 L10 13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
           '<span>' + br.no + '번 · ' + esc(br.label) + '</span></button>' +
-        '<p class="wtag"><b>' + (i+1) + '</b> / ' + totalSteps() + '</p>' +
+        '<p class="wtag">' + wtagOf(st, i) + '</p>' +
       '</div>' +
       '<div class="pbar" role="group" aria-label="단계 진행">' + dots + '</div>' +
       '<section class="stepwrap">' + stepBody(st) + '</section>' +
@@ -786,7 +1041,13 @@ function viewWizard(){
     railWizard(steps, i);
 }
 
+function wtagOf(st, i){
+  if (st.canvas) return '<b>' + (i+1) + '-' + (state.cellIdx + 1) + '</b> / 9';
+  return '<b>' + (i + 1) + '</b> / ' + totalSteps();
+}
+
 function stepBody(st){
+  if (st.canvas) return canvasBody();
   var val = state.ans[st.id] || "";
   var exs = exList(st);
   var h = "";
@@ -794,14 +1055,10 @@ function stepBody(st){
   h += '<p class="stag">' + esc(st.tag) + '</p>';
   h += '<h2 class="sname">' + esc(st.name) + '</h2>';
   h += '<p class="q">' + esc(qFor(st)) + '</p>';
-  h += '<p class="hint">' + esc(st.hint) + '</p>';
-
-  if (st.cells) h += cellGrid();
-
-  h += '<p class="flabel">' + (st.cells ? "고른 칸에 들어갈 문장 · 한 줄씩" : "내 답") + '</p>';
-  h += '<p class="exlabel">예시를 누르면 그대로 들어갑니다. 고쳐도 됩니다.</p>';
-  h += '<div class="ex" data-ex="main">' + exBtns(exs, val) + '</div>';
-  h += '<textarea class="ans" id="ans" rows="4" aria-label="' + esc(st.name) + ' 답" placeholder="' + esc(phFor(st)) + '">' + esc(val) + '</textarea>';
+  h += guideBox(st.hint);
+  h += '<div data-ex="main">' + exOne(exs[0], val) + '</div>';
+  h += '<p class="flabel">내 답 · 직접 적기</p>';
+  h += '<textarea class="ans" id="ans" rows="5" aria-label="' + esc(st.name) + ' 답" placeholder="' + esc(phFor(st)) + '">' + esc(val) + '</textarea>';
 
   if (st.extra) h += extraBlock(st.extra, val);
 
@@ -817,12 +1074,81 @@ function stepBody(st){
   return h;
 }
 
-function exBtns(list, val){
-  return list.map(function(e, idx){
-    var on = val.trim() && val.trim() === e.text.trim();
-    return '<button class="exbtn" type="button" data-ex="' + idx + '" aria-pressed="' + (on ? "true" : "false") + '">' +
-      '<span class="tag">예시 ' + (idx+1) + '</span>' + nl2br(e.text) + '</button>';
+/* ===== ④ 린 캔버스 9칸 — 한 칸씩 묻기 ===== */
+function canvasBody(){
+  var i = state.cellIdx;
+  var c = CANVAS[i];
+  var val = state.ans[c.id] || "";
+  var exs = cellEx(c);
+  var h = "";
+  var si = curIdx();
+  var sv = stepsFor()[si];
+
+  h += '<p class="stag">린 캔버스 9칸 · 한 칸씩 묻습니다</p>';
+  h += '<h2 class="sname">' + sv.no + ' 린 캔버스 9칸</h2>';
+  h += '<div class="cprog"><span class="cpn">' + (si+1) + '-' + (i+1) + '</span>' +
+    '<span class="cpt">/ 9 · ' + c.no + ' ' + esc(c.name) + '</span>' +
+    '<span class="cpfill" id="cpFill">' + filledCells() + ' / 9칸 채움</span></div>';
+  h += '<h3 class="q" style="margin-top:16px">' + c.no + ' ' + esc(c.name) + ' <span style="opacity:.6;font-weight:400">— ' + esc(c.sub) + '</span></h3>';
+  h += '<p class="q2" style="margin-top:10px">' + esc(cellQ(c)) + '</p>';
+  h += guideBox(c.hint);
+
+  h += '<div data-ex="main">' + exOne(exs[0], val) + '</div>';
+  h += '<p class="flabel">내 답 · 직접 적기</p>';
+  h += '<textarea class="ans" id="ans" rows="5" aria-label="' + esc(c.no + ' ' + c.name) + ' 답" placeholder="' + esc(cellPh(c)) + '">' + esc(val) + '</textarea>';
+
+  h += '<p class="cgridhead">9칸 현황 <span class="soft">— 아무 칸이나 눌러 바로 이동·수정</span></p>';
+  h += '<div class="cgrid" role="group" aria-label="린 캔버스 9칸 현황">' + chipList() + '</div>';
+  h += '<p class="cgridnote" id="cgNote">' + canvasNote() + '</p>';
+
+  var nx = stepsFor()[si+1];
+  var pv = stepsFor()[si-1];
+  var nextLabel = (i < CELLS.length - 1)
+    ? (CANVAS[i+1].no + ' ' + esc(CANVAS[i+1].short) + ' 적기')
+    : (nx ? (nx.no + ' ' + esc(nx.name) + '로') : '정리 만들기');
+  var prevLabel = (i > 0) ? ('← ' + CANVAS[i-1].no + ' ' + esc(CANVAS[i-1].short)) : (pv ? ('← ' + pv.no + ' ' + esc(pv.name)) : '← 처음으로');
+  h += '<div class="wacts">' +
+    '<button class="btn primary" type="button" id="next">' + nextLabel +
+      '<svg viewBox="0 0 16 16" width="17" height="17" fill="none" aria-hidden="true"><path d="M3 8 H13 M9 4 L13 8 L9 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '<div class="wacts-sub">' +
+      '<button class="btn small ghost" type="button" id="prev">' + prevLabel + '</button>' +
+      '<span class="savenote">비워 두면 정리에 ‘—’로 들어갑니다.</span>' +
+    '</div></div>';
+
+  return h;
+}
+
+function chipList(){
+  return CANVAS.map(function(c, idx){
+    var v = cellAns(c.id);
+    var on = idx === state.cellIdx;
+    return '<button class="cchip" type="button" data-celljump="' + idx + '" data-filled="' + (v ? "1" : "0") + '" ' +
+      'aria-current="' + (on ? "true" : "false") + '" aria-label="' + (curIdx()+1) + '-' + (idx+1) + ' · ' + c.no + ' ' + esc(c.name) + (v ? " · 적힘" : " · 비어 있음") + '">' +
+      '<span class="cli"><span class="cno">' + c.no + '</span>' + esc(c.short) + '</span>' +
+      '<span class="cval">' + (v ? esc(clip(v, 40)) : "—") + '</span></button>';
   }).join("");
+}
+function canvasNote(){
+  var n = filledCells();
+  if (n >= CELLS.length) return '<b>9칸을 다 채웠습니다.</b> 다음을 누르면 나의 상위 목표로 넘어갑니다.';
+  return '<b>' + n + '칸</b>을 채웠습니다. 남은 ' + (CELLS.length - n) + '칸은 지금 채우지 않고 나중에 눌러 와서 채워도 됩니다.';
+}
+
+function guideBox(text){
+  return '<div class="gbox"><p class="glabel">이렇게 적어 보세요</p>' +
+    '<p class="gtext">' + esc(text) + '</p></div>';
+}
+/* 예시는 하나만 보여 주고, 원하면 눌러서 채운다 */
+function exOne(e, val){
+  if (!e) return "";
+  var on = !!(val.trim() && val.trim() === e.text.trim());
+  return '<div class="exbox">' +
+    '<p class="exlabel">예시</p>' +
+    '<p class="extext">' + nl2br(e.text) + '</p>' +
+    '<button class="exbtn" type="button" data-ex="0" aria-pressed="' + (on ? "true" : "false") + '">' +
+      '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 L6.2 11.7 L13 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '이 예시로 채워 보기</button>' +
+    '</div>';
 }
 
 function extraBlock(extra, mainVal){
@@ -831,32 +1157,19 @@ function extraBlock(extra, mainVal){
   return '<div class="extra' + hidden + '" id="extra">' +
     '<p class="flabel">' + esc(extra.label) + '</p>' +
     '<p class="q2">' + esc(extra.q) + '</p>' +
-    '<div class="ex" data-ex="extra">' + exBtns(exList({extra:extra}, true), v) + '</div>' +
-    '<textarea class="ans" id="' + extra.id + '" rows="3" aria-label="' + esc(extra.q) + '" placeholder="' + esc(extra.ph || "") + '">' + esc(v) + '</textarea>' +
+    '<div data-ex="extra">' + exOne(exList({extra:extra}, true)[0], v) + '</div>' +
+    '<p class="flabel">내 답 · 직접 적기</p>' +
+    '<textarea class="ans" id="' + extra.id + '" rows="4" aria-label="' + esc(extra.q) + '" placeholder="' + esc(extra.ph || "") + '">' + esc(v) + '</textarea>' +
     '</div>';
-}
-
-function cellGrid(){
-  var items = CELLS.map(function(c){
-    var on = state.cells.indexOf(c.id) >= 0;
-    return '<button class="cell" type="button" data-cell="' + c.id + '" aria-pressed="' + (on ? "true" : "false") + '">' +
-      '<span class="cn">' + c.no + '</span><span>' + esc(c.name) + '</span></button>';
-  }).join("");
-  var order = state.cells.map(function(id){
-    var c = CELLS.filter(function(x){ return x.id === id; })[0];
-    return c ? c.no + " " + c.name : "";
-  }).filter(Boolean).join(" · ");
-  return '<div class="cellgrid" role="group" aria-label="린 캔버스 9칸 중 고를 칸">' + items + '</div>' +
-    '<p class="cellnote" id="cellNote"></p>' +
-    '<p class="cellorder" id="cellOrder">' + (order ? "고른 순서: <b>" + esc(order) + "</b>" : "아직 고른 칸이 없습니다. 1~3개를 눌러 주세요.") + '</p>';
 }
 
 function railWizard(steps, i){
   var items = steps.map(function(s, idx){
     var cls = "jitem" + (idx === i ? " on" : "") + (state.ans[s.id] ? " done" : "");
+    var sub = s.canvas ? ((idx + 1) + '-1 ~ ' + (idx + 1) + '-9 · ' + filledCells() + '칸 적음') : s.tag;
     return '<button class="' + cls + '" type="button" data-step="' + idx + '">' +
       '<span class="jn">' + s.no + '</span>' +
-      '<span><span class="jl">' + esc(s.name) + '</span><span class="js">' + esc(s.tag) + '</span></span></button>';
+      '<span><span class="jl">' + esc(s.name) + '</span><span class="js">' + esc(sub) + '</span></span></button>';
   }).join("");
   var fin = '<button class="jitem" type="button" data-finish="1"><span class="jn">✦</span>' +
     '<span><span class="jl">' + (track() === "B" ? "관계·성장 정리" : "최종 정리") + '</span>' +
@@ -903,35 +1216,45 @@ function viewResult(){
 
 function bodyA(){
   var A = state.ans;
+  var intro = (A.a0 || "").trim();
   var goal = (A.a1 || "").trim();
   var sheet = (A.a2 || "").trim();
   var key = (A.a3 || "").trim();
   var lens = (A.a3lens || "").trim();
   var mygoal = (A.a5 || "").trim();
+  var nFill = filledCells();
+  var filledNames = CANVAS.filter(function(c){ return cellAns(c.id); }).map(function(c){ return c.name; }).join(" · ");
   var h = "";
 
-  h += '<section class="rsec" id="sec-goal"><span class="secno">01</span><h3>상위 목표</h3>' +
-    quoteOr(goal, "1단계로 돌아가 상위 목표를 적어 주세요.") +
+  h += '<section class="rsec" id="sec-intro"><span class="secno">01</span><h3>나와 일 · 풀고 싶은 문제</h3>' +
+    quoteOr(intro, "1단계로 돌아가 하는 일과 해결하고 싶은 문제를 적어 주세요.") +
+    '<p class="soft">이 문장이 뒤에 나오는 9칸의 출발점입니다. 업종과 규모, 요즘 머리에 남는 장면이 들어 있으면 충분합니다.</p></section>';
+
+  h += '<section class="rsec" id="sec-goal"><span class="secno">02</span><h3>상위 목표</h3>' +
+    quoteOr(goal, "2단계로 돌아가 이 일을 왜 하려는지 적어 주세요.") +
     '<p class="soft">‘그럼 뭐가 좋은데요?’까지 내려간 문장인지 확인해 보세요. 돈이나 매출에서 멈춰 있으면 한 단계 더 내려가야 합니다.</p></section>';
 
-  h += '<section class="rsec" id="sec-sheet"><span class="secno">02</span><h3>답안지 — 잘된 것과 안 된 것</h3>' +
-    quoteOr(sheet, "2단계로 돌아가 실제로 있었던 일을 적어 주세요.") +
+  h += '<section class="rsec" id="sec-sheet"><span class="secno">03</span><h3>답안지 — 잘된 것과 안 된 것</h3>' +
+    quoteOr(sheet, "3단계로 돌아가 실제로 있었던 일을 적어 주세요.") +
     '<p class="soft">의견이 아니라 돈·시간이 움직인 행동이 답안지입니다. 판단하는 사람이 무엇을 좋다고 하는지도 함께 남겨 두세요.</p></section>';
 
-  h += '<section class="rsec" id="sec-key"><span class="secno">03</span><h3>핵심 변수</h3>' +
-    quoteOr(key, "3단계로 돌아가 성공과 실패를 가른 요인을 적어 주세요.") +
+  h += '<section class="rsec" id="sec-key"><span class="secno">04</span><h3>핵심 변수</h3>' +
+    quoteOr(key, "4단계로 돌아가 성공과 실패를 가른 요인을 적어 주세요.") +
     (lens ? '<div class="focusbox" style="margin-top:12px"><p class="flabel">10배 · 10분의 1 시야</p><p style="font-size:15.5px;line-height:1.75;white-space:pre-wrap">' + esc(lens) + '</p></div>'
-          : '<p class="soft">10배 시야를 적지 않았습니다. 목표를 10배로 키우거나 시간을 1/10로 줄인다면 무엇을 버릴지 한 줄 넣으면 4단계가 선명해집니다.</p>') +
+          : '<p class="soft">10배 시야를 적지 않았습니다. 목표를 10배로 키우거나 시간을 1/10로 줄인다면 무엇을 버릴지 한 줄 넣으면 9칸이 선명해집니다.</p>') +
     '</section>';
 
-  h += '<section class="rsec" id="sec-canvas"><span class="secno">04</span><h3>린 캔버스 9칸 — 지금까지 채운 칸</h3>' +
-    cellTable() + '<p class="soft">4단계에서 고른 칸만 채웠습니다. 빈 칸은 아래 프롬프트로 AI 코치와 한 칸씩 채우면 됩니다.</p></section>';
+  h += '<section class="rsec" id="sec-canvas"><span class="secno">05</span><h3>린 캔버스 9칸</h3>' +
+    cellTable() +
+    '<p class="soft">' + (nFill >= CELLS.length
+      ? '9칸을 모두 채웠습니다. 한 줄로 말해 보고, 말이 걸리는 칸만 다시 고쳐 보세요.'
+      : nFill + '칸을 채웠습니다. 빈 칸은 5단계로 돌아가 칸을 눌러 채우면 됩니다.') + '</p></section>';
 
-  h += '<section class="rsec" id="sec-mygoal"><span class="secno">05</span><h3>나의 상위 목표</h3>' +
-    quoteOr(mygoal, "5단계로 돌아가 내가 계속하고 싶은 이유를 적어 주세요.") +
+  h += '<section class="rsec" id="sec-mygoal"><span class="secno">06</span><h3>나의 상위 목표</h3>' +
+    quoteOr(mygoal, "6단계로 돌아가 내가 계속하고 싶은 이유를 적어 주세요.") +
     '<p class="soft">고객의 목표와 내 목표가 둘 다 맞아야 오래 갑니다. 한쪽만 맞으면 잘돼도 곧 지칩니다.</p></section>';
 
-  h += '<section class="rsec" id="sec-decl"><span class="secno">06</span><h3>존재선언 · 멈춤선</h3>' +
+  h += '<section class="rsec" id="sec-decl"><span class="secno">07</span><h3>존재선언 · 멈춤선</h3>' +
     '<p class="soft" style="margin-top:0">초안입니다. 그대로 써도 되고, 내 말로 고쳐도 됩니다. 고친 내용은 복사와 저장에 바로 반영됩니다.</p>' +
     '<p class="flabel">존재선언</p>' +
     '<textarea class="rinput" id="decl" rows="3" aria-label="존재선언" placeholder="나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.">' + esc(effDecl()) + '</textarea>' +
@@ -940,11 +1263,11 @@ function bodyA(){
     '<textarea class="rinput small" id="stop" rows="2" aria-label="멈춤선" placeholder="내가 끝까지 하지 않겠다고 정한 선 — 예: 효과를 보장하는 말, 고객의 건강 정보 수집">' + esc(state.stopA) + '</textarea>' +
     '<p class="skeleton">잘하고 싶은 일이 아니라, 하지 않겠다고 정한 선입니다.</p></section>';
 
-  h += '<section class="rsec" id="sec-pitch"><span class="secno">07</span><h3>3~5분 피칭 틀</h3>' +
+  h += '<section class="rsec" id="sec-pitch"><span class="secno">08</span><h3>3~5분 피칭 틀</h3>' +
     '<ol class="rx">' +
-      '<li><span class="n">1</span><div><span class="rxwhen">30초~1분 · 존재선언과 나의 이유</span><p>위 06의 존재선언을 그대로 말하고, 1단계 상위 목표를 한 문장 붙입니다.</p></div></li>' +
+      '<li><span class="n">1</span><div><span class="rxwhen">30초~1분 · 존재선언과 나의 이유</span><p>07의 존재선언을 그대로 말하고, 02 상위 목표를 한 문장 붙입니다.</p></div></li>' +
       '<li><span class="n">2</span><div><span class="rxwhen">2~3분 · 린 캔버스 9칸 흐름</span><p>① 문제 → ② 고객 → ③ 가치 → ④ 솔루션 → ⑤ 채널 → ⑥ 수익 구조 순서로, 한 칸에 한 문장씩 말합니다. ' +
-        (state.cells.length ? '지금 채운 칸: ' + esc(state.cells.map(function(id){ var c = CELLS.filter(function(x){return x.id===id;})[0]; return c ? c.name : ""; }).join(" · ")) : '4단계에서 고른 칸부터 말합니다.') + '</p></div></li>' +
+        (nFill ? '지금 채운 칸: ' + esc(filledNames) + ' — 5단계에서 적은 그대로 말하면 됩니다.' : '5단계로 돌아가 ① 문제부터 한 칸씩 적어 두세요.') + '</p></div></li>' +
       '<li><span class="n">3</span><div><span class="rxwhen">1분 · 핵심 변수 하나와 2주 실험</span><p>' +
         (key ? '핵심 변수는 ‘' + esc(clip(key, 80)) + '’입니다. ' : '') +
         '누구에게 · 무엇을 · 언제까지 · 성공 기준 숫자를 정해 말합니다.</p></div></li>' +
@@ -1003,14 +1326,11 @@ function stripCellPrefix(s){
   return String(s || "").replace(/^[①②③④⑤⑥⑦⑧⑨]\s*[^:：]{0,14}[:：]\s*/, "").trim();
 }
 function cellTable(){
-  var lines = (state.ans.a4 || "").split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
-  var rows = CELLS.map(function(c, idx){
-    var pick = state.cells.indexOf(c.id);
-    var content = "";
-    if (pick >= 0 && lines[pick]) content = stripCellPrefix(lines[pick]);
-    if (content) {
+  var rows = CANVAS.map(function(c){
+    var v = cellAns(c.id);
+    if (v) {
       return '<div class="crow"><span class="ch">' + c.no + ' ' + esc(c.name) + '</span>' +
-        '<p class="cc">' + esc(content) + '</p></div>';
+        '<p class="cc">' + nl2br(v) + '</p></div>';
     }
     return '<div class="crow"><span class="ch">' + c.no + ' ' + esc(c.name) + '</span>' +
       '<p class="cc empty">— 아직 비어 있음</p>' +
@@ -1036,7 +1356,7 @@ function railResult(isB){
     ["sec-scene","장면과 목표"],["sec-pattern","반복 패턴"],["sec-value","가치와 선택"],
     ["sec-key","핵심 변수·실험"],["sec-decl","존재선언"]
   ] : [
-    ["sec-goal","상위 목표"],["sec-sheet","답안지"],["sec-key","핵심 변수"],
+    ["sec-intro","나와 일"],["sec-goal","상위 목표"],["sec-sheet","답안지"],["sec-key","핵심 변수"],
     ["sec-canvas","9칸"],["sec-mygoal","나의 목표"],["sec-decl","존재선언"],["sec-pitch","피칭 틀"]
   ];
   var list = items.map(function(it, idx){
@@ -1051,19 +1371,16 @@ function railResult(isB){
    9. 초안 · 본문 텍스트
    ===================================================================== */
 function cellLine(id){
-  var pick = state.cells.indexOf(id);
-  if (pick < 0) return "";
-  var lines = (state.ans.a4 || "").split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
-  return lines[pick] || "";
+  return cellAns(id);
 }
 function cellClean(id){
-  return stripCellPrefix(cellLine(id));
+  return stripCellPrefix(cellAns(id));
 }
 function declDraftA(){
   var goal = clip(state.ans.a1, 46);
   if (!goal) return "";
-  var value = cellClean("c3") || clip(state.ans.a3, 40);
-  var who = cellClean("c2") || "내 고객";
+  var value = clip(cellClean("c3"), 44) || clip(state.ans.a3, 40);
+  var who = clip(cellClean("c2"), 28) || "내 고객";
   return "나는 " + (value ? "‘" + value + "’" + ro(value) + " " : "") + who + gwa(who) +
     " 함께, ‘" + goal + "’" + eul(goal) + " 향해 서는 사람입니다.";
 }
@@ -1113,30 +1430,30 @@ function buildText(){
     return L.join("\n");
   }
 
-  L.push("1. 상위 목표");
+  L.push("1. 나와 일 · 풀고 싶은 문제");
+  L.push((A.a0 || "—").trim()); L.push("");
+  L.push("2. 상위 목표");
   L.push((A.a1 || "—").trim()); L.push("");
-  L.push("2. 답안지 — 잘된 것과 안 된 것");
+  L.push("3. 답안지 — 잘된 것과 안 된 것");
   L.push((A.a2 || "—").trim()); L.push("");
-  L.push("3. 핵심 변수");
+  L.push("4. 핵심 변수");
   L.push((A.a3 || "—").trim()); L.push("");
   L.push("10배 · 10분의 1 시야");
   L.push((A.a3lens || "—").trim()); L.push("");
-  L.push("4. 린 캔버스 9칸 (지금까지 채운 칸)");
-  var lines = (A.a4 || "").split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
-  CELLS.forEach(function(c){
-    var pick = state.cells.indexOf(c.id);
-    var t = (pick >= 0 && lines[pick]) ? stripCellPrefix(lines[pick]) : "— (" + c.guide + ")";
+  L.push("5. 린 캔버스 9칸");
+  CANVAS.forEach(function(c){
+    var t = cellAns(c.id) || "— (" + c.guide + ")";
     L.push(c.no + " " + c.name + ": " + t);
   });
   L.push("");
-  L.push("5. 나의 상위 목표");
+  L.push("6. 나의 상위 목표");
   L.push((A.a5 || "—").trim()); L.push("");
-  L.push("6. 존재선언");
+  L.push("7. 존재선언");
   L.push(effDecl() || "—"); L.push("");
-  L.push("7. 멈춤선");
+  L.push("8. 멈춤선");
   L.push(effStop() || "— 아직 적지 않았습니다."); L.push("");
-  L.push("8. 3~5분 피칭 틀");
-  L.push("① 존재선언과 나의 이유 (30초~1분) — 위 존재선언 + 1번 상위 목표");
+  L.push("9. 3~5분 피칭 틀");
+  L.push("① 존재선언과 나의 이유 (30초~1분) — 위 존재선언 + 2번 상위 목표");
   L.push("② 린 캔버스 9칸 흐름 (2~3분) — ① 문제 → ② 고객 → ③ 가치 → ④ 솔루션 → ⑤ 채널 → ⑥ 수익 구조, 한 칸에 한 문장");
   L.push("③ 핵심 변수 하나와 2주 실험 (1분) — 누구에게 · 무엇을 · 언제까지 · 성공 기준 숫자");
   L.push("");
@@ -1147,35 +1464,35 @@ function buildText(){
 
 function promptA(){
   var A = state.ans;
-  var lines = (A.a4 || "").split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
   var P = [];
   P.push("[역할]");
   P.push("너는 ‘뇌과학 경영’과 린 캔버스를 쓰는 1:1 코치다. 나는 아래 진단을 마쳤고, 오늘 린 캔버스 9칸 한 장을 함께 완성한다. 너는 답을 대신 채우지 않고, 정리하고 되묻고 약한 곳을 짚는다.");
   P.push("");
   P.push("[내 상황]");
   P.push("- 갈래: " + BR[state.branch].no + "번 " + BR[state.branch].label);
-  P.push("- 1) 상위 목표: " + ((A.a1 || "").trim() || "(비어 있음 — 함께 캐 줘)"));
-  P.push("- 2) 답안지: " + ((A.a2 || "").trim() || "(비어 있음 — 함께 찾아 줘)"));
-  P.push("- 3) 핵심 변수: " + ((A.a3 || "").trim() || "(비어 있음 — 함께 찾아 줘)"));
-  P.push("- 3-1) 10배·10분의 1 시야: " + ((A.a3lens || "").trim() || "(비어 있음)"));
-  P.push("- 4) 린 캔버스 9칸: 아래 표 참고 (고른 칸만 채워져 있음)");
-  P.push("- 5) 나의 상위 목표: " + ((A.a5 || "").trim() || "(비어 있음)"));
+  P.push("- 1) 나와 일·풀고 싶은 문제: " + ((A.a0 || "").trim() || "(비어 있음 — 함께 캐 줘)"));
+  P.push("- 2) 상위 목표: " + ((A.a1 || "").trim() || "(비어 있음 — 함께 캐 줘)"));
+  P.push("- 3) 답안지: " + ((A.a2 || "").trim() || "(비어 있음 — 함께 찾아 줘)"));
+  P.push("- 4) 핵심 변수: " + ((A.a3 || "").trim() || "(비어 있음 — 함께 찾아 줘)"));
+  P.push("- 4-1) 10배·10분의 1 시야: " + ((A.a3lens || "").trim() || "(비어 있음)"));
+  P.push("- 5) 린 캔버스 9칸: 아래 표 참고 (빈 칸은 함께 채운다)");
+  P.push("- 6) 나의 상위 목표: " + ((A.a5 || "").trim() || "(비어 있음)"));
   P.push("- 앱이 만든 존재선언 초안: " + (effDecl() || "(없음)"));
   P.push("");
   P.push("[린 캔버스 9칸 현재 상태]");
-  CELLS.forEach(function(c){
-    var pick = state.cells.indexOf(c.id);
-    var t = (pick >= 0 && lines[pick]) ? stripCellPrefix(lines[pick]) : "(비어 있음)";
+  CANVAS.forEach(function(c){
+    var t = cellAns(c.id) || "(비어 있음)";
     P.push(c.no + " " + c.name + ": " + t);
   });
   P.push("");
   P.push("[진행 순서 — 한 번에 질문 하나]");
-  P.push("1. 상위 목표: ‘그럼 뭐가 좋은데?’까지 두 번 캔다. 매출·구독자 수는 도착지이지 상위 목표가 아니라고 짚는다.");
-  P.push("2. 답안지: 잘된 것과 안 된 것을 나란히. 기억이 아니라 결과가 붙은 기록을 요청한다.");
-  P.push("3. 핵심 변수: 후보 2~3개만 제시하고 내가 고르게 한다. ‘할 일’이 아니라 ‘요인’으로 쓰게 한다.");
-  P.push("4. 9칸: 한 칸씩만 간다. 칸마다 [확인됨] 또는 [가설]을 붙이고, 두 줄을 넘기지 않는다. 빈 칸부터 채운다.");
-  P.push("5. 나의 상위 목표: 고객의 목표와 내 목표가 둘 다 맞는지 확인한다.");
-  P.push("6. 마무리: 존재선언 한 줄 + 멈춤선 한 줄 + 9칸 최종 표 + 3~5분 피칭 뼈대(존재선언 30초~1분 / 9칸 2~3분 / 2주 실험 1분).");
+  P.push("1. 나와 일: 하는 일과 지금 가장 해결하고 싶은 문제를 먼저 듣는다. 잘 정리되지 않아도 된다고 알려 준다.");
+  P.push("2. 상위 목표: 이어서 ‘그 일을 왜 하려는가’ → ‘결국 무엇이 좋아지면 성공인가’를 묻고, ‘그럼 뭐가 좋은데?’까지 두 번 캔다. 매출·구독자 수는 도착지이지 상위 목표가 아니라고 짚는다.");
+  P.push("3. 답안지: 잘된 것과 안 된 것을 나란히. 기억이 아니라 결과가 붙은 기록을 요청한다.");
+  P.push("4. 핵심 변수: 후보 2~3개만 제시하고 내가 고르게 한다. ‘할 일’이 아니라 ‘요인’으로 쓰게 한다.");
+  P.push("5. 9칸: 한 칸씩만 간다. 칸마다 [확인됨] 또는 [가설]을 붙이고, 두 줄을 넘기지 않는다. 빈 칸부터 채운다.");
+  P.push("6. 나의 상위 목표: 고객의 목표와 내 목표가 둘 다 맞는지 확인한다.");
+  P.push("7. 마무리: 존재선언 한 줄 + 멈춤선 한 줄 + 9칸 최종 표 + 3~5분 피칭 뼈대(존재선언 30초~1분 / 9칸 2~3분 / 2주 실험 1분).");;
   P.push("");
   P.push("[규칙]");
   P.push("- 한 번에 질문 하나만 한다. 내 답이 한두 문장이면 더 캐묻는다.");
@@ -1223,32 +1540,34 @@ function promptB(){
 /* =====================================================================
    10. 동작
    ===================================================================== */
-function flashCellNote(msg){
-  var n = document.getElementById("cellNote");
-  if (n) n.textContent = msg;
-}
-function syncCellUI(){
-  var btns = document.querySelectorAll("[data-cell]");
-  Array.prototype.forEach.call(btns, function(b){
-    b.setAttribute("aria-pressed", state.cells.indexOf(b.getAttribute("data-cell")) >= 0 ? "true" : "false");
+function syncChipUI(){
+  var cur = curStep();
+  if (!cur || !cur.canvas) return;
+  var chips = document.querySelectorAll("[data-celljump]");
+  Array.prototype.forEach.call(chips, function(b){
+    var idx = parseInt(b.getAttribute("data-celljump"), 10);
+    var c = CANVAS[idx];
+    if (!c) return;
+    var v = cellAns(c.id);
+    b.setAttribute("data-filled", v ? "1" : "0");
+    var cv = b.querySelector(".cval");
+    if (cv) cv.textContent = v ? clip(v, 40) : "—";
+    b.setAttribute("aria-label", (curIdx()+1) + "-" + (idx+1) + " · " + c.no + " " + c.name + (v ? " · 적힘" : " · 비어 있음"));
   });
-  var order = document.getElementById("cellOrder");
-  if (order) {
-    var names = state.cells.map(function(id){
-      var c = CELLS.filter(function(x){ return x.id === id; })[0];
-      return c ? c.no + " " + c.name : "";
-    }).filter(Boolean);
-    if (names.length) order.innerHTML = "고른 순서: <b>" + esc(names.join(" · ")) + "</b> — 이 순서대로 한 줄씩 적어 주세요.";
-    else order.textContent = "아직 고른 칸이 없습니다. 1~3개를 눌러 주세요.";
-  }
+  var fill = document.getElementById("cpFill");
+  if (fill) fill.textContent = filledCells() + " / 9칸 채움";
+  var note = document.getElementById("cgNote");
+  if (note) note.innerHTML = canvasNote();
 }
 function syncExUI(){
   var ta = document.getElementById("ans");
   if (!ta) return;
   var val = ta.value.trim();
+  var st = curStep();
+  var list = st.canvas ? cellEx(CANVAS[state.cellIdx]) : exList(st);
   Array.prototype.forEach.call(document.querySelectorAll('[data-ex="main"] .exbtn'), function(b){
     var idx = parseInt(b.getAttribute("data-ex"), 10);
-    var e = exList(curStep())[idx];
+    var e = list[idx];
     b.setAttribute("aria-pressed", (e && val && val === e.text.trim()) ? "true" : "false");
   });
 }
@@ -1268,7 +1587,11 @@ function wire(){
   });
 
   Array.prototype.forEach.call(app.querySelectorAll("[data-step]"), function(b){
-    b.addEventListener("click", function(){ goStep(parseInt(b.getAttribute("data-step"), 10)); });
+    b.addEventListener("click", function(){
+      var k = parseInt(b.getAttribute("data-step"), 10);
+      if (k === curIdx()) return;
+      goStep(k);
+    });
   });
 
   Array.prototype.forEach.call(app.querySelectorAll("[data-finish]"), function(b){
@@ -1280,33 +1603,38 @@ function wire(){
 
   var prev = document.getElementById("prev");
   if (prev) prev.addEventListener("click", function(){
+    var st = curStep();
+    if (st.canvas && state.cellIdx > 0) { goCell(state.cellIdx - 1); return; }
     if (curIdx() === 0) goHome();
     else goStep(curIdx() - 1);
   });
 
   var next = document.getElementById("next");
   if (next) next.addEventListener("click", function(){
+    var st = curStep();
+    if (st.canvas && state.cellIdx < CELLS.length - 1) { goCell(state.cellIdx + 1); return; }
     if (curIdx() >= lastIdx()) finish();
     else goStep(curIdx() + 1);
+  });
+
+  Array.prototype.forEach.call(app.querySelectorAll("[data-celljump]"), function(b){
+    b.addEventListener("click", function(){
+      goCell(parseInt(b.getAttribute("data-celljump"), 10));
+    });
   });
 
   Array.prototype.forEach.call(app.querySelectorAll('[data-ex="main"] .exbtn'), function(b){
     b.addEventListener("click", function(){
       var idx = parseInt(b.getAttribute("data-ex"), 10);
       var st = curStep();
-      var e = exList(st)[idx];
+      var e = (st.canvas ? cellEx(CANVAS[state.cellIdx]) : exList(st))[idx];
       if (!e) return;
       var ta = document.getElementById("ans");
       if (!ta) return;
       ta.value = e.text;
-      saveAns(st.id, e.text);
-      if (e.cells && st.cells) {
-        state.cells = e.cells.slice();
-        saveCells();
-        syncCellUI();
-        flashCellNote("");
-      }
+      saveAns(st.canvas ? CANVAS[state.cellIdx].id : st.id, e.text);
       syncExUI();
+      syncChipUI();
       revealExtra();
     });
   });
@@ -1329,24 +1657,12 @@ function wire(){
     });
   });
 
-  Array.prototype.forEach.call(app.querySelectorAll("[data-cell]"), function(b){
-    b.addEventListener("click", function(){
-      var id = b.getAttribute("data-cell");
-      var at = state.cells.indexOf(id);
-      if (at >= 0) state.cells.splice(at, 1);
-      else if (state.cells.length >= 3) { flashCellNote("3개까지 고를 수 있습니다. 하나를 빼고 고르세요."); return; }
-      else state.cells.push(id);
-      flashCellNote("");
-      saveCells();
-      syncCellUI();
-    });
-  });
-
   var ans = document.getElementById("ans");
   if (ans) ans.addEventListener("input", function(){
     var st = curStep();
-    saveAns(st.id, ans.value);
+    saveAns(st.canvas ? CANVAS[state.cellIdx].id : st.id, ans.value);
     syncExUI();
+    syncChipUI();
     revealExtra();
   });
 
