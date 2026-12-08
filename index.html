@@ -1609,7 +1609,7 @@ function meaningDraftB(){
   var base = HLINE_CASE[valueAreaOf(v)] || HLINE_GENERIC;
   var own = HLINE_WORD[v] || {};
   var act = own.act || base.act;
-  return "나는 ‘" + v + "’를 위해, 곁에 있는 사람에게, " + act;
+  return "나는 ‘" + v + "’" + eul(v) + " 위해, 곁에 있는 사람에게, " + act;
 }
 function meaningBlock(){
   var v = (state.meaningB || "");
@@ -2222,7 +2222,7 @@ function bodyB(){
     '<p class="flabel">존재선언</p>' +
     '<textarea class="rinput" id="decl" rows="3" aria-label="존재선언" placeholder="나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.">' + esc(effDecl()) + '</textarea>' +
     '<p class="skeleton">틀: 나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.' +
-      ((state.valueB || "").trim() ? ' ③에서 고른 ‘' + esc((state.valueB || "").trim()) + '’' + eul((state.valueB || "").trim()) + ' 초안에 한 번 들어가 있습니다.' : '') + '</p>' +
+      ((state.valueB || "").trim() ? ' ③에서 고른 ‘' + esc((state.valueB || "").trim()) + '’' + josa((state.valueB || "").trim(), "이", "가") + ' 초안에 한 번 들어가 있습니다.' : '') + '</p>' +
     '<p class="flabel">멈춤선</p>' +
     '<textarea class="rinput small" id="stop" rows="2" aria-label="멈춤선" placeholder="내가 끝까지 하지 않겠다고 정한 선">' + esc(state.stopB) + '</textarea></section>';
 
