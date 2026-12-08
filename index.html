@@ -2951,13 +2951,13 @@ function coachBlock(isFinal){
   var head = isFinal ? "AI 코치와 이어서 다듬기" : "막히면 · AI 코치와 이어 하기";
   var sub = isFinal
     ? "지금까지 적은 답을 복사하고 제미나이를 엽니다. 입력창에 붙여 넣고 보내면, 약한 칸부터 질문 하나씩 이어 갑니다."
-    : "지금까지 적은 답과 이 단계 질문을 복사하고 제미나이를 엽니다. 입력창에 붙여 넣고(Ctrl+V · 휴대폰은 길게 눌러 붙여넣기) 보내면, " + (isB ? "질문 하나씩 이어 갑니다." : "예시 두 개와 질문 하나로 이어 갑니다.");
+    : "이 단계 답을 아직 못 썼어도 그대로 누르세요. 지금까지 적은 답과 이 단계 질문을 복사하고 제미나이를 엽니다. 입력창에 붙여 넣고(Ctrl+V · 휴대폰은 길게 눌러 붙여넣기) 보내면, " + (isB ? "질문 하나씩 이어 갑니다." : "예시 두 개와 질문 하나로 이어 갑니다.");
   var first = isB ? "" :
     '<p class="cfirst">처음 한 번만: <a href="' + COACH_SKILL_URL + '" target="_blank" rel="noopener">돋보기 캔버스 코치 스킬 추가하기</a> — 구글 계정으로 제미나이에 로그인한 뒤 ‘추가’를 누르면, 다음부터는 버튼만 누르면 됩니다.</p>';
   return '<section class="coach" aria-label="AI 코치와 이어 하기">' +
     '<p class="ch"><span class="dot" aria-hidden="true"></span>' + head + '</p>' +
     '<p class="cs">' + sub + '</p>' +
-    '<button class="btn small" type="button" data-coach="' + (isFinal ? "final" : "step") + '">답 복사하고 제미나이 열기</button>' +
+    '<button class="btn small" type="button" data-coach="' + (isFinal ? "final" : "step") + '">' + (isFinal ? "내 답 제미나이와 다듬기" : "막힌 답변 제미나이에게 묻기") + '</button>' +
     '<p class="cfirst">제미나이가 마지막에 주는 <b>‘미니앱에 붙여 넣을 답: …’</b> 한 줄만 복사해 이 칸에 붙여 넣으세요. 예시는 남의 사례라 복사하지 않습니다. 미니앱은 처음 탭에 그대로 열려 있습니다(휴대폰은 탭 버튼에서 ‘돋보기 AI’를 고르세요).</p>' +
     '<p class="copystat" id="coachStat" role="status"></p>' +
     '<p class="copen is-hidden" id="coachOpen"><a href="' + GEMINI_URL + '" target="' + GEMINI_TAB + '">제미나이 열기 →</a></p>' +
