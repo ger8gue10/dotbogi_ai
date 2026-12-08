@@ -516,8 +516,8 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 /* AI 코치(제미나이 '돋보기-캔버스-코치' 스킬)로 이어 하기 */
 var COACH_SKILL_URL = "https://gemini.google.com/customize/skills/d/1TqC2NgDGDsNq-Hq-ogy9ZjkL_9SFjesc?usp=sharing";
 var GEMINI_URL = "https://gemini.google.com/app";
-/* 제미나이는 이름 붙인 탭 하나만 다시 씁니다(누를 때마다 탭이 쌓이지 않게). */
-var GEMINI_TAB = "dotbogi_gemini";
+/* 제미나이는 늘 새 탭으로 엽니다. 이름 붙인 탭은 일부 브라우저에서 미니앱 탭 자체를 제미나이로 바꿔 버립니다. */
+var GEMINI_TAB = "_blank";
 
 var BR = {
   grow: {
@@ -2960,7 +2960,7 @@ function coachBlock(isFinal){
     '<button class="btn small" type="button" data-coach="' + (isFinal ? "final" : "step") + '">' + (isFinal ? "내 답 제미나이와 다듬기" : "막힌 답변 제미나이에게 묻기") + '</button>' +
     '<p class="cfirst">제미나이가 마지막에 주는 <b>‘미니앱에 붙여 넣을 답: …’</b> 한 줄만 복사해 이 칸에 붙여 넣으세요. 예시는 남의 사례라 복사하지 않습니다. 미니앱은 처음 탭에 그대로 열려 있습니다(휴대폰은 탭 버튼에서 ‘돋보기 AI’를 고르세요).</p>' +
     '<p class="copystat" id="coachStat" role="status"></p>' +
-    '<p class="copen is-hidden" id="coachOpen"><a href="' + GEMINI_URL + '" target="' + GEMINI_TAB + '">제미나이 열기 →</a></p>' +
+    '<p class="copen is-hidden" id="coachOpen"><a href="' + GEMINI_URL + '" target="' + GEMINI_TAB + '" rel="noopener">제미나이 열기 →</a></p>' +
     '<div class="fallback is-hidden" id="fallbackC"></div>' +
     first +
   '</section>';
@@ -2983,7 +2983,7 @@ function coachGo(isFinal){
   if (ok){
     if (stat) stat.textContent = "복사했습니다. 열린 제미나이 입력창에 붙여 넣고 보내세요.";
     if (box0){ box0.className = "fallback is-hidden"; box0.innerHTML = ""; }
-    try { window.open(GEMINI_URL, GEMINI_TAB); } catch(e){}
+    try { window.open(GEMINI_URL, GEMINI_TAB, "noopener"); } catch(e){}
     if (openP) openP.classList.remove("is-hidden");
     return;
   }
