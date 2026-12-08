@@ -2911,6 +2911,12 @@ function coachPromptA(isFinal){
     else L.push("- 예시는 돋보기 캔버스 코치의 카드 예시 하나와 향수 앱 사례 하나만 써 줘. 해당하는 예시가 없으면 예시 없이 질문만 해 줘. 예시를 새로 지어내지 마.");
     L.push("- 그다음 내 상황에 맞춘 질문을 딱 하나만 해 줘. 물음표 하나로 끝나는 한 문장으로.");
     L.push("- 내 답이 있으면 질문 전에 그 답에서 약한 곳 하나만 짚어 줘.");
+    L.push("");
+    L.push("[지킬 것]");
+    L.push("- 지금 단계(" + info.name + ")만 도와줘. 다음 단계로 넘어가지 마.");
+    L.push("- 단계 번호는 미니앱 번호(① 나와 일 · ② 상위 목표 · ③ 답안지 · ④ 10배 시야 · ⑤ 핵심 변수 · ⑥ 린 캔버스 9칸 · ⑦ 존재선언)로 불러 줘.");
+    L.push("- 멘트·광고 문구·제안서·기획서 같은 결과물은 대신 써 주지 마. 돋보기는 내 답을 찾는 과정이야.");
+    L.push("- 이 단계 답이 정리되면 마지막에 \u201C미니앱에 붙여 넣을 답: …\u201D 한 줄로 내 말투 그대로 정리하고, \u201C미니앱으로 돌아가 이 칸에 붙여 넣고 ‘다음 단계’를 누르세요.\u201D라고 안내한 뒤 멈춰 줘.");
   } else {
     L.push("[지금 하는 단계]");
     L.push("미니앱 단계를 끝까지 마쳤어.");
@@ -2918,6 +2924,8 @@ function coachPromptA(isFinal){
     L.push("[부탁]");
     L.push("- 위 답에서 비어 있거나 가장 약한 칸 하나부터 다듬어 줘. 질문은 한 번에 하나만.");
     L.push("- 다 다듬으면 나의 상위 목표와 3분 피칭 초안으로 이어 줘.");
+    L.push("- 칸을 고칠 때마다 \u201C미니앱 ○칸에 붙여 넣을 답: …\u201D 한 줄로 정리해 줘.");
+    L.push("- 멘트·광고 문구·제안서 같은 결과물은 3분 피칭 초안 말고는 대신 써 주지 마.");
   }
   return L.join("\n");
 }
@@ -2928,7 +2936,10 @@ function coachPromptB(isFinal){
     ? ("지금 나는 " + info.name + " 단계에 있어. 미니앱 질문은 “" + info.q + "”이고, 내 답은 " + (info.mine ? "“" + info.mine + "”야" : "아직 없어") + ". 이미 적은 단계는 다시 묻지 말고, 이 단계부터 질문 하나만 해 줘.")
     : "미니앱 단계를 끝까지 마쳤어. 위 답에서 가장 약한 곳 하나부터 질문 하나만 해 줘.";
   var i = p.lastIndexOf("[시작]");
-  return (i >= 0 ? p.slice(0, i) : p + "\n\n") + "[시작]\n" + start;
+  var keep = info
+    ? "\n\n[지킬 것]\n- 지금 단계만 도와주고 다음 단계로 넘어가지 마. 단계 번호는 미니앱 번호(①~④)로 불러 줘.\n- 이 단계 답이 정리되면 \u201C미니앱에 붙여 넣을 답: …\u201D 한 줄로 내 말투 그대로 정리하고, \u201C미니앱으로 돌아가 이 칸에 붙여 넣고 ‘다음 단계’를 누르세요.\u201D라고 안내한 뒤 멈춰 줘."
+    : "\n\n[지킬 것]\n- 다듬을 때마다 \u201C미니앱에 붙여 넣을 답: …\u201D 한 줄로 정리해 줘.";
+  return (i >= 0 ? p.slice(0, i) : p + "\n\n") + "[시작]\n" + start + keep;
 }
 function coachPrompt(isFinal){
   return track() === "B" ? coachPromptB(isFinal) : coachPromptA(isFinal);
@@ -2945,6 +2956,7 @@ function coachBlock(isFinal){
     '<p class="ch"><span class="dot" aria-hidden="true"></span>' + head + '</p>' +
     '<p class="cs">' + sub + '</p>' +
     '<button class="btn small" type="button" data-coach="' + (isFinal ? "final" : "step") + '">답 복사하고 제미나이 열기</button>' +
+    '<p class="cfirst">제미나이가 마지막에 주는 <b>‘미니앱에 붙여 넣을 답: …’</b> 한 줄만 복사해 이 칸에 붙여 넣으세요. 예시는 남의 사례라 복사하지 않습니다. 미니앱은 처음 탭에 그대로 열려 있습니다(휴대폰은 탭 버튼에서 ‘돋보기 AI’를 고르세요).</p>' +
     '<p class="copystat" id="coachStat" role="status"></p>' +
     '<p class="copen is-hidden" id="coachOpen"><a href="' + GEMINI_URL + '" target="_blank" rel="noopener">제미나이 열기 →</a></p>' +
     '<div class="fallback is-hidden" id="fallbackC"></div>' +
