@@ -171,6 +171,16 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .extra.is-hidden{display:none}
 .extra .reveal{font-size:13px;color:var(--ink-faint);margin-top:14px;line-height:1.6}
 
+/* ⑦ 존재선언 · 멈춤선 — 한 단계 안의 두 질문 */
+.qblock + .qblock{margin-top:26px;padding-top:22px;border-top:1px dashed var(--line-strong)}
+.qblock .q2{margin-top:6px}
+.qblock .stag{margin-top:0}
+.more.opt{margin-top:26px}
+.more.opt .morebody{padding-top:2px}
+.more.opt .gbox{background:var(--paper)}
+.more.opt .exbox{border-color:var(--line-strong)}
+.more.opt .savenote{font-size:12.5px;color:var(--ink-faint)}
+
 /* 9칸 한 칸씩 */
 .cprog{display:flex;align-items:baseline;gap:7px;margin-top:16px;padding-bottom:11px;border-bottom:1px dashed var(--line)}
 .cprog .cpn{font-family:var(--num);font-size:27px;line-height:1;color:var(--gold-deep)}
@@ -662,20 +672,8 @@ var STEPS = {
       canvas:true
     },
     {
-      id:"a5", no:"⑦", tag:"나 · 지속 가능성", name:"나의 상위 목표",
-      q:"이 일을 돈이나 인정이 없어도 계속하고 싶으신가요? 그렇다면 죽기 전에 꼭 풀고 싶은 문제는 무엇인가요?",
-      hint:"고객의 상위 목표와 내 상위 목표가 둘 다 맞아야 오래 갑니다. 한쪽만 맞으면 잘돼도 곧 지칩니다.",
-      ph:"예: 돈이 없어도 계속하고 싶은가? 그렇다면 꼭 풀고 싶은 문제는 무엇인가",
-      ex:{
-        grow:[
-          "돈이나 인정이 없어도 이 일은 계속하고 싶어요. 꼭 풀고 싶은 문제는 ‘혼자 사는 어르신이 외롭지 않게 지내는 것’이에요.",
-          "솔직히 돈이 없으면 못 해요. 대신 ‘내가 만든 도구로 남이 자기 일을 더 쉽게 하는 것’은 계속하고 싶어요."
-        ],
-        idea:[
-          "이 아이디어 자체를 좋아하는지는 아직 모르겠어요. 다만 ‘내가 만든 것으로 남의 하루가 가벼워지는 것’은 계속하고 싶어요.",
-          "돈은 되면 좋고, 없어도 ‘같은 설명을 반복하지 않는 것’은 꼭 해 보고 싶어요."
-        ]
-      }
+      id:"decl", no:"⑦", tag:"1~9강 · 존재선언 · 멈춤선", name:"존재선언 · 멈춤선",
+      decl:true
     }
   ],
   B: [
@@ -736,6 +734,38 @@ var STEPS = {
       }
     }
   ]
+};
+
+/* ⑦ 존재선언 · 멈춤선 — 1~9강의 가치·관계·존재 언어로 결과물을 세우는 질문 */
+var DECLSTEP = {
+  q1: "돈이나 인정이 없어도 나는 이 일을 계속하고 싶나요? 그 이유를 1~9강의 가치와 관계의 시선으로 붙잡아, 나를 한 문장으로 세워 보세요. 나는 어떤 가치로, 누구와 함께하는, 어떤 존재로 서고 싶나요?",
+  guide1: "먼저 ‘돈·인정이 없어도 계속하고 싶은 이유’를 한 줄 적어 보고, 그것을 ② 상위 목표와 린 캔버스의 ② 고객(내가 돕는 사람)에 이어 보세요. 그다음 ‘나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.’ 틀에 내 말을 넣습니다. 기술이나 스펙이 아니라 상대 곁에 어떤 존재로 서는지를 씁니다.",
+  ph1: "예: 나는 끝까지 듣는 태도로, 혼자 사업하는 대표와 함께하는, 결정을 미루지 않게 돕는 사람입니다",
+  ex:{
+    decl:{
+      grow:[
+        "인정보다 ‘손님이 자기 몸을 다시 믿게 되는 순간’을 보고 싶어서 이 일을 계속합니다. 나는 ‘끝까지 듣는 태도’로, 혼자 몸을 돌보는 대표와 함께하는, 그 사람이 자기 몸을 믿게 돕는 사람입니다.",
+        "돈이 급해도 ‘내가 없어도 돌아가는 구조를 남기는 것’이 계속하고 싶은 이유입니다. 나는 ‘기록으로 말하는’ 태도로, 예약이 비어도 버텨야 하는 1인 사업자와 함께하는, 흔들려도 방향을 잃지 않게 돕는 사람입니다."
+      ],
+      idea:[
+        "돈이 안 돼도 ‘손님이 자기 취향을 스스로 알아가는 순간’은 계속 보고 싶습니다. 나는 ‘상대의 이야기로 시작하는’ 태도로, 작은 매장을 혼자 꾸리는 사장님과 함께하는, 사장님의 말이 손님에게 닿게 만드는 사람입니다.",
+        "인정보다 ‘같은 설명을 반복하지 않게 하는 것’이 계속하고 싶은 이유입니다. 나는 ‘설명을 남기는’ 태도로, 강의를 듣고도 멈춰 선 수강생과 함께하는, 자기 사업을 한 장으로 세울 수 있게 돕는 사람입니다."
+      ]
+    },
+    stop:{
+      grow:[
+        "아무리 매출이 급해도 ‘이걸 하면 낫습니다’처럼 결과를 보장하는 말은 하지 않습니다. 손님의 건강 정보도 상담 목적 밖으로 꺼내지 않습니다.",
+        "직원이 없어 바빠도 손님이 물어본 것을 ‘나중에’라고 넘기지 않습니다. 할인으로 사람을 붙잡는 일도 하지 않습니다."
+      ],
+      idea:[
+        "매장에 무료로 써 보게 할 때도 ‘계속 쓰지 않으면 데이터를 지운다’ 같은 조건은 걸지 않습니다. 손님 후기를 광고에 쓰려면 먼저 물어봅니다.",
+        "수강생이 적어 준 사업 내용을 동의 없이 사례로 쓰지 않습니다. 매출을 보장하는 문구도 넣지 않습니다."
+      ]
+    },
+  },
+  q2: "아무리 유리해 보여도 내 존재선언을 지키기 위해 끝까지 하지 않겠다고 정한 선(멈춤선)은 무엇인가요?",
+  guide2: "잘하고 싶은 일이 아니라 ‘하지 않겠다’고 정한 선입니다. 돈이 걸려도 넘지 않을 한 가지를, 실제로 판단이 갈리는 장면으로 적어 보세요 — 결과 보장, 건강 정보 수집, 후기 쓰기처럼.",
+  ph2: "예: 효과를 보장하는 말은 하지 않는다. 후기를 광고에 쓰기 전에 꼭 묻는다"
 };
 
 /* =====================================================================
@@ -809,6 +839,7 @@ var state = {
   done: false,
   cellIdx: 0,
   declA: "", stopA: "", declB: "", stopB: "",
+  goalOld: "",
   ans: {}
 };
 
@@ -844,6 +875,9 @@ function load(){
     var v = sget(K.ans + id);
     if (v != null) state.ans[id] = v;
   });
+
+  /* ⑦ 나의 상위 목표 단계는 없어졌다 — 그때 적은 답은 존재선언 단계에서 참고로만 보여 준다 */
+  state.goalOld = sget(K.ans + "a5") || "";
 
   migrateOldCanvas();
 
@@ -900,6 +934,11 @@ function goCell(k){
 function saveAns(id, v){
   state.ans[id] = v;
   sset(K.ans + id, v);
+}
+/* ⑦ 존재선언 · 멈춤선 — 단계 입력창(declA / stopA)을 기존 저장키에 연결 */
+function saveDeclField(id, v){
+  if (id === "declA") { state.declA = v; sset(K.declA, v); }
+  else if (id === "stopA") { state.stopA = v; sset(K.stopA, v); }
 }
 function cellAns(id){
   return (state.ans[id] || "").trim();
@@ -1069,6 +1108,7 @@ function wtagOf(st, i){
 
 function stepBody(st){
   if (st.canvas) return canvasBody();
+  if (st.decl) return declBody();
   var val = state.ans[st.id] || "";
   var exs = exList(st);
   var h = "";
@@ -1127,7 +1167,7 @@ function canvasBody(){
   var pv = stepsFor()[si-1];
   var nextLabel = (i < CELLS.length - 1)
     ? (CANVAS[i+1].no + ' ' + esc(CANVAS[i+1].short) + ' 적기')
-    : (nx ? (nx.no + ' ' + esc(nx.name) + '로') : '정리 만들기');
+    : (nx ? (nx.no + ' ' + esc(nx.name)) : '정리 만들기');
   var prevLabel = (i > 0) ? ('← ' + CANVAS[i-1].no + ' ' + esc(CANVAS[i-1].short)) : (pv ? ('← ' + pv.no + ' ' + esc(pv.name)) : '← 처음으로');
   h += '<div class="wacts">' +
     '<button class="btn primary" type="button" id="next">' + nextLabel +
@@ -1152,7 +1192,7 @@ function chipList(){
 }
 function canvasNote(){
   var n = filledCells();
-  if (n >= CELLS.length) return '<b>9칸을 다 채웠습니다.</b> 다음을 누르면 나의 상위 목표로 넘어갑니다.';
+  if (n >= CELLS.length) return '<b>9칸을 다 채웠습니다.</b> 다음을 누르면 ⑦ 존재선언 · 멈춤선으로 넘어갑니다.';
   return '<b>' + n + '칸</b>을 채웠습니다. 남은 ' + (CELLS.length - n) + '칸은 지금 채우지 않고 나중에 눌러 와서 채워도 됩니다.';
 }
 
@@ -1193,6 +1233,78 @@ function extraBlock(extra, mainVal){
     '<p class="flabel">내 답 · 직접 적기</p>' +
     '<textarea class="ans" id="' + extra.id + '" rows="4" aria-label="' + esc(extra.q) + '" placeholder="' + esc(extra.ph || "") + '">' + esc(v) + '</textarea>' +
     '</div>';
+}
+
+/* ===== ⑦ 존재선언 · 멈춤선 (1~9강 기반) — 두 질문으로 결과물을 만든다 ===== */
+var CHECK_SVG = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 L6.2 11.7 L13 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function declEx(which){
+  var src = (DECLSTEP.ex && DECLSTEP.ex[which]) || {};
+  var list = src[state.branch] || src.grow || [];
+  return list.map(function(t){ return { text:t }; });
+}
+function exOneFill(e, val, id, i){
+  if (!e) return "";
+  var v = String(val || "").trim();
+  var on = !!(v && v === e.text.trim());
+  return '<div class="exbox">' +
+    '<p class="exlabel">예시</p>' +
+    '<p class="extext">' + nl2br(e.text) + '</p>' +
+    '<button class="exbtn" type="button" data-fill="' + id + '" data-i="' + (i || 0) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+      CHECK_SVG + '이 예시로 채워 보기</button></div>';
+}
+function whyDecl(){
+  var body =
+    '<p class="wtxt"><b>1강</b> 존재 양식 — 어떤 사람으로 서는가 · <b>2·3·4·6강</b> 자기관찰과 스키마 — 반복되는 자동 반응 · <b>7·8강</b> 선택과 의미 — 지키고 싶은 가치와 경계 · <b>9강</b> 돌봄의 리더십 — 곁에 있는 사람을 어떻게 대하는가.</p>' +
+    '<p class="wtxt">이 네 갈래를 한 문장(존재선언)과 한 줄(멈춤선)로 모읍니다. ⑥ 9칸의 ② 고객(내가 돕는 사람)과 ② 상위 목표, 그리고 ‘돈·인정이 없어도 계속하고 싶은 이유’가 재료가 됩니다.</p>';
+  return '<details class="why whyfold"><summary>1~9강에서 무엇을 가져오나</summary><div class="whybody">' + body + '</div></details>';
+}
+function declBody(){
+  var h = "";
+  var dv = state.declA || "";
+  var sv = state.stopA || "";
+  var pv = stepsFor()[curIdx() - 1];
+
+  h += '<p class="stag">1~9강 · 가치·관계·존재</p>';
+  h += '<h2 class="sname">존재선언 · 멈춤선</h2>';
+  h += '<p class="hint">앞선 답을 재료로 나를 한 문장(존재선언)으로 세우는 단계입니다. 원하면 한 줄(멈춤선)을 더할 수 있습니다 — 여기서 적은 것이 그대로 최종 정리에 들어갑니다.</p>';
+  h += whyDecl();
+
+  var goalOld = (state.goalOld || "").trim();
+  if (goalOld) {
+    h += '<div class="gbox"><p class="glabel">지난번에 적어 둔 나의 상위 목표 · 참고</p>' +
+      '<p class="gtext">' + nl2br(goalOld) + '</p></div>';
+  }
+
+  h += '<div class="qblock">';
+  h += '<p class="stag">질문 1 · 존재선언 · 7·8·9강 가치와 관계</p>';
+  h += '<p class="q2">' + esc(DECLSTEP.q1) + '</p>';
+  h += guideBox(DECLSTEP.guide1);
+  h += exOneFill(declEx("decl")[0], dv, "declA", 0);
+  h += '<p class="flabel">내 답 · 직접 적기</p>';
+  h += '<textarea class="ans" id="declA" rows="3" aria-label="존재선언 답" placeholder="' + esc(DECLSTEP.ph1) + '">' + esc(dv) + '</textarea>';
+  h += '</div>';
+
+  h += '<details class="more opt"' + (sv.trim() ? ' open' : '') + '>';
+  h += '<summary>선택 · 멈춤선도 같이 적기 (7강)</summary>';
+  h += '<div class="morebody">';
+  h += '<p class="q2">' + esc(DECLSTEP.q2) + '</p>';
+  h += guideBox(DECLSTEP.guide2);
+  h += exOneFill(declEx("stop")[0], sv, "stopA", 0);
+  h += '<p class="flabel">내 답 · 직접 적기</p>';
+  h += '<textarea class="ans" id="stopA" rows="3" aria-label="멈춤선 답" placeholder="' + esc(DECLSTEP.ph2) + '">' + esc(sv) + '</textarea>';
+  h += '<p class="savenote" style="margin-top:8px">비워 두어도 됩니다. 지금 정하지 않았으면 건너뛰고 다음으로 넘어가세요.</p>';
+  h += '</div></details>';
+
+  var nextLabel = (curIdx() >= lastIdx()) ? "정리 만들기" : "다음 단계";
+  h += '<div class="wacts">' +
+    '<button class="btn primary" type="button" id="next">' + nextLabel +
+      '<svg viewBox="0 0 16 16" width="17" height="17" fill="none" aria-hidden="true"><path d="M3 8 H13 M9 4 L13 8 L9 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '<div class="wacts-sub">' +
+      '<button class="btn small ghost" type="button" id="prev">← ' + (pv ? (pv.no + ' ' + esc(pv.name)) : '이전 단계') + '</button>' +
+      '<span class="savenote">비워 두면 정리에 ‘—’로 들어갑니다.</span>' +
+    '</div></div>';
+  return h;
 }
 
 function railWizard(steps, i){
@@ -1253,7 +1365,8 @@ function bodyA(){
   var sheet = (A.a2 || "").trim();
   var key = (A.a3 || "").trim();
   var lens = (A.a3lens || "").trim();
-  var mygoal = (A.a5 || "").trim();
+  var declText = (state.declA || "").trim() || declDraftA();
+  var stopText = (state.stopA || "").trim();
   var nFill = filledCells();
   var filledNames = CANVAS.filter(function(c){ return cellAns(c.id); }).map(function(c){ return c.name; }).join(" · ");
   var h = "";
@@ -1284,22 +1397,27 @@ function bodyA(){
       ? '9칸을 모두 채웠습니다. 한 줄로 말해 보고, 말이 걸리는 칸만 다시 고쳐 보세요.'
       : nFill + '칸을 채웠습니다. 빈 칸은 6단계로 돌아가 칸을 눌러 채우면 됩니다.') + '</p></section>';
 
-  h += '<section class="rsec" id="sec-mygoal"><span class="secno">07</span><h3>나의 상위 목표</h3>' +
-    quoteOr(mygoal, "7단계로 돌아가 내가 계속하고 싶은 이유를 적어 주세요.") +
-    '<p class="soft">고객의 목표와 내 목표가 둘 다 맞아야 오래 갑니다. 한쪽만 맞으면 잘돼도 곧 지칩니다.</p></section>';
+  h += '<section class="rsec" id="sec-decl"><span class="secno">07</span><h3>' + (stopText ? "존재선언 · 멈춤선" : "존재선언") + '</h3>' +
+    '<p class="flabel" style="margin-top:4px">존재선언</p>' +
+    quoteOr(declText, "⑦단계로 돌아가 나를 한 문장으로 세워 주세요.", "declQuote") +
+    (stopText
+      ? '<p class="flabel">멈춤선 <span style="font-weight:400;letter-spacing:0;color:var(--ink-faint)">· 선택</span></p>' +
+        quoteOr(stopText, "", "stopQuote")
+      : '') +
+    '<p class="soft">기술이나 스펙이 아니라, 상대 곁에 어떤 존재로 서는가를 세운 문장입니다. 돈·인정이 없어도 계속하고 싶은 이유와 1~9강의 가치·경계 언어로 ⑦단계에서 만들었습니다.</p>' +
+    '<details class="more"><summary>여기서 바로 다듬기</summary><div class="morebody">' +
+      '<p class="flabel" style="margin-top:0">존재선언</p>' +
+      '<textarea class="rinput" id="decl" rows="3" aria-label="존재선언" placeholder="나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.">' + esc(effDecl()) + '</textarea>' +
+      '<p class="skeleton">틀: 나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다. — 자랑이 아니라 ‘어떤 존재로 서는가’입니다.</p>' +
+      '<p class="flabel">멈춤선 <span style="font-weight:400;letter-spacing:0;color:var(--ink-faint)">· 선택</span></p>' +
+      '<textarea class="rinput small" id="stop" rows="2" aria-label="멈춤선" placeholder="내가 끝까지 하지 않겠다고 정한 선 — 예: 효과를 보장하는 말, 고객의 건강 정보 수집">' + esc(state.stopA) + '</textarea>' +
+      '<p class="skeleton">잘하고 싶은 일이 아니라, 하지 않겠다고 정한 선입니다. 비워 두어도 됩니다.</p>' +
+      '<button class="btn small" type="button" data-gostep="decl" style="margin-top:10px">⑦단계 질문으로 돌아가기</button>' +
+    '</div></details></section>';
 
-  h += '<section class="rsec" id="sec-decl"><span class="secno">08</span><h3>존재선언 · 멈춤선</h3>' +
-    '<p class="soft" style="margin-top:0">초안입니다. 그대로 써도 되고, 내 말로 고쳐도 됩니다. 고친 내용은 복사와 저장에 바로 반영됩니다.</p>' +
-    '<p class="flabel">존재선언</p>' +
-    '<textarea class="rinput" id="decl" rows="3" aria-label="존재선언" placeholder="나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.">' + esc(effDecl()) + '</textarea>' +
-    '<p class="skeleton">틀: 나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다. — 자랑이 아니라 ‘어떤 존재로 서는가’입니다.</p>' +
-    '<p class="flabel">멈춤선</p>' +
-    '<textarea class="rinput small" id="stop" rows="2" aria-label="멈춤선" placeholder="내가 끝까지 하지 않겠다고 정한 선 — 예: 효과를 보장하는 말, 고객의 건강 정보 수집">' + esc(state.stopA) + '</textarea>' +
-    '<p class="skeleton">잘하고 싶은 일이 아니라, 하지 않겠다고 정한 선입니다.</p></section>';
-
-  h += '<section class="rsec" id="sec-pitch"><span class="secno">09</span><h3>3~5분 피칭 틀</h3>' +
+  h += '<section class="rsec" id="sec-pitch"><span class="secno">08</span><h3>3~5분 피칭 틀</h3>' +
     '<ol class="rx">' +
-      '<li><span class="n">1</span><div><span class="rxwhen">30초~1분 · 존재선언과 나의 이유</span><p>08의 존재선언을 그대로 말하고, 02 상위 목표를 한 문장 붙입니다.</p></div></li>' +
+      '<li><span class="n">1</span><div><span class="rxwhen">30초~1분 · 존재선언과 나의 이유</span><p>08의 존재선언을 그대로 말하고, 02 상위 목표를 한 문장 붙입니다. 적어 두었다면 끝에 멈춤선 한 줄을 더하면 듣는 사람이 이 사람의 경계를 기억합니다.</p></div></li>' +
       '<li><span class="n">2</span><div><span class="rxwhen">2~3분 · 린 캔버스 9칸 흐름</span><p>① 문제 → ② 고객 → ③ 가치 → ④ 솔루션 → ⑤ 채널 → ⑥ 수익 구조 순서로, 한 칸에 한 문장씩 말합니다. ' +
         (nFill ? '지금 채운 칸: ' + esc(filledNames) + ' — 6단계에서 적은 그대로 말하면 됩니다.' : '6단계로 돌아가 ① 문제부터 한 칸씩 적어 두세요.') + '</p></div></li>' +
       '<li><span class="n">3</span><div><span class="rxwhen">1분 · 핵심 변수 하나와 2주 실험</span><p>' +
@@ -1351,9 +1469,10 @@ function bodyB(){
   return h;
 }
 
-function quoteOr(text, emptyMsg){
-  if (text) return '<p class="quote">' + esc(text) + '</p>';
-  return '<p class="quote empty">' + esc(emptyMsg) + '</p>';
+function quoteOr(text, emptyMsg, id){
+  var ida = id ? ' id="' + id + '"' : "";
+  if (text) return '<p class="quote"' + ida + '>' + esc(text) + '</p>';
+  return '<p class="quote empty"' + ida + '>' + esc(emptyMsg) + '</p>';
 }
 
 function stripCellPrefix(s){
@@ -1392,7 +1511,7 @@ function railResult(isB){
   ] : [
     ["sec-intro","나와 일"],["sec-goal","상위 목표"],["sec-sheet","답안지"],
     ["sec-lens","10배 시야"],["sec-key","핵심 변수"],
-    ["sec-canvas","9칸"],["sec-mygoal","나의 목표"],["sec-decl","존재선언"],["sec-pitch","피칭 틀"]
+    ["sec-canvas","9칸"],["sec-decl","존재선언·멈춤선"],["sec-pitch","피칭 틀"]
   ];
   var list = items.map(function(it, idx){
     return '<a class="jitem" href="#' + it[0] + '"><span class="jn">' + (idx+1) + '</span>' +
@@ -1481,14 +1600,11 @@ function buildText(){
     L.push(c.no + " " + c.name + ": " + t);
   });
   L.push("");
-  L.push("7. 나의 상위 목표");
-  L.push((A.a5 || "—").trim()); L.push("");
-  L.push("8. 존재선언");
-  L.push(effDecl() || "—"); L.push("");
-  L.push("9. 멈춤선");
-  L.push(effStop() || "— 아직 적지 않았습니다."); L.push("");
-  L.push("10. 3~5분 피칭 틀");
-  L.push("① 존재선언과 나의 이유 (30초~1분) — 위 존재선언 + 2번 상위 목표");
+  L.push("7. 존재선언 · 멈춤선 (⑦단계 · 1~9강)");
+  L.push("· 존재선언: " + (effDecl() || "—"));
+  L.push("· 멈춤선(선택): " + (effStop() || "— 적지 않음")); L.push("");
+  L.push("8. 3~5분 피칭 틀");
+  L.push("① 존재선언과 나의 이유 (30초~1분) — 위 존재선언 + 2번 상위 목표, 끝에 멈춤선 한 줄");
   L.push("② 린 캔버스 9칸 흐름 (2~3분) — ① 문제 → ② 고객 → ③ 가치 → ④ 솔루션 → ⑤ 채널 → ⑥ 수익 구조, 한 칸에 한 문장");
   L.push("③ 핵심 변수 하나와 2주 실험 (1분) — 누구에게 · 무엇을 · 언제까지 · 성공 기준 숫자");
   L.push("");
@@ -1511,8 +1627,8 @@ function promptA(){
   P.push("- 4) 10배 시야 (시간 1/10 · 시장 10배로 볼 때 보이는 다른 방식): " + ((A.a3lens || "").trim() || "(비어 있음)"));
   P.push("- 5) 핵심 변수 (이 하나가 흔들리면 전체가 무너지는 단일 요인): " + ((A.a3 || "").trim() || "(비어 있음 — 함께 찾아 줘)"));
   P.push("- 6) 린 캔버스 9칸: 아래 표 참고 (빈 칸은 함께 채운다)");
-  P.push("- 7) 나의 상위 목표: " + ((A.a5 || "").trim() || "(비어 있음)"));
-  P.push("- 앱이 만든 존재선언 초안: " + (effDecl() || "(없음)"));
+  P.push("- 7) 존재선언 (⑦단계에서 내가 세운 문장 — 돈·인정이 없어도 계속하고 싶은 이유 + 가치 + 곁에 두는 사람): " + ((state.declA || "").trim() || effDecl() || "(비어 있음 — 함께 세운다)"));
+  P.push("- 8) 멈춤선 (선택 · ⑦단계에서 내가 정한 선): " + ((state.stopA || "").trim() || "(적지 않음 — 원할 때만 함께 세운다)"));
   P.push("");
   P.push("[린 캔버스 9칸 현재 상태]");
   CANVAS.forEach(function(c){
@@ -1527,8 +1643,8 @@ function promptA(){
   P.push("4. 10배 시야: 시간을 1/10로 줄이거나 시장을 10배로 늘려 보게 하고, 그때 지금 방식이 어디서 못 쓰게 되는지, 대신 어떤 구조가 보이는지 묻는다. 실현 가능성은 따지지 않고 시야를 넓히는 데 쓴다.");
   P.push("5. 핵심 변수: 후보 2~3개만 제시하고 내가 고르게 한다. ‘할 일’이 아니라 ‘요인’으로 쓰게 하고, 그것이 무너지면 나머지(매출·재방문·입소문·운영)가 도미노처럼 같이 무너지는 단 하나인지 확인한다.");
   P.push("6. 9칸: 한 칸씩만 간다. 칸마다 [확인됨] 또는 [가설]을 붙이고, 두 줄을 넘기지 않는다. 빈 칸부터 채운다.");
-  P.push("7. 나의 상위 목표: 고객의 목표와 내 목표가 둘 다 맞는지 확인한다.");
-  P.push("8. 마무리: 존재선언 한 줄 + 멈춤선 한 줄 + 9칸 최종 표 + 3~5분 피칭 뼈대(존재선언 30초~1분 / 9칸 2~3분 / 2주 실험 1분).");;
+  P.push("7. 존재선언·멈춤선: ‘돈·인정이 없어도 계속하고 싶은 이유’를 먼저 듣고, 1~9강의 가치·관계 시선과 ② 고객을 이어 ‘나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다’ 한 문장을 함께 세운다. 이어서 7강의 경계로 ‘끝까지 하지 않겠다고 정한 선’ 한 줄을 정한다.");
+  P.push("8. 마무리: 1~9강의 가치·관계 언어로 존재선언 한 줄(나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다)과 멈춤선 한 줄(끝까지 하지 않겠다고 정한 선), 9칸 최종 표, 3~5분 피칭 뼈대(존재선언 30초~1분 / 9칸 2~3분 / 2주 실험 1분)를 낸다.");
   P.push("");
   P.push("[규칙]");
   P.push("- 한 번에 질문 하나만 한다. 내 답이 한두 문장이면 더 캐묻는다.");
@@ -1718,13 +1834,59 @@ function wire(){
   var decl = document.getElementById("decl");
   if (decl) decl.addEventListener("input", function(){
     if (track() === "B") { state.declB = decl.value; sset(K.declB, decl.value); }
-    else { state.declA = decl.value; sset(K.declA, decl.value); }
+    else {
+      state.declA = decl.value; sset(K.declA, decl.value);
+      var q = document.getElementById("declQuote");
+      if (q) q.textContent = decl.value.trim() || "—";
+    }
   });
 
   var stop = document.getElementById("stop");
   if (stop) stop.addEventListener("input", function(){
     if (track() === "B") { state.stopB = stop.value; sset(K.stopB, stop.value); }
-    else { state.stopA = stop.value; sset(K.stopA, stop.value); }
+    else {
+      state.stopA = stop.value; sset(K.stopA, stop.value);
+      var q = document.getElementById("stopQuote");
+      if (q) q.textContent = stop.value.trim() || "—";
+    }
+  });
+
+  /* ⑦단계 — 존재선언 · 멈춤선 입력과 예시 */
+  Array.prototype.forEach.call(app.querySelectorAll("[data-fill]"), function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-fill");
+      var ta = document.getElementById(id);
+      if (!ta) return;
+      var which = (id === "declA") ? "decl" : "stop";
+      var e = declEx(which)[parseInt(b.getAttribute("data-i"), 10) || 0];
+      if (!e) return;
+      ta.value = e.text;
+      saveDeclField(id, ta.value);
+      Array.prototype.forEach.call(app.querySelectorAll('[data-fill="' + id + '"]'), function(x){
+        x.setAttribute("aria-pressed", "false");
+      });
+      b.setAttribute("aria-pressed", "true");
+    });
+  });
+
+  ["declA", "stopA"].forEach(function(id){
+    var ta = document.getElementById(id);
+    if (!ta) return;
+    ta.addEventListener("input", function(){
+      saveDeclField(id, ta.value);
+      Array.prototype.forEach.call(app.querySelectorAll('[data-fill="' + id + '"]'), function(x){
+        x.setAttribute("aria-pressed", "false");
+      });
+    });
+  });
+
+  Array.prototype.forEach.call(app.querySelectorAll("[data-gostep]"), function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-gostep");
+      var idx = -1;
+      stepsFor().forEach(function(s, k){ if (s.id === id) idx = k; });
+      if (idx >= 0) goStep(idx);
+    });
   });
 
   Array.prototype.forEach.call(app.querySelectorAll("[data-copy]"), function(b){
