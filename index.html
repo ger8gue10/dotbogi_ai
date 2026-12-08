@@ -417,6 +417,14 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .jitem.done .jl{color:var(--ink)}
 .jnote{margin-top:16px;font-size:12px;color:var(--ink-faint);line-height:1.7}
 
+/* ============ PDF로 보기 (화면 위 워크시트) ============ */
+#pdfView{position:fixed;inset:0;z-index:9999;background:#ebe7de;display:flex;flex-direction:column}
+#pdfView .pv-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#fff;border-bottom:1px solid rgba(0,0,0,.1)}
+#pdfView .pv-t{flex:1 1 auto;min-width:0;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){#pdfView .pv-t{display:none}#pdfView .pv-bar .btn{padding:9px 14px}}
+#pdfView .pv-bar .btn{flex:0 0 auto;width:auto;min-width:0;margin:0}
+#pdfView .pv-note{margin:0;padding:7px 12px;font-size:13px;line-height:1.5;color:var(--ink-soft);background:#faf8f3;border-bottom:1px solid rgba(0,0,0,.06)}
+#pdfView iframe{flex:1;width:100%;border:0;background:#ebe7de}
 /* ============ 9. 인쇄 — 채운 워크시트(A4 가로 2쪽)만 찍힌다 ============ */
 #printsheet{display:none}
 @media print{
@@ -2691,12 +2699,9 @@ function viewResult(){
   h += isB ? bodyB() : bodyA();
   h += '</div></article>';
   h += '<div class="repbar">' +
-    '<button class="btn primary" type="button" data-copy="all">결과 복사</button>' +
-    '<button class="btn small" type="button" id="printBtn">워크시트 인쇄 · PDF 저장</button>' +
-    '<button class="btn small" type="button" id="sheetBtn">워크시트 파일 (.html)</button>' +
-    '<button class="btn small ghost" type="button" id="mdBtn">파일로 저장 (.md)</button>' +
+    '<button class="btn primary" type="button" id="printBtn">PDF로 보기</button>' +
     '</div>' +
-    '<p class="savenote" style="margin:-4px 0 12px">인쇄 창이 열리면 대상을 <b>‘PDF로 저장’</b>으로 골라 주세요 — 채운 내용이 A4 가로 2장 워크시트로 나옵니다.</p>';
+    '<p class="savenote" style="margin:-4px 0 12px">채운 내용이 A4 가로 2장 워크시트로 열립니다. 그 화면에서 ‘PDF로 저장’을 누르세요.</p>';
   h += '<p class="copystat" id="copyStat" role="status"></p>';
   h += '<div class="fallback is-hidden" id="fallback"></div>';
   h += '<div class="wacts-sub" style="margin-top:6px">' +
@@ -3222,9 +3227,10 @@ function pageDecl(isB){
   var h = '<section class="sheet sheet-decl">';
   h += shHead(isB ? "돋보기 AI · 관계·성장 정리" : "돋보기 AI · 사업 정리", "나의 존재선언문", "My Declaration");
   h += '<p class="sh-sub" style="margin-bottom:1.6mm">① 존재선언 <span>9강 — 나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다</span></p>';
-  h += '<div class="sh-decl"><p>' + psBody(effDecl(), "빈칸을 채우면 이 자리에 내 존재선언 한 줄이 들어갑니다.") + '</p></div>';
-  h += '<p class="sh-sub" style="margin:2.4mm 0 1.6mm">② 가치·의미 지도 네 줄 <span>— 존재선언의 재료</span></p>';
-  h += shLines([
+  h += '<div class="sh-decl"><p>' + psBody(effDecl(), isB ? "빈칸을 채우면 이 자리에 내 존재선언 한 줄이 들어갑니다." : "아직 적지 않았습니다.") + '</p></div>';
+  /* 사업 갈래(A)는 존재선언을 한 칸으로만 받으므로 네 줄 지도를 찍지 않는다 */
+  if (isB) h += '<p class="sh-sub" style="margin:2.4mm 0 1.6mm">② 가치·의미 지도 네 줄 <span>— 존재선언의 재료</span></p>';
+  if (isB) h += shLines([
     ["① 핵심 가치", "8강 가치 카드 · 한 단어", V],
     ["② 선택 한 줄", "7강 H칸", (isB ? state.hlineB : state.hlineA)],
     ["③ 의미 한 문장", "8강", (isB ? state.meaningB : state.meaningA)],
@@ -3270,6 +3276,58 @@ function saveSheetHtml(){
   } catch(e){
     if (stat) stat.textContent = "이 화면에서는 파일 저장이 막혀 있습니다. ‘결과 복사’로 보관해 주세요.";
   }
+}
+/* ===== PDF로 보기 — 워크시트를 화면에 바로 띄우고, 그 안에서 인쇄(PDF로 저장)한다.
+   예전처럼 window.print()만 부르면 인쇄 창을 못 여는 브라우저(앱 안 브라우저·일부 휴대폰)에서는 아무 일도 안 일어났다. */
+function printCss(){
+  var el = document.querySelector("style"), t = el ? (el.textContent || "") : "";
+  var i = t.indexOf("@media print{");
+  if (i < 0) return "";
+  var j = i + "@media print{".length, d = 1, k = j;
+  for (; k < t.length && d > 0; k++){ if (t[k] === "{") d++; else if (t[k] === "}") d--; }
+  return t.slice(j, k - 1);
+}
+function pdfDocHtml(){
+  var css = printCss() +
+    "#printsheet{background:#ebe7de!important;padding:14px 10px!important}" +
+    ".sheet{background:#fff;margin:0 auto 14px;padding:6mm;box-shadow:0 2px 12px rgba(0,0,0,.14)}" +
+    "@media print{#printsheet{background:#fff!important;padding:0!important;zoom:1!important}.sheet{margin:0;padding:0;box-shadow:none}}";
+  var fit = "<script>(function(){var b=document.getElementById('printsheet');function f(){var w=document.documentElement.clientWidth,s=1200;b.style.zoom=w<s?(w/s):1;}f();window.addEventListener('resize',f);window.addEventListener('beforeprint',function(){b.style.zoom=1;});window.addEventListener('afterprint',f);})();<\/script>";
+  return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>돋보기 AI · 워크시트</title><style>' + css + '</style></head><body>' +
+    '<div id="printsheet">' + sheetHTMLForFile() + '</div>' + fit + '</body></html>';
+}
+function openPdfView(){
+  closePdfView();
+  var wrap = document.createElement("div");
+  wrap.id = "pdfView";
+  wrap.setAttribute("role", "dialog");
+  wrap.setAttribute("aria-label", "워크시트 PDF 보기");
+  wrap.innerHTML =
+    '<div class="pv-bar">' +
+      '<button class="btn small ghost" type="button" id="pvClose">← 닫기</button>' +
+      '<span class="pv-t">워크시트 · A4 가로 2장</span>' +
+      '<button class="btn small primary" type="button" id="pvSave">PDF로 저장</button>' +
+    '</div>' +
+    '<p class="pv-note" id="pvNote">‘PDF로 저장’을 누르고, 인쇄 창의 대상을 <b>PDF로 저장</b>으로 고르세요.</p>' +
+    '<iframe id="pvFrame" title="워크시트"></iframe>';
+  document.body.appendChild(wrap);
+  document.documentElement.style.overflow = "hidden";
+  var fr = document.getElementById("pvFrame");
+  fr.srcdoc = pdfDocHtml();
+  document.getElementById("pvClose").addEventListener("click", closePdfView);
+  document.getElementById("pvSave").addEventListener("click", function(){
+    var ok = false;
+    try { fr.contentWindow.focus(); fr.contentWindow.print(); ok = true; } catch(e){ ok = false; }
+    var n = document.getElementById("pvNote");
+    if (n && !ok) n.innerHTML = "이 브라우저에서는 인쇄 창이 열리지 않습니다. 크롬·사파리에서 열거나, 이 화면을 캡처해 두세요.";
+    else if (n) n.innerHTML = "인쇄 창이 안 보이면 이 브라우저가 인쇄를 막은 것입니다. 크롬·사파리에서 열거나, 이 화면을 캡처해 두세요.";
+  });
+}
+function closePdfView(){
+  var w = document.getElementById("pdfView");
+  if (w) w.parentNode.removeChild(w);
+  document.documentElement.style.overflow = "";
 }
 function sheetHTMLForFile(){
   var isB = track() === "B";
@@ -3681,7 +3739,7 @@ function wire(){
   if (md) md.addEventListener("click", saveMd);
 
   var pr = document.getElementById("printBtn");
-  if (pr) pr.addEventListener("click", function(){ refreshPrintSheet(); try { window.print(); } catch(e){} });
+  if (pr) pr.addEventListener("click", openPdfView);
   var shb = document.getElementById("sheetBtn");
   if (shb) shb.addEventListener("click", saveSheetHtml);
 
