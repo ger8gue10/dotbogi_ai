@@ -2732,9 +2732,10 @@ function viewResult(){
   h += isB ? bodyB() : bodyA();
   h += '</div></article>';
   h += '<div class="repbar">' +
-    '<button class="btn primary" type="button" id="printBtn">PDF로 보기</button>' +
+    '<button class="btn primary" type="button" id="printBtn">린 캔버스로 보기</button>' +
+    '<button class="btn" type="button" id="reportBtn">PDF(보고서)로 보기</button>' +
     '</div>' +
-    '<p class="savenote" style="margin:-4px 0 12px">채운 내용이 A4 가로 2장 워크시트로 열립니다. 그 화면에서 ‘PDF로 저장’을 누르세요.</p>';
+    '<p class="savenote" style="margin:-4px 0 12px">린 캔버스는 11강 워크시트 꼴(A4 가로 2장), 보고서는 위 정리 그대로(A4 세로)로 열립니다. 열린 화면에서 ‘PDF로 저장’을 누르세요.</p>';
   h += '<p class="copystat" id="copyStat" role="status"></p>';
   h += '<div class="fallback is-hidden" id="fallback"></div>';
   h += '<div class="wacts-sub" style="margin-top:6px">' +
@@ -3391,7 +3392,30 @@ function pdfDocHtml(){
     '<title>돋보기 AI · 워크시트</title><style>' + css + '</style></head><body>' +
     '<div id="printsheet">' + sheetHTMLForFile() + '</div>' + fit + '</body></html>';
 }
-function openPdfView(){
+/* 보고서 — 화면의 정리 카드를 그대로 A4 세로로 */
+function reportDocHtml(){
+  var el = document.querySelector("style"), css = el ? (el.textContent || "") : "";
+  css = css.replace("@page{size:A4 landscape;margin:8mm}", "@page{size:A4 portrait;margin:12mm}");
+  var card = document.querySelector(".report-card");
+  var body = "";
+  if (card){
+    /* 보고서에는 화면에서만 쓰는 것(다듬기 · AI 코치 · 긴 지시문 · 버튼 · 입력칸)을 빼고 답만 남긴다 */
+    var cl = card.cloneNode(true);
+    Array.prototype.forEach.call(cl.querySelectorAll("details, .coach, button, textarea, input, .copystat, .fallback, script"), function(n){
+      if (n.parentNode) n.parentNode.removeChild(n);
+    });
+    body = cl.outerHTML;
+  }
+  css += "@page{size:A4 portrait;margin:12mm}" +
+    "html,body{background:#fff!important}" +
+    "#printsheet{display:block!important;max-width:780px;margin:0 auto;padding:14px 12px}" +
+    "@media print{#printsheet{max-width:none;padding:0}.report-card{box-shadow:none!important}}";
+  return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>돋보기 AI · 보고서</title><style>' + css + '</style></head><body>' +
+    '<div id="printsheet">' + body + '</div></body></html>';
+}
+function openPdfView(mode){
+  var isReport = (mode === "report");
   closePdfView();
   var wrap = document.createElement("div");
   wrap.id = "pdfView";
@@ -3400,7 +3424,7 @@ function openPdfView(){
   wrap.innerHTML =
     '<div class="pv-bar">' +
       '<button class="btn small ghost" type="button" id="pvClose">← 닫기</button>' +
-      '<span class="pv-t">워크시트 · A4 가로 2장</span>' +
+      '<span class="pv-t">' + (isReport ? '보고서 · A4 세로' : '린 캔버스 · 존재 선언문 · A4 가로 2장') + '</span>' +
       '<button class="btn small primary" type="button" id="pvSave">PDF로 저장</button>' +
     '</div>' +
     '<p class="pv-note" id="pvNote">‘PDF로 저장’을 누르고, 인쇄 창의 대상을 <b>PDF로 저장</b>으로 고르세요.</p>' +
@@ -3408,7 +3432,7 @@ function openPdfView(){
   document.body.appendChild(wrap);
   document.documentElement.style.overflow = "hidden";
   var fr = document.getElementById("pvFrame");
-  fr.srcdoc = pdfDocHtml();
+  fr.srcdoc = isReport ? reportDocHtml() : pdfDocHtml();
   document.getElementById("pvClose").addEventListener("click", closePdfView);
   document.getElementById("pvSave").addEventListener("click", function(){
     var ok = false;
@@ -3833,7 +3857,9 @@ function wire(){
   if (md) md.addEventListener("click", saveMd);
 
   var pr = document.getElementById("printBtn");
-  if (pr) pr.addEventListener("click", openPdfView);
+  if (pr) pr.addEventListener("click", function(){ openPdfView("canvas"); });
+  var rb = document.getElementById("reportBtn");
+  if (rb) rb.addEventListener("click", function(){ openPdfView("report"); });
   var shb = document.getElementById("sheetBtn");
   if (shb) shb.addEventListener("click", saveSheetHtml);
 
