@@ -2567,7 +2567,7 @@ function railWizard(steps, i){
   }).join("");
   var fin = '<button class="jitem" type="button" data-finish="1"><span class="jn">✦</span>' +
     '<span><span class="jl">' + (track() === "B" ? "관계·성장 정리" : "최종 정리") + '</span>' +
-    '<span class="js">' + (track() === "B" ? "존재선언" : "존재선언 · 9칸 · 피칭") + '</span></span></button>';
+    '<span class="js">' + (track() === "B" ? "존재선언" : "존재선언 · 9칸") + '</span></span></button>';
   return '<aside class="journey" aria-label="진행 단계"><h2>' + esc(BR[state.branch].label) + '</h2>' +
     items + fin + '<p class="jnote">단계를 눌러 건너뛰거나 돌아갈 수 있습니다. 입력은 이 브라우저에만 저장됩니다.</p></aside>';
 }
