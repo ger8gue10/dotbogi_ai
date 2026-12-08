@@ -295,6 +295,7 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .cchip[aria-current="true"]{background:var(--chip-on-bg);border-color:var(--chip-on-bg);color:var(--chip-on-ink)}
 .cchip[aria-current="true"] .cli,.cchip[aria-current="true"] .cno{color:var(--chip-on-ink);opacity:.82}
 .cchip[aria-current="true"] .cval{color:var(--chip-on-ink);opacity:.9}
+.draftnote{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--gold-deep);background:var(--gold-soft);border-radius:8px;padding:8px 10px}
 .cgridnote{font-size:13px;color:var(--ink-soft);margin-top:8px;line-height:1.6}
 .cgridnote b{color:var(--ink);font-weight:600}
 
@@ -963,6 +964,7 @@ var K = {
   done:   "dotbogi.v2.done",
   cells:  "dotbogi.v2.cells",      /* 옛 4단계(한 칸에 몰아 적기) — 옮기기용으로만 읽는다 */
   cellIdx:"dotbogi.v3.cellIdx",    /* 9칸 중 지금 보고 있는 칸 */
+  cellTouched:"dotbogi.v4.cellTouched.",   /* 그 칸을 사용자가 직접 고쳤는가 */
   declA:  "dotbogi.v2.declA",
   stopA:  "dotbogi.v2.stopA",
   declB:  "dotbogi.v2.declB",
@@ -1008,6 +1010,7 @@ var state = {
   slotsA: null, slotsB: null,
   declManualA: "", declManualB: "", b4Manual: "",
   slotTouched: { hline:false, meaning:false, relation:false },
+  cellTouched: {},
   ans: {}
 };
 
@@ -1065,6 +1068,18 @@ function load(){
 
   migrateOldCanvas();
 
+  /* 9칸 — 사용자가 고친 칸은 그대로 두고, 아직 안 고친 칸만 앞 단계 답으로 초안을 채운다 */
+  state.cellTouched = {};
+  CANVAS.forEach(function(c){
+    var tf = sget(K.cellTouched + c.id);
+    if (tf === "1") state.cellTouched[c.id] = "1";
+    else if (tf == null && String(state.ans[c.id] || "").trim()) {
+      /* 이 기능 이전에 적어 둔 칸은 사용자가 쓴 것으로 보고 앞 단계 초안으로 덮지 않는다 */
+      state.cellTouched[c.id] = "1"; sset(K.cellTouched + c.id, "1");
+    }
+  });
+  syncCanvasDrafts();
+
   var v = sget(K.view);
   if (v === "home" || v === "wizard" || v === "result") state.view = v;
   if (!state.branch) state.view = "home";
@@ -1102,6 +1117,7 @@ function resetProgress(){
   state.slotsA = emptySlots(); state.slotsB = emptySlots();
   state.declManualA = ""; state.declManualB = ""; state.b4Manual = "";
   state.slotTouched = { hline:false, meaning:false, relation:false };
+  state.cellTouched = {};
   Object.keys(state.ans).forEach(function(id){ state.ans[id] = ""; });
 }
 function goHome(){
@@ -1143,6 +1159,38 @@ function goCell(k){
 function saveAns(id, v){
   state.ans[id] = v;
   sset(K.ans + id, v);
+}
+/* ===== 6단계 9칸 — 1~5단계 답을 초안으로 채워 두고, 사용자가 고치면 그때부터는 그 칸이 우선 ===== */
+function cellTouchedVal(id){ return state.cellTouched[id] === "1"; }
+function setCellTouched(id, on){
+  state.cellTouched[id] = on ? "1" : "";
+  sset(K.cellTouched + id, on ? "1" : "");
+}
+var CUSTOMER_RE = /([^.。!?\n]{0,30}(?:20대|30대|40대|50대|60대|여성|남성|직장인|사장님|자영업|주부|엄마|아빠|대학생|학생|간호사|선생님|대표님|1인 사업|1인 기업)[^.。!?\n]{0,30})/;
+function canvasDraft(id){
+  var A = state.ans;
+  if (id === "c1") return String(A.a0 || "").trim();
+  if (id === "c2"){
+    var t = String(A.a0 || "").trim();
+    var m = t.match(CUSTOMER_RE);
+    if (m && m[1].trim().length >= 4) return m[1].trim().replace(/^[\s,·]+|[\s,·]+$/g, "");
+    var w = ctxWord();
+    return w ? (w + " 고객 중 이 문제를 가장 크게 겪는 사람") : "";
+  }
+  if (id === "c3") return String(A.a1 || "").trim();
+  if (id === "c8") return String(A.a3 || "").trim();
+  return "";
+}
+/* 아직 사용자가 고치지 않은 칸만 초안으로 다시 채운다 */
+function syncCanvasDrafts(){
+  CANVAS.forEach(function(c){
+    if (cellTouchedVal(c.id)) return;
+    var d = canvasDraft(c.id);
+    if (!d) return;
+    if (String(state.ans[c.id] || "").trim() === d) return;
+    state.ans[c.id] = d;
+    sset(K.ans + c.id, d);
+  });
 }
 /* ⑦ 존재선언 — 단계 입력창(declA)을 기존 저장키에 연결 */
 function saveDeclField(id, v){
@@ -2366,9 +2414,11 @@ function stepBody(st){
 
 /* ===== ④ 린 캔버스 9칸 — 한 칸씩 묻기 ===== */
 function canvasBody(){
+  syncCanvasDrafts();
   var i = state.cellIdx;
   var c = CANVAS[i];
   var val = state.ans[c.id] || "";
+  var isDraft = !cellTouchedVal(c.id) && String(val).trim() !== "";
   var exs = cellEx(c);
   var h = "";
   var si = curIdx();
@@ -2382,6 +2432,7 @@ function canvasBody(){
     '<span class="cpfill" id="cpFill">' + filledCells() + ' / 9칸 채움</span></div>';
   h += '<h3 class="q" style="margin-top:16px">' + c.no + ' ' + esc(c.name) + ' <span style="opacity:.6;font-weight:400">— ' + esc(c.sub) + '</span></h3>';
   h += '<p class="q2" style="margin-top:10px">' + esc(cellQ(c)) + '</p>';
+  if (isDraft) h += '<p class="draftnote">앞 단계 답을 초안으로 채워 두었습니다. 이 칸에 맞게 바로 수정하실 수 있어요.</p>';
   h += guideBox(cellHint(c));
 
   h += '<div data-ex="main">' + exOne(exs[0]) + '</div>';
@@ -3180,6 +3231,10 @@ function wire(){
   if (ans) ans.addEventListener("input", function(){
     var st = curStep();
     saveAns(st.canvas ? CANVAS[state.cellIdx].id : st.id, ans.value);
+    /* 9칸 — 사용자가 이 칸을 직접 고쳤으니 앞 단계 초안으로 덮지 않는다 */
+    if (st.canvas) setCellTouched(CANVAS[state.cellIdx].id, true);
+    /* 1·2·5단계 답이 바뀌면 아직 안 고친 9칸 초안도 따라 바뀐다 */
+    if (st.id === "a0" || st.id === "a1" || st.id === "a3") syncCanvasDrafts();
     syncChipUI();
     revealExtra();
     if (st.id === "b2"){
