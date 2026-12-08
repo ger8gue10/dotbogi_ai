@@ -1,0 +1,1490 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10263A">
+<title>돋보기 AI · 린캔버스 코치</title>
+<style>
+/* ============ 1. 토큰 ============ */
+:root{
+  --navy:#10263A; --navy-soft:#173449;
+  --cream:#F7F6F2; --paper:#FFFFFF; --paper-2:#F2EFE5; --paper-3:#EDE9DD;
+  --gold:#C9A24D; --gold-deep:#8A6A22; --gold-soft:rgba(201,162,77,.16);
+  --ink:#152631; --ink-soft:#55646E; --ink-faint:#7C8A93;
+  --line:rgba(16,38,58,.13); --line-strong:rgba(16,38,58,.30);
+  --band-bg:var(--navy); --band-ink:#F7F6F2; --band-soft:rgba(247,246,242,.72);
+  --chip-on-bg:var(--navy); --chip-on-ink:#F7F6F2;
+  --field-bg:#FFFFFF;
+  --serif:"Hahmlet","Nanum Myeongjo","Noto Serif KR",serif;
+  --sans:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --num:"Bodoni Moda","Didot",Georgia,serif;
+  --shadow:0 1px 2px rgba(16,38,58,.05), 0 12px 30px -18px rgba(16,38,58,.35);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --navy:#0D1C27; --navy-soft:#16303F;
+    --cream:#0B1620; --paper:#122330; --paper-2:#162B39; --paper-3:#1A3141;
+    --gold:#D9B76A; --gold-deep:#E5C784; --gold-soft:rgba(217,183,106,.14);
+    --ink:#EDE8DC; --ink-soft:#AAB5BC; --ink-faint:#8C99A3;
+    --line:rgba(237,232,220,.14); --line-strong:rgba(237,232,220,.30);
+    --band-bg:#16303F; --band-ink:#F3EEE2; --band-soft:rgba(243,238,226,.70);
+    --chip-on-bg:#D9B76A; --chip-on-ink:#10263A;
+    --field-bg:#0F1F2B;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 34px -20px rgba(0,0,0,.8);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--cream); color:var(--ink);
+  font-family:var(--sans); font-size:17px; line-height:1.7;
+  letter-spacing:-.002em; word-break:keep-all; overflow-wrap:anywhere;
+  padding-bottom:calc(40px + env(safe-area-inset-bottom));
+  background-image:radial-gradient(120% 60% at 50% -20%, var(--gold-soft), transparent 62%);
+  background-repeat:no-repeat;
+}
+button{font:inherit;color:inherit}
+p{margin:0}
+::selection{background:var(--gold-soft)}
+
+/* ============ 2. 뼈대 ============ */
+.shell{max-width:720px;margin:0 auto;padding:0 18px}
+.col{min-width:0}
+.journey{display:none}
+
+/* ============ 3. 머리 ============ */
+.masthead{padding:28px 0 4px;position:relative}
+.masthead::after{
+  content:""; position:absolute; right:-14px; top:-92px; width:200px; height:200px; border-radius:50%;
+  border:1px solid var(--gold-soft); pointer-events:none; z-index:0;
+  background:radial-gradient(circle, transparent 61%, var(--gold-soft) 61.4%, transparent 62.2%);
+}
+.masthead > *{position:relative; z-index:1}
+.brand{display:flex;align-items:center;gap:13px}
+.lens{width:50px;height:50px;flex:0 0 50px;color:var(--ink)}
+.brand .eyebrow{font-size:12px;letter-spacing:.09em;font-weight:600;color:var(--gold-deep);margin-bottom:2px}
+h1{
+  font-family:var(--serif); font-weight:600; font-size:32px; line-height:1.15;
+  letter-spacing:-.01em; margin:0; color:var(--ink);
+}
+h1 .thin{font-weight:400;color:var(--gold-deep)}
+.tagline{font-size:13px;letter-spacing:.14em;color:var(--ink-soft);margin-top:4px}
+.masthead.compact{padding:18px 0 2px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.masthead.compact .lens{width:36px;height:36px;flex:0 0 36px}
+.masthead.compact h1{font-size:23px}
+.masthead.compact .eyebrow{font-size:10.5px}
+.masthead.compact .tagline{display:none}
+.lede{font-size:16px;color:var(--ink-soft);margin-top:18px;max-width:34em}
+.lede b{color:var(--ink);font-weight:700}
+
+/* ============ 4. 첫 화면 ============ */
+.greet{margin:26px 0 0}
+.hello{font-size:16.5px;color:var(--ink-soft);line-height:1.7}
+.hello b{color:var(--ink)}
+.ask{font-family:var(--serif);font-size:clamp(20px,5.7vw,23px);font-weight:600;line-height:1.4;margin-top:12px;letter-spacing:-.01em}
+.branches{display:grid;gap:11px;margin-top:18px}
+.branch{
+  display:grid;grid-template-columns:40px minmax(0,1fr) 16px;gap:13px;align-items:center;
+  text-align:left;width:100%;background:var(--paper);border:1px solid var(--line);border-radius:14px;
+  padding:17px 15px;cursor:pointer;box-shadow:var(--shadow);min-height:92px;
+  transition:border-color .18s, transform .12s, background .18s;
+}
+.branch > *{min-width:0}
+.branch:active{transform:scale(.995);background:var(--paper-2)}
+.branch .bno{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--gold);
+  display:grid;place-items:center;font-family:var(--num);font-size:19px;color:var(--gold-deep);
+  line-height:1;padding-bottom:1px;
+}
+.branch .bt{display:block;font-size:clamp(16px,4.7vw,18px);font-weight:700;line-height:1.45}
+.branch .bs{display:block;font-size:14px;color:var(--ink-soft);line-height:1.55;margin-top:4px}
+.branch .arr{color:var(--gold-deep);opacity:.8}
+.home-note{font-size:14px;color:var(--ink-faint);line-height:1.65;margin-top:16px}
+.privacy{font-size:13.5px;color:var(--ink-faint);margin-top:16px;display:flex;gap:7px;align-items:flex-start;line-height:1.55}
+.privacy svg{flex:0 0 14px;margin-top:3px;opacity:.75}
+
+/* ============ 5. 단계 화면 ============ */
+.whead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 10px}
+.back{
+  display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:9px 6px 9px 0;
+  font-size:14.5px;color:var(--ink-soft);cursor:pointer;min-height:44px;
+}
+.back b{font-weight:600;color:var(--ink)}
+.wtag{font-size:12px;letter-spacing:.05em;color:var(--ink-soft);font-weight:600;text-align:right;line-height:1.4;white-space:nowrap}
+.wtag b{font-family:var(--num);font-size:17px;color:var(--ink);font-weight:400;margin-right:2px}
+.pbar{display:flex;gap:6px;margin:0 0 4px}
+.pd{flex:1;padding:11px 0;background:none;border:0;cursor:pointer;display:block}
+.pd i{display:block;height:4px;border-radius:99px;background:var(--line);transition:background .25s}
+.pd.on i{background:var(--gold)}
+.pd:active i{background:var(--gold-deep)}
+.pdend i{background:repeating-linear-gradient(90deg,var(--line) 0 4px,transparent 4px 8px)}
+.pdend.on i{background:var(--gold)}
+.wmeta{display:none}
+
+.stepwrap{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 17px 20px;box-shadow:var(--shadow);margin-top:12px}
+.stag{font-size:11.5px;letter-spacing:.1em;color:var(--gold-deep);font-weight:700;line-height:1.4}
+.sname{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.35;margin:5px 0 0;letter-spacing:-.01em}
+.q{font-size:19.5px;font-weight:700;line-height:1.55;margin:15px 0 0;color:var(--ink)}
+.hint{font-size:15px;color:var(--ink-soft);margin-top:8px;line-height:1.7}
+.q2{font-size:17.5px;font-weight:700;line-height:1.55;margin:6px 0 0;color:var(--ink)}
+
+.flabel{font-size:12px;letter-spacing:.09em;color:var(--gold-deep);font-weight:700;margin:18px 0 0}
+.exlabel{font-size:13.5px;color:var(--ink-faint);margin-top:4px}
+.ex{display:grid;gap:9px;margin-top:10px}
+.exbtn{
+  display:block;width:100%;text-align:left;background:var(--paper-2);border:1px solid var(--line);
+  border-radius:11px;padding:13px 14px;font-size:15.5px;line-height:1.62;color:var(--ink);
+  cursor:pointer;transition:.16s;
+}
+.exbtn:active{transform:scale(.997)}
+.exbtn .tag{display:block;font-size:11px;letter-spacing:.08em;color:var(--gold-deep);font-weight:700;margin-bottom:4px}
+.exbtn[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold)}
+
+textarea.ans{
+  width:100%;margin-top:12px;background:var(--field-bg);color:var(--ink);
+  border:1px solid var(--line);border-radius:11px;padding:13px 14px;
+  font-family:var(--sans);font-size:16.5px;line-height:1.7;resize:vertical;min-height:104px;
+  transition:border-color .18s, box-shadow .18s;
+}
+textarea.ans::placeholder{color:var(--ink-faint)}
+textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+
+.extra{margin-top:6px;border-top:1px dashed var(--line);padding-top:4px}
+.extra.is-hidden{display:none}
+.extra .reveal{font-size:13px;color:var(--ink-faint);margin-top:14px;line-height:1.6}
+
+.cellgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px}
+.cell{
+  display:flex;gap:8px;align-items:baseline;text-align:left;background:var(--paper-2);
+  border:1px solid var(--line);border-radius:10px;padding:11px 10px;font-size:14px;
+  line-height:1.4;min-height:50px;cursor:pointer;transition:.16s;min-width:0;
+}
+.cell .cn{font-family:var(--num);font-size:13px;color:var(--gold-deep);flex:0 0 auto}
+.cell[aria-pressed="true"]{background:var(--chip-on-bg);color:var(--chip-on-ink);border-color:var(--chip-on-bg)}
+.cell[aria-pressed="true"] .cn{color:var(--gold)}
+@media (prefers-color-scheme: dark){.cell[aria-pressed="true"] .cn{color:#10263A}}
+.cellnote{font-size:13px;color:var(--gold-deep);margin-top:8px;min-height:0}
+.cellorder{font-size:14px;color:var(--ink-soft);margin-top:10px;line-height:1.6}
+.cellorder b{color:var(--ink);font-weight:600}
+
+/* ============ 6. 버튼 ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:11px;border:1px solid var(--line-strong);background:var(--paper);
+  padding:14px 18px;font-size:16px;font-weight:600;cursor:pointer;min-height:54px;
+  transition:.18s;text-align:center;
+}
+.btn:active{transform:scale(.99)}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:var(--band-ink);width:100%;font-size:17px}
+@media (prefers-color-scheme: dark){.btn.primary{background:var(--gold);border-color:var(--gold);color:#10263A}}
+.btn.primary svg{flex:0 0 18px}
+.btn.small{padding:10px 14px;font-size:14.5px;min-height:46px;font-weight:600}
+.btn.ghost{background:transparent}
+.btn.block{width:100%}
+.wacts{margin-top:20px}
+.wacts-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.savenote{font-size:12.5px;color:var(--ink-faint);line-height:1.5}
+
+/* ============ 7. 정리 카드 ============ */
+#result{margin-top:4px}
+.repbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 14px}
+.repbar .btn{flex:1 1 140px}
+.repbar .btn.primary{width:auto}
+.report-card{background:var(--paper);border:1px solid var(--line);border-radius:4px;overflow:hidden;box-shadow:var(--shadow)}
+.rhead{position:relative;background:var(--band-bg);color:var(--band-ink);padding:24px 20px 22px}
+.rhead::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:1px;background:linear-gradient(to right,var(--gold),rgba(201,162,77,0) 70%)}
+.rkicker{font-size:11.5px;letter-spacing:.16em;color:var(--gold);font-weight:700;margin-bottom:8px}
+.rtitle{font-family:var(--serif);font-size:clamp(22px,6vw,26px);font-weight:600;line-height:1.32;margin:0;color:var(--band-ink);letter-spacing:-.01em;padding-right:60px}
+.rmeta{font-size:13px;color:var(--band-soft);margin-top:9px;letter-spacing:.02em;line-height:1.55}
+.seal{
+  position:absolute;right:16px;top:20px;width:58px;height:58px;border-radius:50%;
+  border:1.5px solid rgba(201,162,77,.85);display:grid;place-items:center;transform:rotate(-9deg);
+  font-family:var(--serif);font-size:12.5px;letter-spacing:.12em;color:var(--gold);line-height:1.2;text-align:center;
+  box-shadow:inset 0 0 0 3px var(--band-bg), inset 0 0 0 4px rgba(201,162,77,.5);
+}
+.rbody{padding:4px 20px 24px}
+.rsec{padding:22px 0 0;border-top:1px solid var(--line);margin-top:22px}
+.rsec:first-child{border-top:0;margin-top:0;padding-top:22px}
+.secno{font-family:var(--num);font-size:13px;color:var(--gold-deep);letter-spacing:.08em;display:block;margin-bottom:4px}
+.rsec h3{font-family:var(--serif);font-size:19px;font-weight:600;margin:0 0 10px;line-height:1.4;letter-spacing:-.01em}
+.rsec .soft{color:var(--ink-soft);font-size:14.5px;line-height:1.72;margin-top:10px}
+.quote{
+  font-family:var(--serif);font-size:17.5px;line-height:1.8;white-space:pre-wrap;
+  padding:2px 0 2px 14px;border-left:2px solid var(--gold);color:var(--ink);margin:6px 0 0;
+}
+.quote.empty{color:var(--ink-faint);font-family:var(--sans);font-size:15px;border-left-color:var(--line-strong)}
+.jump{background:none;border:0;padding:0;color:var(--gold-deep);font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+.celltable{margin-top:8px;border-top:1px solid var(--line)}
+.crow{padding:11px 0;border-bottom:1px solid var(--line)}
+.crow .ch{display:block;font-size:12.5px;letter-spacing:.04em;color:var(--gold-deep);font-weight:700;line-height:1.4}
+.crow .cc{font-size:15.8px;line-height:1.68;margin-top:2px;white-space:pre-wrap}
+.crow .cc.empty{color:var(--ink-faint);font-size:14px}
+.crow .cg{font-size:12.5px;color:var(--ink-faint);line-height:1.55;margin-top:2px}
+
+.rinput{
+  width:100%;background:var(--field-bg);color:var(--ink);border:1px solid var(--line);
+  border-radius:9px;padding:12px 13px;font-family:var(--serif);font-size:17px;line-height:1.75;
+  resize:vertical;min-height:76px;transition:border-color .18s, box-shadow .18s;
+}
+.rinput.small{font-family:var(--sans);font-size:15.5px;min-height:60px}
+.rinput:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.rinput::placeholder{color:var(--ink-faint)}
+.skeleton{font-size:12.8px;color:var(--ink-faint);line-height:1.65;margin-top:7px}
+.focusbox{background:var(--paper-2);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:14px 14px 15px}
+.focusbox .flabel{margin-top:0}
+
+.rx{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:13px}
+.rx li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:11px;align-items:start;padding-top:13px;border-top:1px solid var(--line)}
+.rx li > div{min-width:0}
+.rx li:first-child{border-top:0;padding-top:0}
+.rx .n{
+  width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--band-ink);
+  display:grid;place-items:center;font-family:var(--num);font-size:14px;line-height:1;padding-bottom:1px;
+}
+@media (prefers-color-scheme: dark){.rx .n{background:var(--gold);color:#10263A}}
+.rx p{font-size:15.5px;line-height:1.72}
+.rxwhen{display:block;font-size:11.5px;letter-spacing:.08em;color:var(--gold-deep);font-weight:700;margin-bottom:3px}
+
+.more{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--paper-2);padding:0}
+.more summary{font-size:14.5px;font-weight:600;padding:13px 14px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"▾";color:var(--gold-deep);font-size:13px}
+.more[open] summary::after{content:"▴"}
+.morebody{padding:0 14px 14px}
+.prompt{
+  margin:0;background:var(--paper);border:1px solid var(--line);border-radius:8px;
+  padding:13px;font-family:var(--sans);font-size:13px;line-height:1.72;color:var(--ink);
+  white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;
+}
+.more .btn{margin-top:10px}
+.copystat{font-size:13.5px;color:var(--gold-deep);margin-top:8px;min-height:20px}
+.fallback{margin-top:10px}
+.fallback.is-hidden{display:none}
+.fallback .fbnote{font-size:13.5px;color:var(--ink-soft);line-height:1.6;margin-bottom:8px}
+.fallback textarea{min-height:120px;font-family:var(--sans);font-size:14px;line-height:1.65}
+.rfootnote{font-size:12.5px;color:var(--ink-faint);line-height:1.7;margin-top:16px;padding:0 2px}
+.rfootnote b{color:var(--ink-soft);font-weight:600}
+
+/* ============ 8. 넓은 화면 ============ */
+@media (min-width:1080px){
+  html[data-wide] .shell{max-width:1084px;display:grid;grid-template-columns:minmax(0,720px) 268px;gap:48px;padding:0 24px;align-items:start}
+  html[data-wide] .journey{display:block;position:sticky;top:26px;padding-top:26px}
+}
+.journey h2{font-family:var(--serif);font-size:13.5px;letter-spacing:.09em;font-weight:600;color:var(--ink-soft);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);line-height:1.5}
+.jitem{
+  display:flex;gap:9px;width:100%;text-align:left;background:none;border:0;
+  padding:8px 6px 8px 0;border-radius:6px;cursor:pointer;color:inherit;
+}
+.jitem:hover{background:var(--gold-soft)}
+.jitem .jn{font-family:var(--num);font-size:12.5px;color:var(--ink-faint);width:16px;flex:0 0 16px;padding-top:2px}
+.jitem .jl{font-size:13.5px;font-weight:600;display:block;line-height:1.35}
+.jitem .js{display:block;font-size:11.5px;color:var(--ink-faint);line-height:1.45;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.jitem.on .jn{color:var(--gold-deep)}
+.jitem.on .jl{color:var(--gold-deep)}
+.jitem.done .jl{color:var(--ink)}
+.jnote{margin-top:16px;font-size:12px;color:var(--ink-faint);line-height:1.7}
+
+/* ============ 9. 인쇄 ============ */
+@media print{
+  :root{--paper:#fff;--cream:#fff;--paper-2:#fafafa}
+  body{background:#fff;color:#111;font-size:11.5pt}
+  .masthead,.pbar,.repbar,.wacts,.more,.copystat,.journey{display:none!important}
+  .shell{display:block;max-width:none;padding:0}
+  .report-card{border:0;box-shadow:none}
+  .rhead{background:#10263A!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rsec{page-break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="shell" id="app"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* =====================================================================
+   0. 기준 데이터
+   ===================================================================== */
+var BR = {
+  grow: {
+    no: "1", track: "A", label: "현재 사업 성장",
+    title: "현재 사업 성장을 디벨롭하고 싶으신가요?",
+    sub: "이미 있는 고객·매출·운영 기록을 답안지로 삼아, 린 캔버스 9칸을 다시 깎습니다.",
+    steps: 6
+  },
+  idea: {
+    no: "2", track: "A", label: "새 아이디어 구체화",
+    title: "새로운 비즈니스 아이디어를 구체화하고 싶으신가요?",
+    sub: "아직 데이터가 없으니 가설과 작은 실험으로 9칸을 세웁니다.",
+    steps: 6
+  },
+  life: {
+    no: "3", track: "B", label: "관계·개인 성장",
+    title: "기타 관계나 개인의 성장 계획을 도와드릴까요?",
+    sub: "사업 캔버스 없이, 반복되는 장면과 내 자동 반응을 5단계로 봅니다.",
+    steps: 5
+  }
+};
+
+var CELLS = [
+  { id:"c1", no:"①", name:"문제",         guide:"고객이 겪는 문제 한 문장과, 지금 쓰는 대안" },
+  { id:"c2", no:"②", name:"고객 세그먼트", guide:"한 사람, 어떤 상황에서" },
+  { id:"c3", no:"③", name:"고유 가치 제안", guide:"무엇이 다른지 한 문장으로" },
+  { id:"c4", no:"④", name:"솔루션",       guide:"가장 작은 하나" },
+  { id:"c5", no:"⑤", name:"채널",         guide:"그 사람이 지나가는 길" },
+  { id:"c6", no:"⑥", name:"수익 구조",     guide:"누가 · 무엇에 · 얼마 · 반복인지" },
+  { id:"c7", no:"⑦", name:"비용 구조",     guide:"내 시간을 반드시 포함" },
+  { id:"c8", no:"⑧", name:"핵심 지표",     guide:"숫자 하나" },
+  { id:"c9", no:"⑨", name:"경쟁 우위",     guide:"이력 · 관계 · 기록" }
+];
+
+var STEPS = {
+  A: [
+    {
+      id:"a1", no:"①", tag:"볼록렌즈 · 상위 목표", name:"상위 목표",
+      q:{
+        grow:"지금 하시는 일에서, 이 일을 왜 하려고 하세요?",
+        idea:"시작하려는 일이 있다면, 그 일을 왜 하려고 하세요?"
+      },
+      hint:"답이 나오면 한 번 더 물어보세요 — ‘그럼 뭐가 좋은데요?’ 돈은 도착지이고, 그 너머가 상위 목표입니다.",
+      ph:{
+        grow:"예: 이번 달 매출이 아니라, 예약이 끊겨도 무너지지 않는 구조",
+        idea:"예: 아직 가설이지만, 이 아이디어로 누구의 어떤 하루가 달라지는지"
+      },
+      ex:{
+        grow:[
+          "신규 회원을 더 모으고 싶어요. → 돈을 더 벌고 싶고, 그럼 여유 있게 살 수 있어서요. 결국 ‘덜 바쁘게 일하면서 수입은 늘리기’가 진짜 목표예요.",
+          "지금은 예약이 꽉 차 있어요. → 그럼 뭐가 좋은데요? → 몸이 아파도 운영이 흔들리지 않는 구조를 만들고 싶어요."
+        ],
+        idea:[
+          "향수 매장에 쓰는 AI 추천 앱을 만들고 싶어요. → 향수는 단가가 높아 하나만 더 팔려도 이익이 커서요. → ‘사장님이 매장에 없어도 손님이 고르고 사게 만드는 것’이 목표예요.",
+          "내 설명을 영상으로 만들어 두고 싶어요. → 같은 설명을 매번 반복하는 게 아까워서요. → ‘내가 없어도 내 설명이 팔리는 구조’를 만들고 싶어요."
+        ]
+      }
+    },
+    {
+      id:"a2", no:"②", tag:"땔감 · 답안지", name:"답안지",
+      q:{
+        grow:"지난 1~3개월에 실제로 있었던 일 중, 잘된 것과 안 된 것을 하나씩 말씀해 주세요.",
+        idea:"지인 인터뷰나 시험 삼아 해 본 것 중, 반응이 온 것과 없던 것을 하나씩 말씀해 주세요."
+      },
+      hint:"의견이나 칭찬이 아니라 돈·시간이 움직인 행동이 답안지입니다. 결과를 판단하는 사람(고객·원장·계약 결정자)이 무엇을 좋다고 하는지도 한 줄 넣어 주세요.",
+      ph:{
+        grow:"예: 재등록한 사람은 소개로 왔고, 할인 안내를 보낸 달은 문의가 없었다",
+        idea:"예: 지인 5명 중 2명은 써 보겠다, 3명은 잘 모르겠다. 링크 클릭 12건, 신청 0건"
+      },
+      ex:{
+        grow:[
+          "최근 3개월 예약 기록을 보면 3회 이상 온 손님은 대부분 소개로 왔어요. 반대로 할인 안내를 보낸 달은 문의가 거의 없었어요.",
+          "상담 후기에 ‘설명이 명확했다’는 말이 반복됐어요. 값이 비싸서 안 왔다는 말은 없었고, 시간이 안 맞아 미룬 사람이 많았어요."
+        ],
+        idea:[
+          "지인 5명에게 말했더니 2명은 ‘써 보겠다’고 했고 3명은 ‘잘 모르겠다’고 했어요. 비슷한 서비스 후기에는 ‘직접 써 보고 결정했다’는 말이 많았어요.",
+          "안내문 한 장을 단톡방에 올렸더니 링크 클릭 12건, 신청은 0건이었어요. 대신 한 분이 ‘이건 무슨 뜻이에요?’라고 물어 왔어요."
+        ]
+      }
+    },
+    {
+      id:"a3", no:"③", tag:"초점 · 핵심 변수", name:"핵심 변수와 10배 시야",
+      q:"성공과 실패를 가른 요인 하나는 무엇인가요? ‘할 일’이 아니라 ‘요인’으로 적어 주세요.",
+      hint:"그 하나를 건드리면 나머지 수십 가지를 안 해도 될 만큼 강력해야 합니다. 아직 확인되지 않았으면 ‘가설’이라고 적어 두세요.",
+      ph:"예: 소개로 온 손님만 다시 왔다 → ‘지난 손님이 소개할 이유를 남기는 마지막 5분’",
+      ex:{
+        grow:[
+          "재방문한 손님이 ‘설명이 명확했다’고 말한 것 — 핵심 변수는 ‘첫 상담에서 손님이 자기 말로 다시 설명해 보는 순간’이에요. 아직 가설이에요.",
+          "3회 이상 온 손님은 모두 소개로 왔어요 — 핵심 변수는 ‘지난 손님이 소개할 이유를 남기는 마지막 5분’이라고 봐요."
+        ],
+        idea:[
+          "상대 매장 이야기를 넣은 제안서만 답이 왔어요 — 핵심 변수는 ‘상대 매장의 이야기로 만든 제안’이에요. 계약까지는 확인되지 않은 가설이에요.",
+          "가격이 아니라 ‘첫 3분 안에 써 볼 수 있는가’ — 써 본 사람만 다음 이야기를 했어요."
+        ]
+      },
+      extra:{
+        id:"a3lens", label:"시야 넓히기 · 선택", q:"목표를 10배로 키우거나 시간을 10분의 1로 줄인다면, 무엇을 버리고 어떻게 다시 짜시겠어요?",
+        ph:"예: 10배라면 회원을 더 모으는 대신, 설명 없이도 예약되는 안내문을 만들어요",
+        ex:{
+          grow:[
+            "10배라면 회원을 더 모으는 대신 ‘설명 없이도 예약되는 안내문’을 만들어요. 시간이 1/10이라면 그 안내문 한 장을 오늘 30분 안에 끝내요.",
+            "10배라면 상담을 늘리는 대신 재등록 안내를 자동으로 돌려요. 1/10이라면 이번 주엔 안내 문구 한 줄만 고쳐요."
+          ],
+          idea:[
+            "10배라면 매장 몇 곳을 설득하는 대신 온라인 ‘나에게 맞는 향 찾기’ 테스트를 먼저 열어 수백 명 반응을 모아요. 1/10이라면 제안서를 한 장으로 줄여요.",
+            "10배라면 기능을 다 만드는 대신 체험판 한 장을 먼저 뿌려요. 1/10이라면 이번 주엔 안내 문구와 신청 버튼만 만들어요."
+          ]
+        }
+      }
+    },
+    {
+      id:"a4", no:"④", tag:"린 캔버스 · 핵심 칸", name:"9칸 핵심 칸 정리",
+      q:"핵심 변수가 가장 먼저 닿는 칸을 1~3개 고르고, 그 칸에 들어갈 문장을 적어 주세요.",
+      hint:"칸마다 한 줄씩, 줄을 바꿔 적으면 마지막 정리 표에 그대로 들어갑니다. 9칸을 다 채우는 단계는 아닙니다.",
+      ph:"⑤ 채널: 재방문 손님이 있는 단체방\n③ 고유 가치 제안: 설명이 명확한 첫 상담",
+      cells:true,
+      ex:{
+        grow:[
+          { cells:["c5","c3"], text:"⑤ 채널: 재방문 손님이 있는 단체방\n③ 고유 가치 제안: 설명이 명확한 첫 상담" },
+          { cells:["c8","c6"], text:"⑧ 핵심 지표: 소개로 온 예약 수\n⑥ 수익 구조: 재등록 3회권" }
+        ],
+        idea:[
+          { cells:["c3","c8"], text:"③ 고유 가치 제안: 상대 매장 이야기로 만든 한 장 제안서\n⑧ 핵심 지표: 제안서를 받고 답장한 사장님 수" },
+          { cells:["c5","c4"], text:"⑤ 채널: 동네 향수 매장 27곳 직접 방문\n④ 솔루션: 질문 세 개로 향을 고르는 화면" }
+        ]
+      }
+    },
+    {
+      id:"a5", no:"⑤", tag:"나 · 지속 가능성", name:"나의 상위 목표",
+      q:"이 일을 돈이나 인정이 없어도 계속하고 싶으신가요? 그렇다면 죽기 전에 꼭 풀고 싶은 문제는 무엇인가요?",
+      hint:"고객의 상위 목표와 내 상위 목표가 둘 다 맞아야 오래 갑니다. 한쪽만 맞으면 잘돼도 곧 지칩니다.",
+      ph:"예: 돈이 없어도 계속하고 싶은가? 그렇다면 꼭 풀고 싶은 문제는 무엇인가",
+      ex:{
+        grow:[
+          "돈이나 인정이 없어도 이 일은 계속하고 싶어요. 꼭 풀고 싶은 문제는 ‘혼자 사는 어르신이 외롭지 않게 지내는 것’이에요.",
+          "솔직히 돈이 없으면 못 해요. 대신 ‘내가 만든 도구로 남이 자기 일을 더 쉽게 하는 것’은 계속하고 싶어요."
+        ],
+        idea:[
+          "이 아이디어 자체를 좋아하는지는 아직 모르겠어요. 다만 ‘내가 만든 것으로 남의 하루가 가벼워지는 것’은 계속하고 싶어요.",
+          "돈은 되면 좋고, 없어도 ‘같은 설명을 반복하지 않는 것’은 꼭 해 보고 싶어요."
+        ]
+      }
+    }
+  ],
+  B: [
+    {
+      id:"b1", no:"①", tag:"1강 · 존재 양식", name:"고민과 진짜 목표",
+      q:"요즘 가장 자주 부딪히는 관계나 장면 하나를 떠올려 주세요. 그 장면에서 나는 무엇을 하려다 멈추나요?",
+      hint:"답이 나오면 ‘왜 그게 중요할까요?’ → ‘그럼 뭐가 좋은데요?’를 한 번씩 물어 진짜 목표까지 갑니다. 지금 고치려는 반응이 그 목표에 맞는지도 봅니다.",
+      ph:"예: 동업자와 일 분담이 어긋나는데 말을 꺼내려다 참는다. 관계가 상할까 봐",
+      ex:[
+        "동업자와 일 분담이 늘 어긋나는데, 말을 꺼내려다 참아요. 관계가 상할까 봐요. 진짜 원하는 건 ‘일이 틀어져도 말로 풀 수 있는 사이’예요.",
+        "직원이 실수하면 참지 못하고 대신 해 버려요. 그러고 나서 지쳐요. 원하는 건 ‘실수해도 괜찮은 팀’이에요."
+      ]
+    },
+    {
+      id:"b2", no:"②", tag:"2·3·4·6강 · 자기관찰", name:"반복 패턴과 스키마",
+      q:"같은 장면이 반복될 때, 내가 먼저 하는 반응과 그 밑에서 떠오르는 문장은 무엇인가요?",
+      hint:"최근 같은 장면 3~4개를 나란히 놓고 보세요. 반복되는 자동 반응과, 그 밑에 깔린 무의식적 작동 규칙(스키마)이 보입니다.",
+      ph:"예: 상대가 불만을 말하면 반박부터 한다. 그 밑에는 ‘내가 참으면 관계가 유지된다’는 문장",
+      ex:[
+        "상대가 불만을 말하면 반박부터 해요. 그 밑에는 ‘내가 참으면 관계가 유지된다’는 문장이 있어요.",
+        "일이 잘못되면 ‘내가 부족해서’라고 먼저 결론 내요. 그 밑에는 ‘도움을 청하면 약해 보인다’는 문장이 있어요."
+      ]
+    },
+    {
+      id:"b3", no:"③", tag:"7·8강 · 선택과 의미", name:"가치와 선택",
+      q:"이 관계에서 내가 진짜 지키고 싶은 것은 무엇인가요?",
+      hint:"좋은 사람처럼 보이는 것이 아니라, 내가 어떤 사람으로 서고 싶은지로 적어 보세요.",
+      ph:"예: 가까운 사람 앞에서 솔직한 사람이고 싶다",
+      ex:[
+        "가까운 사람 앞에서 솔직한 사람이고 싶어요. 좋은 사람처럼 보이는 것보다, 지금 내가 어떤지 말할 수 있는 사람이요.",
+        "관계를 오래 지키는 것이에요. 참아서 지키는 게 아니라, 말해도 지켜지는 관계요."
+      ],
+      extra:{
+        id:"b3x", label:"이어서", q:"그렇다면 이제 멈추고 싶은 반응은 무엇인가요?",
+        ph:"예: 피곤해도 괜찮은 척하는 반응",
+        ex:[
+          "피곤해도 괜찮은 척하는 반응을 멈추고 싶어요.",
+          "상대가 불만을 말하면 반박부터 하는 반응을 멈추고 싶어요."
+        ]
+      }
+    },
+    {
+      id:"b4", no:"④", tag:"9강 · 돌봄의 리더십", name:"핵심 변수와 작은 실험",
+      q:"이 관계를 바꿀 요인 하나는 무엇인가요? 내가 바꿀 수 있고, 이번 주에 확인할 수 있는 것으로 적어 주세요.",
+      hint:"‘열심히 노력하기’는 요인이 아닙니다. 이번 주에 실제로 해 볼 수 있는 말이나 행동으로 좁혀 주세요.",
+      ph:"예: 참는 대신 ‘지금 나는 이래’라고 먼저 말하는 것",
+      ex:[
+        "내가 먼저 ‘지금 나는 이래’라고 상태를 말하는 것 — 참는 대신 말했을 때 상대 반응이 달라지는지 봐요.",
+        "상대가 말할 때 반박 전에 한 번 되묻는 것 — ‘왜 그랬어?’를 먼저 말하는 거예요."
+      ],
+      extra:{
+        id:"b4x", label:"이어서", q:"이번 주에 내가 먼저 바꿔 볼 말이나 행동 한 가지는 무엇인가요?",
+        ph:"예: 수요일까지 부탁 하나를 정중히 거절해 보기. 상대가 ‘알겠다’고 하면 성공 신호",
+        ex:[
+          "이번 주 수요일까지 부탁 하나를 정중히 거절해 보기. 상대가 ‘알겠다’고 하거나 다른 사람에게 물어보면 성공 신호로 볼게요.",
+          "이번 주에 하루 한 번 ‘왜 그랬어?’를 먼저 물어보기. 상대가 이유를 설명하면 성공이에요."
+        ]
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   1. 작은 도구
+   ===================================================================== */
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function clip(s, n){
+  var t = String(s || "").trim().replace(/\s+/g," ");
+  if (!t) return "";
+  return t.length > n ? t.slice(0, n).trim() + "…" : t;
+}
+function hasJong(w){
+  var s = String(w || "").trim();
+  if (!s) return false;
+  var c = s.charCodeAt(s.length - 1);
+  if (c >= 0xAC00 && c <= 0xD7A3) return ((c - 0xAC00) % 28) !== 0;
+  if (c >= 48 && c <= 57) return "013678".indexOf(String.fromCharCode(c)) >= 0;
+  var ch = s.charAt(s.length - 1).toLowerCase();
+  if ("lmnr".indexOf(ch) >= 0) return true;
+  return false;
+}
+function josa(w, withJ, noJ){ return hasJong(w) ? withJ : noJ; }
+function eul(w){ return josa(w, "을", "를"); }
+function ro(w){ return josa(w, "으로", "로"); }
+function gwa(w){ return josa(w, "과", "와"); }
+function two(n){ return (n < 10 ? "0" : "") + n; }
+function dateStamp(d){ return d.getFullYear() + "-" + two(d.getMonth()+1) + "-" + two(d.getDate()); }
+function dateKo(d){ return d.getFullYear() + ". " + two(d.getMonth()+1) + ". " + two(d.getDate()); }
+function nl2br(s){ return esc(s).replace(/\n/g, "<br>"); }
+
+/* =====================================================================
+   2. 상태 · 저장
+   ===================================================================== */
+var K = {
+  branch: "dotbogi.v2.branch",
+  view:   "dotbogi.v2.view",
+  stepA:  "dotbogi.v2.stepA",
+  stepB:  "dotbogi.v2.stepB",
+  done:   "dotbogi.v2.done",
+  cells:  "dotbogi.v2.cells",
+  declA:  "dotbogi.v2.declA",
+  stopA:  "dotbogi.v2.stopA",
+  declB:  "dotbogi.v2.declB",
+  stopB:  "dotbogi.v2.stopB",
+  ans:    "dotbogi.v2.ans."
+};
+
+var store = (function(){
+  try { localStorage.setItem("dotbogi.v2.probe","1"); localStorage.removeItem("dotbogi.v2.probe"); return localStorage; }
+  catch(e){ return null; }
+})();
+var memory = {};
+
+function sget(k){
+  if (store) { try { return store.getItem(k); } catch(e){ return null; } }
+  return Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : null;
+}
+function sset(k, v){
+  memory[k] = v;
+  if (store) { try { store.setItem(k, v); } catch(e){} }
+}
+
+var state = {
+  branch: "", view: "home",
+  stepA: 0, stepB: 0,
+  done: false,
+  cells: [],
+  declA: "", stopA: "", declB: "", stopB: "",
+  ans: {}
+};
+
+(function initAns(){
+  STEPS.A.concat(STEPS.B).forEach(function(st){
+    state.ans[st.id] = "";
+    if (st.extra) state.ans[st.extra.id] = "";
+  });
+})();
+
+function load(){
+  var b = sget(K.branch);
+  if (b && BR[b]) state.branch = b;
+
+  var sa = parseInt(sget(K.stepA), 10);
+  if (!isNaN(sa) && sa >= 0 && sa < STEPS.A.length) state.stepA = sa;
+  var sb = parseInt(sget(K.stepB), 10);
+  if (!isNaN(sb) && sb >= 0 && sb < STEPS.B.length) state.stepB = sb;
+
+  state.done = sget(K.done) === "1";
+
+  var cs = sget(K.cells);
+  if (cs) {
+    state.cells = cs.split(",").filter(function(id){
+      return CELLS.some(function(c){ return c.id === id; });
+    });
+  }
+
+  var d;
+  d = sget(K.declA); if (d != null) state.declA = d;
+  d = sget(K.stopA); if (d != null) state.stopA = d;
+  d = sget(K.declB); if (d != null) state.declB = d;
+  d = sget(K.stopB); if (d != null) state.stopB = d;
+
+  Object.keys(state.ans).forEach(function(id){
+    var v = sget(K.ans + id);
+    if (v != null) state.ans[id] = v;
+  });
+
+  var v = sget(K.view);
+  if (v === "home" || v === "wizard" || v === "result") state.view = v;
+  if (!state.branch) state.view = "home";
+  if (state.view === "result" && !state.done) state.view = "wizard";
+}
+
+/* =====================================================================
+   3. 이동 도우미
+   ===================================================================== */
+function track(){ return state.branch ? BR[state.branch].track : "A"; }
+function stepsFor(){ return STEPS[track()]; }
+function curIdx(){ return track() === "B" ? state.stepB : state.stepA; }
+function curStep(){ return stepsFor()[curIdx()]; }
+function lastIdx(){ return stepsFor().length - 1; }
+function totalSteps(){ return stepsFor().length + 1; }
+
+function goHome(){
+  state.view = "home"; sset(K.view, "home"); render(); window.scrollTo(0,0);
+}
+function chooseBranch(key){
+  if (state.branch !== key) {
+    if (BR[key].track === "A") { state.stepA = 0; sset(K.stepA, "0"); }
+    else { state.stepB = 0; sset(K.stepB, "0"); }
+  }
+  state.branch = key;
+  sset(K.branch, key);
+  state.view = "wizard"; sset(K.view, "wizard");
+  render(); window.scrollTo(0,0);
+}
+function goStep(i){
+  var max = lastIdx();
+  if (i < 0) i = 0;
+  if (i > max) i = max;
+  if (track() === "B") { state.stepB = i; sset(K.stepB, String(i)); }
+  else { state.stepA = i; sset(K.stepA, String(i)); }
+  state.view = "wizard"; sset(K.view, "wizard");
+  render(); window.scrollTo(0,0);
+}
+function saveAns(id, v){
+  state.ans[id] = v;
+  sset(K.ans + id, v);
+}
+function saveCells(){
+  sset(K.cells, state.cells.join(","));
+}
+
+/* =====================================================================
+   4. 예시 · 질문 헬퍼
+   ===================================================================== */
+function qFor(st){
+  if (typeof st.q === "string") return st.q;
+  return st.q[state.branch] || st.q.grow || "";
+}
+function phFor(st){
+  if (typeof st.ph === "string") return st.ph;
+  return st.ph[state.branch] || "";
+}
+function exList(st, extra){
+  var src = extra ? st.extra.ex : st.ex;
+  var list = Array.isArray(src) ? src : (src[state.branch] || []);
+  return list.map(function(item){
+    if (typeof item === "string") return { text:item, cells:null };
+    return item;
+  });
+}
+
+/* =====================================================================
+   5. 화면 틀
+   ===================================================================== */
+var LENS =
+  '<svg class="lens" viewBox="0 0 64 64" aria-hidden="true" fill="none">' +
+  '<circle cx="27" cy="27" r="17.5" stroke="#C9A24D" stroke-width="2"/>' +
+  '<circle cx="27" cy="27" r="11" stroke="currentColor" stroke-opacity=".28" stroke-width="1"/>' +
+  '<circle cx="27" cy="27" r="4.5" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>' +
+  '<path d="M39.5 39.5 L52 52" stroke="#C9A24D" stroke-width="3.2" stroke-linecap="round"/>' +
+  '<circle cx="27" cy="27" r="1.8" fill="#C9A24D"/></svg>';
+
+function masthead(compact){
+  return '<header class="masthead' + (compact ? " compact" : "") + '">' +
+    '<div class="brand">' + LENS +
+      '<div><p class="eyebrow">필통의 뇌과학 경영</p>' +
+      '<h1>돋보기 <span class="thin">AI</span></h1>' +
+      '<p class="tagline">린캔버스 · 관계 성장 코치</p></div>' +
+    '</div></header>';
+}
+
+function footer(){
+  return '<footer class="rfootnote"><b>출처</b> — 돋보기 세 가지 틀과 사례: 유튜브 채널 ‘분석좌’(2026)를 강의용으로 요약·재구성. ' +
+    '린 캔버스: 애시 모리아 『Running Lean』(2012) 기반. 관계·성장 트랙: 「뇌과학 경영」 1~9강.<br>' +
+    '여기 나오는 문장과 숫자는 초안이며 성과를 보장하지 않습니다.</footer>';
+}
+
+function render(){
+  var app = document.getElementById("app");
+  var html = "";
+  if (state.view === "wizard" && state.branch) html = viewWizard();
+  else if (state.view === "result" && state.branch) html = viewResult();
+  else html = viewHome();
+  app.innerHTML = html;
+  wire();
+}
+
+/* =====================================================================
+   6. 첫 화면
+   ===================================================================== */
+function viewHome(){
+  var keys = ["grow","idea","life"];
+  var cards = keys.map(function(k){
+    var b = BR[k];
+    return '<button class="branch" type="button" data-branch="' + k + '">' +
+      '<span class="bno" aria-hidden="true">' + b.no + '</span>' +
+      '<span><span class="bt">' + esc(b.title) + '</span>' +
+      '<span class="bs">' + esc(b.sub) + ' · ' + b.steps + '단계</span></span>' +
+      '<span class="arr" aria-hidden="true">' +
+        '<svg viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="M6 3 L11 8 L6 13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</span></button>';
+  }).join("");
+
+  return '<div class="col">' + masthead(false) +
+    '<main>' +
+      '<section class="greet">' +
+        '<p class="hello">안녕하세요. 1인 사업자를 위한 린캔버스 작성 도우미 <b>돋보기 코치</b>입니다.</p>' +
+        '<p class="ask">어떤 도움이 필요하신가요?</p>' +
+      '</section>' +
+      '<div class="branches">' + cards + '</div>' +
+      '<p class="home-note">한 단계는 질문 하나입니다. 예시를 눌러도 되고, 내 말로 적어도 됩니다. 끝까지 10분이면 충분합니다.</p>' +
+      '<p class="privacy">' +
+        '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.2"/></svg>' +
+        '<span>입력한 내용은 이 브라우저에만 저장되고 밖으로 나가지 않습니다. 고객 이름·연락처·계약 금액은 적지 마세요.</span>' +
+      '</p>' +
+      footer() +
+    '</main></div>';
+}
+
+/* =====================================================================
+   7. 단계 화면
+   ===================================================================== */
+function viewWizard(){
+  var br = BR[state.branch];
+  var steps = stepsFor();
+  var i = curIdx();
+  var st = steps[i];
+
+  var dots = steps.map(function(s, idx){
+    return '<button class="pd' + (idx <= i ? " on" : "") + '" type="button" data-step="' + idx + '" ' +
+      'aria-label="' + (idx+1) + '단계 ' + esc(s.name) + '" aria-current="' + (idx === i ? "step" : "false") + '"><i></i></button>';
+  }).join("") +
+    '<button class="pd pdend" type="button" data-finish="1" aria-label="' + totalSteps() + '단계 최종 정리"><i></i></button>';
+
+  return '<div class="col">' + masthead(true) +
+    '<main>' +
+      '<div class="whead">' +
+        '<button class="back" type="button" id="backHome">' +
+          '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true"><path d="M10 3 L5 8 L10 13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          '<span>' + br.no + '번 · ' + esc(br.label) + '</span></button>' +
+        '<p class="wtag"><b>' + (i+1) + '</b> / ' + totalSteps() + '</p>' +
+      '</div>' +
+      '<div class="pbar" role="group" aria-label="단계 진행">' + dots + '</div>' +
+      '<section class="stepwrap">' + stepBody(st) + '</section>' +
+      '<p class="savenote" style="margin-top:10px">입력은 이 브라우저에 자동 저장됩니다. 위 눈금을 눌러 단계를 옮겨 갈 수 있습니다.</p>' +
+    '</main></div>' +
+    railWizard(steps, i);
+}
+
+function stepBody(st){
+  var val = state.ans[st.id] || "";
+  var exs = exList(st);
+  var h = "";
+
+  h += '<p class="stag">' + esc(st.tag) + '</p>';
+  h += '<h2 class="sname">' + esc(st.name) + '</h2>';
+  h += '<p class="q">' + esc(qFor(st)) + '</p>';
+  h += '<p class="hint">' + esc(st.hint) + '</p>';
+
+  if (st.cells) h += cellGrid();
+
+  h += '<p class="flabel">' + (st.cells ? "고른 칸에 들어갈 문장 · 한 줄씩" : "내 답") + '</p>';
+  h += '<p class="exlabel">예시를 누르면 그대로 들어갑니다. 고쳐도 됩니다.</p>';
+  h += '<div class="ex" data-ex="main">' + exBtns(exs, val) + '</div>';
+  h += '<textarea class="ans" id="ans" rows="4" aria-label="' + esc(st.name) + ' 답" placeholder="' + esc(phFor(st)) + '">' + esc(val) + '</textarea>';
+
+  if (st.extra) h += extraBlock(st.extra, val);
+
+  var nextLabel = (curIdx() === lastIdx()) ? "정리 만들기" : "다음 단계";
+  h += '<div class="wacts">' +
+    '<button class="btn primary" type="button" id="next">' + nextLabel +
+      '<svg viewBox="0 0 16 16" width="17" height="17" fill="none" aria-hidden="true"><path d="M3 8 H13 M9 4 L13 8 L9 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '<div class="wacts-sub">' +
+      '<button class="btn small ghost" type="button" id="prev">← ' + (curIdx() === 0 ? "처음으로" : "이전 단계") + '</button>' +
+      '<span class="savenote">비워 두면 정리에 ‘—’로 들어갑니다.</span>' +
+    '</div></div>';
+
+  return h;
+}
+
+function exBtns(list, val){
+  return list.map(function(e, idx){
+    var on = val.trim() && val.trim() === e.text.trim();
+    return '<button class="exbtn" type="button" data-ex="' + idx + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+      '<span class="tag">예시 ' + (idx+1) + '</span>' + nl2br(e.text) + '</button>';
+  }).join("");
+}
+
+function extraBlock(extra, mainVal){
+  var v = state.ans[extra.id] || "";
+  var hidden = mainVal.trim() ? "" : " is-hidden";
+  return '<div class="extra' + hidden + '" id="extra">' +
+    '<p class="flabel">' + esc(extra.label) + '</p>' +
+    '<p class="q2">' + esc(extra.q) + '</p>' +
+    '<div class="ex" data-ex="extra">' + exBtns(exList({extra:extra}, true), v) + '</div>' +
+    '<textarea class="ans" id="' + extra.id + '" rows="3" aria-label="' + esc(extra.q) + '" placeholder="' + esc(extra.ph || "") + '">' + esc(v) + '</textarea>' +
+    '</div>';
+}
+
+function cellGrid(){
+  var items = CELLS.map(function(c){
+    var on = state.cells.indexOf(c.id) >= 0;
+    return '<button class="cell" type="button" data-cell="' + c.id + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+      '<span class="cn">' + c.no + '</span><span>' + esc(c.name) + '</span></button>';
+  }).join("");
+  var order = state.cells.map(function(id){
+    var c = CELLS.filter(function(x){ return x.id === id; })[0];
+    return c ? c.no + " " + c.name : "";
+  }).filter(Boolean).join(" · ");
+  return '<div class="cellgrid" role="group" aria-label="린 캔버스 9칸 중 고를 칸">' + items + '</div>' +
+    '<p class="cellnote" id="cellNote"></p>' +
+    '<p class="cellorder" id="cellOrder">' + (order ? "고른 순서: <b>" + esc(order) + "</b>" : "아직 고른 칸이 없습니다. 1~3개를 눌러 주세요.") + '</p>';
+}
+
+function railWizard(steps, i){
+  var items = steps.map(function(s, idx){
+    var cls = "jitem" + (idx === i ? " on" : "") + (state.ans[s.id] ? " done" : "");
+    return '<button class="' + cls + '" type="button" data-step="' + idx + '">' +
+      '<span class="jn">' + s.no + '</span>' +
+      '<span><span class="jl">' + esc(s.name) + '</span><span class="js">' + esc(s.tag) + '</span></span></button>';
+  }).join("");
+  var fin = '<button class="jitem" type="button" data-finish="1"><span class="jn">✦</span>' +
+    '<span><span class="jl">' + (track() === "B" ? "관계·성장 정리" : "최종 정리") + '</span>' +
+    '<span class="js">' + (track() === "B" ? "존재선언 · 멈춤선" : "존재선언 · 9칸 · 피칭") + '</span></span></button>';
+  return '<aside class="journey" aria-label="진행 단계"><h2>' + esc(BR[state.branch].label) + '</h2>' +
+    items + fin + '<p class="jnote">단계를 눌러 건너뛰거나 돌아갈 수 있습니다. 입력은 이 브라우저에만 저장됩니다.</p></aside>';
+}
+
+/* =====================================================================
+   8. 정리 화면
+   ===================================================================== */
+function viewResult(){
+  var isB = track() === "B";
+  var br = BR[state.branch];
+  var now = new Date();
+  var title = isB ? "관계·성장 돋보기 정리" : "사업 정리 — 린 캔버스";
+  var kicker = isB ? "돋보기 AI · 관계·성장 정리" : "돋보기 AI · 사업 정리";
+
+  var h = '<div class="col">' + masthead(true) + '<main><div id="result">';
+  h += '<article class="report-card">';
+  h += '<header class="rhead">';
+  h += '<p class="rkicker">' + kicker + '</p>';
+  h += '<h2 class="rtitle">' + esc(title) + '</h2>';
+  h += '<p class="rmeta">' + dateKo(now) + ' · ' + br.no + '번 ' + esc(br.label) + '</p>';
+  h += '<div class="seal" aria-hidden="true"><span>돋보기<br>' + (isB ? "성장" : "9칸") + '</span></div>';
+  h += '</header><div class="rbody">';
+  h += isB ? bodyB() : bodyA();
+  h += '</div></article>';
+  h += '<div class="repbar">' +
+    '<button class="btn primary" type="button" data-copy="all">결과 복사</button>' +
+    '<button class="btn small" type="button" id="mdBtn">파일로 저장 (.md)</button>' +
+    '<button class="btn small ghost" type="button" id="printBtn">인쇄</button>' +
+    '</div>';
+  h += '<p class="copystat" id="copyStat" role="status"></p>';
+  h += '<div class="fallback is-hidden" id="fallback"></div>';
+  h += '<div class="wacts-sub" style="margin-top:6px">' +
+    '<button class="btn small ghost" type="button" id="editBack">← 처음 단계부터 고치기</button>' +
+    '<button class="btn small ghost" type="button" id="backHome">처음 화면</button></div>';
+  h += footer();
+  h += '</div></main></div>';
+  h += railResult(isB);
+  return h;
+}
+
+function bodyA(){
+  var A = state.ans;
+  var goal = (A.a1 || "").trim();
+  var sheet = (A.a2 || "").trim();
+  var key = (A.a3 || "").trim();
+  var lens = (A.a3lens || "").trim();
+  var mygoal = (A.a5 || "").trim();
+  var h = "";
+
+  h += '<section class="rsec" id="sec-goal"><span class="secno">01</span><h3>상위 목표</h3>' +
+    quoteOr(goal, "1단계로 돌아가 상위 목표를 적어 주세요.") +
+    '<p class="soft">‘그럼 뭐가 좋은데요?’까지 내려간 문장인지 확인해 보세요. 돈이나 매출에서 멈춰 있으면 한 단계 더 내려가야 합니다.</p></section>';
+
+  h += '<section class="rsec" id="sec-sheet"><span class="secno">02</span><h3>답안지 — 잘된 것과 안 된 것</h3>' +
+    quoteOr(sheet, "2단계로 돌아가 실제로 있었던 일을 적어 주세요.") +
+    '<p class="soft">의견이 아니라 돈·시간이 움직인 행동이 답안지입니다. 판단하는 사람이 무엇을 좋다고 하는지도 함께 남겨 두세요.</p></section>';
+
+  h += '<section class="rsec" id="sec-key"><span class="secno">03</span><h3>핵심 변수</h3>' +
+    quoteOr(key, "3단계로 돌아가 성공과 실패를 가른 요인을 적어 주세요.") +
+    (lens ? '<div class="focusbox" style="margin-top:12px"><p class="flabel">10배 · 10분의 1 시야</p><p style="font-size:15.5px;line-height:1.75;white-space:pre-wrap">' + esc(lens) + '</p></div>'
+          : '<p class="soft">10배 시야를 적지 않았습니다. 목표를 10배로 키우거나 시간을 1/10로 줄인다면 무엇을 버릴지 한 줄 넣으면 4단계가 선명해집니다.</p>') +
+    '</section>';
+
+  h += '<section class="rsec" id="sec-canvas"><span class="secno">04</span><h3>린 캔버스 9칸 — 지금까지 채운 칸</h3>' +
+    cellTable() + '<p class="soft">4단계에서 고른 칸만 채웠습니다. 빈 칸은 아래 프롬프트로 AI 코치와 한 칸씩 채우면 됩니다.</p></section>';
+
+  h += '<section class="rsec" id="sec-mygoal"><span class="secno">05</span><h3>나의 상위 목표</h3>' +
+    quoteOr(mygoal, "5단계로 돌아가 내가 계속하고 싶은 이유를 적어 주세요.") +
+    '<p class="soft">고객의 목표와 내 목표가 둘 다 맞아야 오래 갑니다. 한쪽만 맞으면 잘돼도 곧 지칩니다.</p></section>';
+
+  h += '<section class="rsec" id="sec-decl"><span class="secno">06</span><h3>존재선언 · 멈춤선</h3>' +
+    '<p class="soft" style="margin-top:0">초안입니다. 그대로 써도 되고, 내 말로 고쳐도 됩니다. 고친 내용은 복사와 저장에 바로 반영됩니다.</p>' +
+    '<p class="flabel">존재선언</p>' +
+    '<textarea class="rinput" id="decl" rows="3" aria-label="존재선언" placeholder="나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.">' + esc(effDecl()) + '</textarea>' +
+    '<p class="skeleton">틀: 나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다. — 자랑이 아니라 ‘어떤 존재로 서는가’입니다.</p>' +
+    '<p class="flabel">멈춤선</p>' +
+    '<textarea class="rinput small" id="stop" rows="2" aria-label="멈춤선" placeholder="내가 끝까지 하지 않겠다고 정한 선 — 예: 효과를 보장하는 말, 고객의 건강 정보 수집">' + esc(state.stopA) + '</textarea>' +
+    '<p class="skeleton">잘하고 싶은 일이 아니라, 하지 않겠다고 정한 선입니다.</p></section>';
+
+  h += '<section class="rsec" id="sec-pitch"><span class="secno">07</span><h3>3~5분 피칭 틀</h3>' +
+    '<ol class="rx">' +
+      '<li><span class="n">1</span><div><span class="rxwhen">30초~1분 · 존재선언과 나의 이유</span><p>위 06의 존재선언을 그대로 말하고, 1단계 상위 목표를 한 문장 붙입니다.</p></div></li>' +
+      '<li><span class="n">2</span><div><span class="rxwhen">2~3분 · 린 캔버스 9칸 흐름</span><p>① 문제 → ② 고객 → ③ 가치 → ④ 솔루션 → ⑤ 채널 → ⑥ 수익 구조 순서로, 한 칸에 한 문장씩 말합니다. ' +
+        (state.cells.length ? '지금 채운 칸: ' + esc(state.cells.map(function(id){ var c = CELLS.filter(function(x){return x.id===id;})[0]; return c ? c.name : ""; }).join(" · ")) : '4단계에서 고른 칸부터 말합니다.') + '</p></div></li>' +
+      '<li><span class="n">3</span><div><span class="rxwhen">1분 · 핵심 변수 하나와 2주 실험</span><p>' +
+        (key ? '핵심 변수는 ‘' + esc(clip(key, 80)) + '’입니다. ' : '') +
+        '누구에게 · 무엇을 · 언제까지 · 성공 기준 숫자를 정해 말합니다.</p></div></li>' +
+    '</ol></section>';
+
+  h += moreBlock();
+  return h;
+}
+
+function bodyB(){
+  var A = state.ans;
+  var scene = (A.b1 || "").trim();
+  var pattern = (A.b2 || "").trim();
+  var keep = (A.b3 || "").trim();
+  var stop = (A.b3x || "").trim();
+  var key = (A.b4 || "").trim();
+  var exp = (A.b4x || "").trim();
+  var h = "";
+
+  h += '<section class="rsec" id="sec-scene"><span class="secno">01</span><h3>지금 부딪히는 장면과 진짜 목표</h3>' +
+    quoteOr(scene, "1단계로 돌아가 요즘 자주 부딪히는 장면을 적어 주세요.") +
+    '<p class="soft">그 장면에서 내가 하려다 멈춘 것이 무엇인지, 그 너머에 무엇이 좋아지는지까지 적혀 있는지 봐 주세요.</p></section>';
+
+  h += '<section class="rsec" id="sec-pattern"><span class="secno">02</span><h3>반복 패턴과 스키마</h3>' +
+    quoteOr(pattern, "2단계로 돌아가 반복되는 반응과 그 밑의 문장을 적어 주세요.") +
+    '<p class="soft">반복되는 장면 → 내 자동 반응 → 그 밑의 문장, 이 세 층이 한 번에 보이면 스키마가 드러난 것입니다.</p></section>';
+
+  h += '<section class="rsec" id="sec-value"><span class="secno">03</span><h3>가치와 선택</h3>' +
+    '<p class="flabel" style="margin-top:6px">지키고 싶은 것</p>' + quoteOr(keep, "3단계로 돌아가 지키고 싶은 것을 적어 주세요.") +
+    '<p class="flabel">멈추고 싶은 반응</p>' + quoteOr(stop, "3단계에서 이어서 적어 주세요.") +
+    '<p class="soft">둘이 어긋나는 지점이 있으면, 그곳이 이번 주에 가장 먼저 볼 자리입니다.</p></section>';
+
+  h += '<section class="rsec" id="sec-key"><span class="secno">04</span><h3>핵심 변수와 이번 주 실험</h3>' +
+    '<p class="flabel" style="margin-top:6px">핵심 변수</p>' + quoteOr(key, "4단계로 돌아가 이 관계를 바꿀 요인을 적어 주세요.") +
+    '<p class="flabel">이번 주 작은 실험</p>' + quoteOr(exp, "4단계에서 이어서 적어 주세요.") +
+    '<p class="soft">실험은 1주 안에 끝나는 크기여야 합니다. 성공 신호(상대의 어떤 반응)까지 붙여 두면 확인이 쉽습니다.</p></section>';
+
+  h += '<section class="rsec" id="sec-decl"><span class="secno">05</span><h3>존재선언 · 멈춤선</h3>' +
+    '<p class="soft" style="margin-top:0">초안입니다. 그대로 써도 되고, 내 말로 고쳐도 됩니다.</p>' +
+    '<p class="flabel">존재선언</p>' +
+    '<textarea class="rinput" id="decl" rows="3" aria-label="존재선언" placeholder="나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.">' + esc(effDecl()) + '</textarea>' +
+    '<p class="skeleton">틀: 나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.</p>' +
+    '<p class="flabel">멈춤선</p>' +
+    '<textarea class="rinput small" id="stop" rows="2" aria-label="멈춤선" placeholder="내가 끝까지 하지 않겠다고 정한 선">' + esc(state.stopB) + '</textarea></section>';
+
+  h += moreBlock();
+  return h;
+}
+
+function quoteOr(text, emptyMsg){
+  if (text) return '<p class="quote">' + esc(text) + '</p>';
+  return '<p class="quote empty">' + esc(emptyMsg) + '</p>';
+}
+
+function stripCellPrefix(s){
+  return String(s || "").replace(/^[①②③④⑤⑥⑦⑧⑨]\s*[^:：]{0,14}[:：]\s*/, "").trim();
+}
+function cellTable(){
+  var lines = (state.ans.a4 || "").split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+  var rows = CELLS.map(function(c, idx){
+    var pick = state.cells.indexOf(c.id);
+    var content = "";
+    if (pick >= 0 && lines[pick]) content = stripCellPrefix(lines[pick]);
+    if (content) {
+      return '<div class="crow"><span class="ch">' + c.no + ' ' + esc(c.name) + '</span>' +
+        '<p class="cc">' + esc(content) + '</p></div>';
+    }
+    return '<div class="crow"><span class="ch">' + c.no + ' ' + esc(c.name) + '</span>' +
+      '<p class="cc empty">— 아직 비어 있음</p>' +
+      '<p class="cg">이 칸이 묻는 것: ' + esc(c.guide) + '</p></div>';
+  }).join("");
+  return '<div class="celltable">' + rows + '</div>';
+}
+
+function moreBlock(){
+  var isB = track() === "B";
+  var p = isB ? promptB() : promptA();
+  return '<details class="more"><summary>AI 코치에게 이어서 맡기기 (선택)</summary>' +
+    '<div class="morebody"><p class="soft" style="margin-top:0">아래를 그대로 복사해 ChatGPT·Gemini에 붙여 넣으면, 지금까지의 답을 들고 ' +
+    (isB ? '관계·성장 코칭을 이어 갑니다.' : '9칸 캔버스를 한 칸씩 완성합니다.') + '</p>' +
+    '<pre class="prompt" id="promptBox">' + esc(p) + '</pre>' +
+    '<button class="btn small" type="button" id="copyPrompt">프롬프트 복사</button>' +
+    '<p class="copystat" id="copyStat2" role="status"></p>' +
+    '<div class="fallback is-hidden" id="fallback2"></div></div></details>';
+}
+
+function railResult(isB){
+  var items = isB ? [
+    ["sec-scene","장면과 목표"],["sec-pattern","반복 패턴"],["sec-value","가치와 선택"],
+    ["sec-key","핵심 변수·실험"],["sec-decl","존재선언"]
+  ] : [
+    ["sec-goal","상위 목표"],["sec-sheet","답안지"],["sec-key","핵심 변수"],
+    ["sec-canvas","9칸"],["sec-mygoal","나의 목표"],["sec-decl","존재선언"],["sec-pitch","피칭 틀"]
+  ];
+  var list = items.map(function(it, idx){
+    return '<a class="jitem" href="#' + it[0] + '"><span class="jn">' + (idx+1) + '</span>' +
+      '<span><span class="jl">' + esc(it[1]) + '</span></span></a>';
+  }).join("");
+  return '<aside class="journey" aria-label="정리 항목"><h2>정리 항목</h2>' + list +
+    '<p class="jnote">결과 복사로 이 정리를 그대로 가져갈 수 있습니다.</p></aside>';
+}
+
+/* =====================================================================
+   9. 초안 · 본문 텍스트
+   ===================================================================== */
+function cellLine(id){
+  var pick = state.cells.indexOf(id);
+  if (pick < 0) return "";
+  var lines = (state.ans.a4 || "").split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+  return lines[pick] || "";
+}
+function cellClean(id){
+  return stripCellPrefix(cellLine(id));
+}
+function declDraftA(){
+  var goal = clip(state.ans.a1, 46);
+  if (!goal) return "";
+  var value = cellClean("c3") || clip(state.ans.a3, 40);
+  var who = cellClean("c2") || "내 고객";
+  return "나는 " + (value ? "‘" + value + "’" + ro(value) + " " : "") + who + gwa(who) +
+    " 함께, ‘" + goal + "’" + eul(goal) + " 향해 서는 사람입니다.";
+}
+function declDraftB(){
+  var keep = clip(state.ans.b3, 40);
+  if (!keep) return "";
+  var k = keep.replace(/(이고\s*싶어요|고\s*싶어요|이고\s*싶다|고\s*싶다|싶어요|싶다|이에요|예요|입니다)\.?$/, "").trim();
+  if (!k) return "";
+  return "나는 " + k + ", 곁에 있는 사람과 함께 서는 사람입니다.";
+}
+function effDecl(){
+  if (track() === "B") return state.declB || declDraftB();
+  return state.declA || declDraftA();
+}
+function effStop(){
+  return track() === "B" ? state.stopB : state.stopA;
+}
+
+function buildText(){
+  var A = state.ans;
+  var isB = track() === "B";
+  var br = BR[state.branch];
+  var L = [];
+  L.push(isB ? "돋보기 AI · 관계·성장 돋보기 정리" : "돋보기 AI · 사업 정리 (린 캔버스)");
+  L.push("");
+  L.push("- 날짜: " + dateStamp(new Date()));
+  L.push("- 갈래: " + br.no + "번 " + br.label);
+  L.push("");
+
+  if (isB) {
+    L.push("1. 지금 부딪히는 장면과 진짜 목표");
+    L.push((A.b1 || "—").trim()); L.push("");
+    L.push("2. 반복 패턴과 스키마");
+    L.push((A.b2 || "—").trim()); L.push("");
+    L.push("3. 가치와 선택");
+    L.push("· 지키고 싶은 것: " + ((A.b3 || "—").trim()));
+    L.push("· 멈추고 싶은 반응: " + ((A.b3x || "—").trim())); L.push("");
+    L.push("4. 핵심 변수와 이번 주 실험");
+    L.push("· 핵심 변수: " + ((A.b4 || "—").trim()));
+    L.push("· 이번 주 실험: " + ((A.b4x || "—").trim())); L.push("");
+    L.push("5. 존재선언");
+    L.push(effDecl() || "—"); L.push("");
+    L.push("6. 멈춤선");
+    L.push(effStop() || "— 아직 적지 않았습니다."); L.push("");
+    L.push("---");
+    L.push("돋보기 세 가지 틀: 유튜브 채널 ‘분석좌’(2026)를 강의용으로 재구성. 관계·성장 개념: 「뇌과학 경영」 1~9강. 이 정리는 초안이며 성과를 보장하지 않습니다.");
+    return L.join("\n");
+  }
+
+  L.push("1. 상위 목표");
+  L.push((A.a1 || "—").trim()); L.push("");
+  L.push("2. 답안지 — 잘된 것과 안 된 것");
+  L.push((A.a2 || "—").trim()); L.push("");
+  L.push("3. 핵심 변수");
+  L.push((A.a3 || "—").trim()); L.push("");
+  L.push("10배 · 10분의 1 시야");
+  L.push((A.a3lens || "—").trim()); L.push("");
+  L.push("4. 린 캔버스 9칸 (지금까지 채운 칸)");
+  var lines = (A.a4 || "").split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+  CELLS.forEach(function(c){
+    var pick = state.cells.indexOf(c.id);
+    var t = (pick >= 0 && lines[pick]) ? stripCellPrefix(lines[pick]) : "— (" + c.guide + ")";
+    L.push(c.no + " " + c.name + ": " + t);
+  });
+  L.push("");
+  L.push("5. 나의 상위 목표");
+  L.push((A.a5 || "—").trim()); L.push("");
+  L.push("6. 존재선언");
+  L.push(effDecl() || "—"); L.push("");
+  L.push("7. 멈춤선");
+  L.push(effStop() || "— 아직 적지 않았습니다."); L.push("");
+  L.push("8. 3~5분 피칭 틀");
+  L.push("① 존재선언과 나의 이유 (30초~1분) — 위 존재선언 + 1번 상위 목표");
+  L.push("② 린 캔버스 9칸 흐름 (2~3분) — ① 문제 → ② 고객 → ③ 가치 → ④ 솔루션 → ⑤ 채널 → ⑥ 수익 구조, 한 칸에 한 문장");
+  L.push("③ 핵심 변수 하나와 2주 실험 (1분) — 누구에게 · 무엇을 · 언제까지 · 성공 기준 숫자");
+  L.push("");
+  L.push("---");
+  L.push("린 캔버스: 애시 모리아 『Running Lean』(2012) 기반 · 돋보기 세 가지 틀: 유튜브 채널 ‘분석좌’(2026)를 강의용으로 재구성. 이 정리는 초안이며 성과를 보장하지 않습니다.");
+  return L.join("\n");
+}
+
+function promptA(){
+  var A = state.ans;
+  var lines = (A.a4 || "").split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+  var P = [];
+  P.push("[역할]");
+  P.push("너는 ‘뇌과학 경영’과 린 캔버스를 쓰는 1:1 코치다. 나는 아래 진단을 마쳤고, 오늘 린 캔버스 9칸 한 장을 함께 완성한다. 너는 답을 대신 채우지 않고, 정리하고 되묻고 약한 곳을 짚는다.");
+  P.push("");
+  P.push("[내 상황]");
+  P.push("- 갈래: " + BR[state.branch].no + "번 " + BR[state.branch].label);
+  P.push("- 1) 상위 목표: " + ((A.a1 || "").trim() || "(비어 있음 — 함께 캐 줘)"));
+  P.push("- 2) 답안지: " + ((A.a2 || "").trim() || "(비어 있음 — 함께 찾아 줘)"));
+  P.push("- 3) 핵심 변수: " + ((A.a3 || "").trim() || "(비어 있음 — 함께 찾아 줘)"));
+  P.push("- 3-1) 10배·10분의 1 시야: " + ((A.a3lens || "").trim() || "(비어 있음)"));
+  P.push("- 4) 린 캔버스 9칸: 아래 표 참고 (고른 칸만 채워져 있음)");
+  P.push("- 5) 나의 상위 목표: " + ((A.a5 || "").trim() || "(비어 있음)"));
+  P.push("- 앱이 만든 존재선언 초안: " + (effDecl() || "(없음)"));
+  P.push("");
+  P.push("[린 캔버스 9칸 현재 상태]");
+  CELLS.forEach(function(c){
+    var pick = state.cells.indexOf(c.id);
+    var t = (pick >= 0 && lines[pick]) ? stripCellPrefix(lines[pick]) : "(비어 있음)";
+    P.push(c.no + " " + c.name + ": " + t);
+  });
+  P.push("");
+  P.push("[진행 순서 — 한 번에 질문 하나]");
+  P.push("1. 상위 목표: ‘그럼 뭐가 좋은데?’까지 두 번 캔다. 매출·구독자 수는 도착지이지 상위 목표가 아니라고 짚는다.");
+  P.push("2. 답안지: 잘된 것과 안 된 것을 나란히. 기억이 아니라 결과가 붙은 기록을 요청한다.");
+  P.push("3. 핵심 변수: 후보 2~3개만 제시하고 내가 고르게 한다. ‘할 일’이 아니라 ‘요인’으로 쓰게 한다.");
+  P.push("4. 9칸: 한 칸씩만 간다. 칸마다 [확인됨] 또는 [가설]을 붙이고, 두 줄을 넘기지 않는다. 빈 칸부터 채운다.");
+  P.push("5. 나의 상위 목표: 고객의 목표와 내 목표가 둘 다 맞는지 확인한다.");
+  P.push("6. 마무리: 존재선언 한 줄 + 멈춤선 한 줄 + 9칸 최종 표 + 3~5분 피칭 뼈대(존재선언 30초~1분 / 9칸 2~3분 / 2주 실험 1분).");
+  P.push("");
+  P.push("[규칙]");
+  P.push("- 한 번에 질문 하나만 한다. 내 답이 한두 문장이면 더 캐묻는다.");
+  P.push("- 숫자와 장면을 요구한다. ‘차별화’, ‘고객 만족’, ‘열심히’가 나오면 멈추고 다시 묻는다.");
+  P.push("- 내가 고객 실명·연락처·계약 금액을 적으면 익명으로 바꾸라고 알려 준다.");
+  P.push("- 네가 만든 숫자는 초안이라고 밝히고 실적으로 쓰지 않는다.");
+  P.push("");
+  P.push("[시작]");
+  P.push("위 9칸에서 비어 있는 칸 하나를 골라, 그 칸부터 질문 하나만 해 줘.");
+  return P.join("\n");
+}
+
+function promptB(){
+  var A = state.ans;
+  var P = [];
+  P.push("[역할]");
+  P.push("너는 「뇌과학 경영」 1~9강을 바탕으로 관계와 개인 성장을 돕는 1:1 코치다. 사업용 린 캔버스는 쓰지 않는다. 답을 대신 정하지 않고, 장면과 문장을 캐고 정리한다.");
+  P.push("");
+  P.push("[내 상황]");
+  P.push("- 1) 자주 부딪히는 장면과 진짜 목표: " + ((A.b1 || "").trim() || "(비어 있음)"));
+  P.push("- 2) 반복되는 반응과 그 밑의 문장: " + ((A.b2 || "").trim() || "(비어 있음)"));
+  P.push("- 3) 지키고 싶은 것: " + ((A.b3 || "").trim() || "(비어 있음)"));
+  P.push("- 3-1) 멈추고 싶은 반응: " + ((A.b3x || "").trim() || "(비어 있음)"));
+  P.push("- 4) 핵심 변수: " + ((A.b4 || "").trim() || "(비어 있음)"));
+  P.push("- 4-1) 이번 주 작은 실험: " + ((A.b4x || "").trim() || "(비어 있음)"));
+  P.push("");
+  P.push("[진행 순서 — 한 번에 질문 하나]");
+  P.push("1. 고민과 진짜 목표(1강): ‘왜 그게 중요할까?’ → ‘그럼 뭐가 좋은데?’를 한 번씩 물어 사다리를 오른다.");
+  P.push("2. 자기관찰과 스키마(2·3·4·6강): 같은 장면 3~4개를 나란히 놓고, 자동 반응과 밑의 문장을 찾는다.");
+  P.push("3. 가치와 선택(7·8강): 지키고 싶은 것과 멈추고 싶은 반응을 두 줄로 정리하고 어긋나는 지점을 짚는다.");
+  P.push("4. 핵심 변수와 작은 실험(9강): 이번 주에 끝나는 크기로 줄이고, 성공 신호를 상대의 반응으로 정한다.");
+  P.push("5. 마무리: 반복 패턴 / 핵심 변수 / 이번 주 실험 / 존재선언 한 줄 + 멈춤선 한 줄.");
+  P.push("");
+  P.push("[규칙]");
+  P.push("- 한 번에 질문 하나. 따뜻하지만 군더더기 없는 존댓말.");
+  P.push("- 칭찬보다 질문을, 긴 설명보다 짧은 정리를 쓴다.");
+  P.push("- 회사 일을 꺼내면 사람과의 장면으로 되돌려 다룬다. 매출·고객 수 같은 사업 수치는 묻지 않는다.");
+  P.push("- 의학적 진단이나 치료 조언은 하지 않는다. 일상이 무너지는 신호가 보이면 전문 상담이나 진료를 한 번 권한다.");
+  P.push("");
+  P.push("[시작]");
+  P.push("1단계부터 시작해 줘. 먼저 그 장면에서 내가 무엇을 하려다 멈추는지 질문 하나만 해.");
+  return P.join("\n");
+}
+
+/* =====================================================================
+   10. 동작
+   ===================================================================== */
+function flashCellNote(msg){
+  var n = document.getElementById("cellNote");
+  if (n) n.textContent = msg;
+}
+function syncCellUI(){
+  var btns = document.querySelectorAll("[data-cell]");
+  Array.prototype.forEach.call(btns, function(b){
+    b.setAttribute("aria-pressed", state.cells.indexOf(b.getAttribute("data-cell")) >= 0 ? "true" : "false");
+  });
+  var order = document.getElementById("cellOrder");
+  if (order) {
+    var names = state.cells.map(function(id){
+      var c = CELLS.filter(function(x){ return x.id === id; })[0];
+      return c ? c.no + " " + c.name : "";
+    }).filter(Boolean);
+    if (names.length) order.innerHTML = "고른 순서: <b>" + esc(names.join(" · ")) + "</b> — 이 순서대로 한 줄씩 적어 주세요.";
+    else order.textContent = "아직 고른 칸이 없습니다. 1~3개를 눌러 주세요.";
+  }
+}
+function syncExUI(){
+  var ta = document.getElementById("ans");
+  if (!ta) return;
+  var val = ta.value.trim();
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ex="main"] .exbtn'), function(b){
+    var idx = parseInt(b.getAttribute("data-ex"), 10);
+    var e = exList(curStep())[idx];
+    b.setAttribute("aria-pressed", (e && val && val === e.text.trim()) ? "true" : "false");
+  });
+}
+function revealExtra(){
+  var ta = document.getElementById("ans");
+  var ex = document.getElementById("extra");
+  if (!ta || !ex) return;
+  if (ta.value.trim()) ex.classList.remove("is-hidden");
+  else ex.classList.add("is-hidden");
+}
+
+function wire(){
+  var app = document.getElementById("app");
+
+  Array.prototype.forEach.call(app.querySelectorAll("[data-branch]"), function(b){
+    b.addEventListener("click", function(){ chooseBranch(b.getAttribute("data-branch")); });
+  });
+
+  Array.prototype.forEach.call(app.querySelectorAll("[data-step]"), function(b){
+    b.addEventListener("click", function(){ goStep(parseInt(b.getAttribute("data-step"), 10)); });
+  });
+
+  Array.prototype.forEach.call(app.querySelectorAll("[data-finish]"), function(b){
+    b.addEventListener("click", function(){ finish(); });
+  });
+
+  var bh = document.getElementById("backHome");
+  if (bh) bh.addEventListener("click", goHome);
+
+  var prev = document.getElementById("prev");
+  if (prev) prev.addEventListener("click", function(){
+    if (curIdx() === 0) goHome();
+    else goStep(curIdx() - 1);
+  });
+
+  var next = document.getElementById("next");
+  if (next) next.addEventListener("click", function(){
+    if (curIdx() >= lastIdx()) finish();
+    else goStep(curIdx() + 1);
+  });
+
+  Array.prototype.forEach.call(app.querySelectorAll('[data-ex="main"] .exbtn'), function(b){
+    b.addEventListener("click", function(){
+      var idx = parseInt(b.getAttribute("data-ex"), 10);
+      var st = curStep();
+      var e = exList(st)[idx];
+      if (!e) return;
+      var ta = document.getElementById("ans");
+      if (!ta) return;
+      ta.value = e.text;
+      saveAns(st.id, e.text);
+      if (e.cells && st.cells) {
+        state.cells = e.cells.slice();
+        saveCells();
+        syncCellUI();
+        flashCellNote("");
+      }
+      syncExUI();
+      revealExtra();
+    });
+  });
+
+  Array.prototype.forEach.call(app.querySelectorAll('[data-ex="extra"] .exbtn'), function(b){
+    b.addEventListener("click", function(){
+      var st = curStep();
+      if (!st.extra) return;
+      var idx = parseInt(b.getAttribute("data-ex"), 10);
+      var e = exList(st, true)[idx];
+      if (!e) return;
+      var ta = document.getElementById(st.extra.id);
+      if (!ta) return;
+      ta.value = e.text;
+      saveAns(st.extra.id, e.text);
+      Array.prototype.forEach.call(app.querySelectorAll('[data-ex="extra"] .exbtn'), function(x){
+        x.setAttribute("aria-pressed", "false");
+      });
+      b.setAttribute("aria-pressed", "true");
+    });
+  });
+
+  Array.prototype.forEach.call(app.querySelectorAll("[data-cell]"), function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-cell");
+      var at = state.cells.indexOf(id);
+      if (at >= 0) state.cells.splice(at, 1);
+      else if (state.cells.length >= 3) { flashCellNote("3개까지 고를 수 있습니다. 하나를 빼고 고르세요."); return; }
+      else state.cells.push(id);
+      flashCellNote("");
+      saveCells();
+      syncCellUI();
+    });
+  });
+
+  var ans = document.getElementById("ans");
+  if (ans) ans.addEventListener("input", function(){
+    var st = curStep();
+    saveAns(st.id, ans.value);
+    syncExUI();
+    revealExtra();
+  });
+
+  var extra = document.getElementById("extra");
+  if (extra) {
+    var exTa = extra.querySelector("textarea");
+    if (exTa) exTa.addEventListener("input", function(){
+      var st = curStep();
+      if (!st.extra) return;
+      saveAns(st.extra.id, exTa.value);
+      Array.prototype.forEach.call(extra.querySelectorAll(".exbtn"), function(x){
+        x.setAttribute("aria-pressed", "false");
+      });
+    });
+  }
+
+  var decl = document.getElementById("decl");
+  if (decl) decl.addEventListener("input", function(){
+    if (track() === "B") { state.declB = decl.value; sset(K.declB, decl.value); }
+    else { state.declA = decl.value; sset(K.declA, decl.value); }
+  });
+
+  var stop = document.getElementById("stop");
+  if (stop) stop.addEventListener("input", function(){
+    if (track() === "B") { state.stopB = stop.value; sset(K.stopB, stop.value); }
+    else { state.stopA = stop.value; sset(K.stopA, stop.value); }
+  });
+
+  Array.prototype.forEach.call(app.querySelectorAll("[data-copy]"), function(b){
+    b.addEventListener("click", function(){ copyText(buildText(), document.getElementById("copyStat")); });
+  });
+
+  var cp = document.getElementById("copyPrompt");
+  if (cp) cp.addEventListener("click", function(){
+    var box = document.getElementById("promptBox");
+    copyText(box ? box.textContent : "", document.getElementById("copyStat2"));
+  });
+
+  var md = document.getElementById("mdBtn");
+  if (md) md.addEventListener("click", saveMd);
+
+  var pr = document.getElementById("printBtn");
+  if (pr) pr.addEventListener("click", function(){ try { window.print(); } catch(e){} });
+
+  var eb = document.getElementById("editBack");
+  if (eb) eb.addEventListener("click", function(){ goStep(0); });
+}
+
+function finish(){
+  state.done = true;
+  sset(K.done, "1");
+  state.view = "result";
+  sset(K.view, "result");
+  render();
+  window.scrollTo(0, 0);
+}
+
+function copyText(text, stat){
+  var okMsg = "복사했습니다. 붙여 넣을 곳으로 가져가세요.";
+  function done(){ if (stat) stat.textContent = okMsg; }
+  function fail(){
+    if (stat) stat.textContent = "이 화면에서는 자동 복사가 막혀 있습니다. 아래 칸에서 직접 선택해 복사해 주세요.";
+    showFallback(text, stat);
+  }
+  try {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly","");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    if (ok) { done(); return; }
+  } catch(e){}
+  fail();
+}
+
+function showFallback(text, stat){
+  var second = !!(stat && stat.id === "copyStat2");
+  var box = document.getElementById(second ? "fallback2" : "fallback");
+  if (!box) return;
+  var taId = second ? "fallbackText2" : "fallbackText";
+  var btnId = second ? "fallbackSel2" : "fallbackSel";
+  box.className = "fallback";
+  box.innerHTML = '<p class="fbnote">아래 글자를 길게 눌러 전체 선택한 뒤 복사해 주세요. 파일로 저장(.md)을 눌러도 같은 내용이 저장됩니다.</p>' +
+    '<textarea class="rinput small" id="' + taId + '" readonly aria-label="복사할 내용">' + esc(text) + '</textarea>' +
+    '<button class="btn small" type="button" id="' + btnId + '">전체 선택</button>';
+  var ta = document.getElementById(taId);
+  var sel = document.getElementById(btnId);
+  if (sel && ta) sel.addEventListener("click", function(){
+    try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); } catch(e){}
+  });
+  if (ta) { try { ta.focus(); } catch(e){} }
+}
+
+function saveMd(){
+  var isB = track() === "B";
+  var name = dateStamp(new Date()) + (isB ? "_돋보기AI_관계성장정리.md" : "_돋보기AI_사업정리.md");
+  var stat = document.getElementById("copyStat");
+  try {
+    var blob = new Blob([buildText()], { type:"text/markdown;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.rel = "noopener";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 2500);
+    if (stat) stat.textContent = "저장을 시작했습니다 — " + name;
+  } catch(e) {
+    if (stat) stat.textContent = "이 화면에서는 파일 저장이 막혀 있습니다. 결과 복사로 보관해 주세요.";
+  }
+}
+
+/* =====================================================================
+   11. 시작
+   ===================================================================== */
+function boot(){
+  load();
+  render();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", boot);
+} else {
+  boot();
+}
+
+})();
+</script>
+</body>
+</html>
