@@ -429,6 +429,39 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 #printsheet{display:none}
 @media print{
   @page{size:A4 landscape;margin:8mm}
+
+  /* ---- 11강 슬라이드 부록 A·B와 같은 꼴 (뉴로-린 캔버스 · 존재 선언문 세 줄) ---- */
+  .nl{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#1d2733;gap:2.2mm!important}
+  .nl-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm}
+  .nl-kick{margin:0 0 1mm;font-size:9pt;font-weight:700;color:#0f7173}
+  .nl-title{margin:0;font-size:20pt;font-weight:800;color:#10263b;letter-spacing:-.02em;line-height:1.15}
+  .nl-right{font-size:7.6pt;color:#555;text-align:right;line-height:1.5}
+  .nl-right u{text-decoration:none;border-bottom:.6pt solid #777;display:inline-block;min-width:38mm;color:#111}
+  .nl-grid{flex:1;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:1fr 1fr .5fr;border:.5pt solid #cfcfcf;min-height:0}
+  .nl-c{border:.5pt solid #d4d4d4;padding:2mm 2.4mm;overflow:hidden;min-height:0}
+  .nl-c.t{background:#e3eff0}.nl-c.g{background:#e4e8ec}.nl-c.b{background:#f6eee2}
+  .nl-h{margin:0;font-size:10.5pt;font-weight:700;color:#10263b}
+  .nl-s{margin:.3mm 0 1.4mm;font-size:7pt;color:#6b6b6b}
+  .nl-v{font-size:8.6pt;line-height:1.45;color:#111}
+  .nl-v .ph{color:#9a9a9a}
+  .nl-x{margin:2mm 0 0;font-size:7.8pt;font-weight:700;color:#0f7173}
+  .nl-key{border:.5pt solid #cfcfcf;background:#fff;padding:2.4mm 4mm;font-size:9.4pt;font-weight:700;color:#8a5a12;display:flex;gap:8mm}
+  .nl-key b{font-weight:500;color:#111}
+  .nl-key i{display:inline-block;min-width:60mm;border-bottom:.6pt solid #777;font-style:normal}
+  .nl-src{margin:0;font-size:6.6pt;color:#777}
+  .nl-foot{display:flex;justify-content:space-between;font-size:6.8pt;color:#888;border-top:.4pt solid #ddd;padding-top:1.2mm}
+  .nl-mat{width:100%;border-collapse:collapse;font-size:8.8pt}
+  .nl-mat th{background:#10263b;color:#fff;text-align:left;padding:1.8mm 2.4mm;font-weight:700}
+  .nl-mat td{border:.5pt solid #d4d4d4;padding:2.2mm 2.4mm;height:9mm;vertical-align:top;line-height:1.45;background:#fff}
+  .nl-mat td:first-child{width:52mm;font-weight:700;color:#10263b}
+  .nl-line{display:flex;gap:6mm;align-items:baseline;border:.5pt solid #d4d4d4;border-left:2mm solid #0f7173;background:#fff;padding:5mm 4mm;min-height:20mm;box-sizing:border-box;align-items:center}
+  .nl-line.s2{border-left-color:#10263b}.nl-line.s3{border-left-color:#9a6316}
+  .nl-line b{flex:0 0 22mm;font-size:11pt;color:#10263b}
+  .nl-line span{font-size:9.6pt;line-height:1.5;color:#333}
+  .nl-line span.mine{color:#111;font-weight:600}
+  .nl-line i{display:inline-block;width:20mm;border-bottom:.6pt solid #777;font-style:normal}
+  .nl-chk{margin:1mm 0 0;font-size:9pt;font-weight:700;color:#10263b}
+  .nl-spacer{flex:1}
   html,body{background:#fff!important;padding:0!important;margin:0!important}
   body{background-image:none!important;color:#111!important;font-size:9.5pt!important;line-height:1.45!important}
   body > *:not(#printsheet){display:none!important}
@@ -3247,10 +3280,71 @@ function pageDecl(isB){
   h += '</section>';
   return h;
 }
+/* ===== 11강 슬라이드 부록 A · B와 같은 꼴 (사업 갈래 워크시트) ===== */
+function nlCell(cls, area, head, sub, val, extra){
+  return '<div class="nl-c ' + cls + '" style="grid-area:' + area + '">' +
+    '<p class="nl-h">' + head + '</p><p class="nl-s">' + esc(sub) + '</p>' +
+    '<div class="nl-v">' + psBody(val, "　") + '</div>' +
+    (extra ? '<p class="nl-x">' + esc(extra) + ' :</p>' : '') + '</div>';
+}
+function nlFoot(page){
+  return '<div class="nl-foot"><span>뇌과학 경영 Ⅱ · 제11강 · [워크숍] 뉴로-린 캔버스 9단계 설계 · 돋보기 AI</span><span>' + page + ' / 2</span></div>';
+}
+function pageCanvasNL(){
+  var A = state.ans;
+  var h = '<section class="sheet nl">';
+  h += '<div class="nl-top"><div><p class="nl-kick">워크시트 1</p><h1 class="nl-title">나의 뉴로-린 캔버스</h1></div>' +
+    '<p class="nl-right">사업 (또는 ‘나라는 1인 기업’) : <u>&nbsp;</u><br>[확인됨] · [가설] · ‘확인 필요’를 칸마다 표시</p></div>';
+  h += '<div class="nl-grid">';
+  h += nlCell("t", "1 / 1 / 3 / 3", "① 문제", "고객이 한 말로 · 1~3개", cellAns("c1"), "지금 쓰는 대안");
+  h += nlCell("g", "1 / 3 / 2 / 5", "④ 솔루션", "문제 하나에 해결 하나", cellAns("c4"));
+  h += nlCell("g", "2 / 3 / 3 / 5", "⑧ 핵심 지표", "행동 숫자 하나 · 지금 몇?", cellAns("c8"));
+  h += nlCell("t", "1 / 5 / 3 / 7", "③ 고유 가치", "[고객]에게, [달라진 하루]를", cellAns("c3"), "한 줄 비유");
+  h += nlCell("b", "1 / 7 / 2 / 9", "⑨ 경쟁 우위", "숫자와 관계 · 지나온 길", cellAns("c9"));
+  h += nlCell("g", "2 / 7 / 3 / 9", "⑤ 채널", "언제 · 어디서 만나나", cellAns("c5"));
+  h += nlCell("t", "1 / 9 / 3 / 11", "② 고객", "상황으로 · 한 사람", cellAns("c2"), "먼저 만날 사람");
+  h += nlCell("b", "3 / 1 / 4 / 6", "⑦ 비용 구조", "월 ○만 원 · 주 ○시간 · 한계선", cellAns("c7"));
+  h += nlCell("b", "3 / 6 / 4 / 11", "⑥ 수익 구조", "상품 · 가격 · 한 번 / 반복", cellAns("c6"));
+  h += '</div>';
+  var kv = String(A.a3 || "").trim();
+  h += '<div class="nl-key"><span>핵심 변수 하나 (가설) : ' + (kv ? '<b>' + esc(kv) + '</b>' : '<i>&nbsp;</i>') + '</span>' +
+    '<span>이번 주 실행 : <i>&nbsp;</i></span></div>';
+  h += '<p class="nl-src">Source: Maurya (2012) Lean Canvas 배치 · 뉴로-린 세 축은 교수 모델 (○) · 이 워크시트는 제출하지 않습니다</p>';
+  h += nlFoot(1);
+  h += '</section>';
+  return h;
+}
+function pageDeclNL(){
+  var A = state.ans;
+  function cv(no, id){ var v = cellAns(id); return v ? (no + " " + clip(v, 70)) : ""; }
+  var canvasMat = [cv("②","c2"), cv("①","c1"), cv("③","c3"), cv("⑨","c9")].filter(Boolean).join("  ·  ");
+  var hl = String(state.hlineA || "").trim(), c8 = cellAns("c8");
+  var choiceMat = [hl, c8 ? ("⑧ " + clip(c8, 70)) : ""].filter(Boolean).join("  ·  ");
+  var decl = String(effDecl() || "").trim();
+  var B = '<i>&nbsp;</i>';
+  var h = '<section class="sheet nl">';
+  h += '<div class="nl-top"><div><p class="nl-kick">워크시트 2</p><h1 class="nl-title">나의 존재 선언문 세 줄</h1></div></div>';
+  h += '<table class="nl-mat"><thead><tr><th>재료</th><th>내가 이미 쓴 문장</th></tr></thead><tbody>' +
+    '<tr><td>8강 의미 한 문장</td><td>' + psBody(state.meaningA, "　") + '</td></tr>' +
+    '<tr><td>9강 존재 선언 초안</td><td>' + psBody(decl, "　") + '</td></tr>' +
+    '<tr><td>캔버스 ② · ① · ③ · ⑨</td><td>' + psBody(canvasMat, "　") + '</td></tr>' +
+    '<tr><td>7강 선택 한 줄 · ⑧</td><td>' + psBody(choiceMat, "　") + '</td></tr>' +
+    '</tbody></table>';
+  h += '<div class="nl-line s1"><b>존재 줄</b>' + (decl ? '<span class="mine">' + esc(decl) + '</span>' :
+    '<span>나는 ' + B + ' 로, ' + B + ' 와 함께하는 ' + B + ' 다.</span>') + '</div>';
+  h += '<div class="nl-line s2"><b>제안 줄</b><span>나는 ' + B + ' 을 지나온 사람으로서, ' + B + ' 이 ' + B + ' 에서 벗어나 ' + B + ' 을 갖도록 돕는다.</span></div>';
+  h += '<div class="nl-line s3"><b>약속 줄</b><span>나는 ' + B + ' 을 지키며, ' + B + ' 으로 먼저 확인한다.</span></div>';
+  h += '<p class="nl-chk">점검 · ☐ 넓지 않은가　☐ 내 말인가　☐ 지킬 수 있는가　☐ 존재가 보이는가　☐ 소리 내어 1분 안에 들어오는가</p>';
+  h += '<div class="nl-spacer"></div>';
+  h += '<p class="nl-src">Source: 교수 모델 (○) · 이 워크시트는 제출하지 않습니다 · 12강 발표 때 가져옵니다</p>';
+  h += nlFoot(2);
+  h += '</section>';
+  return h;
+}
 function buildPrintSheet(){
   if (state.view !== "result") return "";
   var isB = track() === "B";
-  return isB ? (pageMapB() + pageDecl(true)) : (pageCanvas() + pageDecl(false));
+  return isB ? (pageMapB() + pageDecl(true)) : (pageCanvasNL() + pageDeclNL());
 }
 function refreshPrintSheet(){
   var box = document.getElementById("printsheet");
@@ -3331,7 +3425,7 @@ function closePdfView(){
 }
 function sheetHTMLForFile(){
   var isB = track() === "B";
-  return isB ? (pageMapB() + pageDecl(true)) : (pageCanvas() + pageDecl(false));
+  return isB ? (pageMapB() + pageDecl(true)) : (pageCanvasNL() + pageDeclNL());
 }
 
 function buildText(){
