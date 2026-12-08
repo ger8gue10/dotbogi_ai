@@ -70,6 +70,8 @@ h1{
 }
 h1 .thin{font-weight:400;color:var(--gold-deep)}
 .tagline{font-size:13px;letter-spacing:.14em;color:var(--ink-soft);margin-top:4px}
+/* 첫 화면은 인사 문구가 부제 역할을 하므로 한 줄 부제는 겹치지 않게 감춘다 */
+.masthead.home .tagline{display:none}
 .masthead.compact{padding:18px 0 2px;border-bottom:1px solid var(--line);padding-bottom:14px}
 .masthead.compact .lens{width:36px;height:36px;flex:0 0 36px}
 .masthead.compact h1{font-size:23px}
@@ -79,9 +81,11 @@ h1 .thin{font-weight:400;color:var(--gold-deep)}
 .lede b{color:var(--ink);font-weight:700}
 
 /* ============ 4. 첫 화면 ============ */
-.greet{margin:26px 0 0}
+.greet{margin:24px 0 0}
 .hello{font-size:16.5px;color:var(--ink-soft);line-height:1.7}
+.hello + .hello{margin-top:5px}
 .hello b{color:var(--ink)}
+.hello.lead{font-size:17px;font-weight:600;color:var(--ink);line-height:1.65}
 .ask{font-family:var(--serif);font-size:clamp(20px,5.7vw,23px);font-weight:600;line-height:1.4;margin-top:12px;letter-spacing:-.01em}
 .branches{display:grid;gap:11px;margin-top:18px}
 .branch{
@@ -1048,7 +1052,7 @@ var LENS =
   '<circle cx="27" cy="27" r="1.8" fill="#C9A24D"/></svg>';
 
 function masthead(compact){
-  return '<header class="masthead' + (compact ? " compact" : "") + '">' +
+  return '<header class="masthead' + (compact ? " compact" : " home") + '">' +
     '<div class="brand">' + LENS +
       '<div><p class="eyebrow">필통의 뇌과학 경영</p>' +
       '<h1>돋보기 <span class="thin">AI</span></h1>' +
@@ -1092,7 +1096,8 @@ function viewHome(){
   return '<div class="col">' + masthead(false) +
     '<main>' +
       '<section class="greet">' +
-        '<p class="hello">안녕하세요. 사업을 한 장으로 정리하는 <b>린캔버스 도우미</b>이자, <b>관계와 개인 성장을 함께 보는 코치</b> — <b>돋보기 AI</b>입니다. 1인 사업자·창업 준비부터 사람 사이의 고민까지 다룹니다.</p>' +
+        '<p class="hello lead">안녕하세요, 생각을 함께 정리하는 파트너 돋보기 AI입니다.</p>' +
+        '<p class="hello">사업은 한 장의 린 캔버스로, 고민은 한 걸음 가까이에서 봅니다. 1인 사업, 창업 준비, 관계와 성장 이야기, 무엇이든 편하게 들려주세요.</p>' +
         '<p class="ask">어떤 도움이 필요하신가요?</p>' +
       '</section>' +
       '<div class="branches">' + cards + '</div>' +
