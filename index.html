@@ -1698,7 +1698,7 @@ function hlineBlock(){
   h += '<div class="slotrow"><span class="pre">만약</span>' + slotFieldHTML("scene") +
        '<span class="post"><span class="par" data-cond="scene">' + condTail(slotOf(S, "scene")) + '</span>,</span></div>';
   h += '<div class="slotrow"><span class="pre">나는 <span data-val="1">' + valPhraseHTML() + '</span> 위해</span>' + slotFieldHTML("act") +
-       '<span class="post"><span class="par" data-part="act">' + objTail(slotOf(S, "act")) + '</span> 한다.</span></div>';
+       '<span class="post"><span class="par" data-part="act">' + verbTail(slotOf(S, "act")) + '</span> 한다.</span></div>';
   h += '</div>';
   h += lineHTML("hlineLine", composeHline(S, V), "두 칸을 채우면 여기에 선택 한 줄이 완성됩니다.");
   h += '<div class="exbox"><p class="exlabel">예시</p>' +
@@ -1777,6 +1777,13 @@ function objTail(s){
   if (/[을를]$/.test(t)) return "";
   if (/[이가]$/.test(t)) return "";
   return eul(t);
+}
+/* ‘…하기’로 끝나면 조사 없이 서술어가 바로 붙는다 — 해 주기 + 한다 */
+function verbTail(s){
+  var t = String(s || "").trim();
+  if (!t) return "을(를)";
+  if (gerundStem(t)) return "";
+  return objTail(t);
 }
 /* ‘…하기’인지 — 서술어 꼴로 바꿀 수 있는가 */
 function gerundStem(t){
@@ -1910,7 +1917,7 @@ function meaningBlock(){
   h += '<div class="slotrow"><span class="pre">나는 <span data-val="1">' + valPhraseHTML() + '</span> 위해,</span>' + slotFieldHTML("who") +
        '<span class="post">에게,</span></div>';
   h += '<div class="slotrow">' + slotFieldHTML("what") +
-       '<span class="post"><span class="par" data-part="what">' + objTail(slotOf(S, "what")) + '</span> 한다.</span></div>';
+       '<span class="post"><span class="par" data-part="what">' + verbTail(slotOf(S, "what")) + '</span> 한다.</span></div>';
   h += '</div>';
   h += lineHTML("meaningLine", composeMeaning(S, V), "두 칸을 채우면 여기에 의미 한 문장이 완성됩니다.");
   h += '<div class="exbox"><p class="exlabel">예시</p>' +
@@ -2199,7 +2206,7 @@ function declMapBlock(){
   h += '<div class="slotrow"><span class="pre">만약</span>' + slotFieldHTML("scene") +
        '<span class="post"><span class="par" data-cond="scene">' + condTail(slotOf(S, "scene")) + '</span>,</span></div>';
   h += '<div class="slotrow"><span class="pre">나는 <span data-val="1">' + valPhraseHTML() + '</span> 위해</span>' + slotFieldHTML("act") +
-       '<span class="post"><span class="par" data-part="act">' + objTail(slotOf(S, "act")) + '</span> 한다.</span></div>';
+       '<span class="post"><span class="par" data-part="act">' + verbTail(slotOf(S, "act")) + '</span> 한다.</span></div>';
   h += '</div>';
   h += lineHTML("line2", composeHline(S, V), "두 칸을 채우면 여기에 완성된 한 줄이 보입니다.");
   h += '<p class="vmex" id="vmex2">예: ' + esc(hlineExampleText(exampleWord)) + '</p>';
@@ -2214,7 +2221,7 @@ function declMapBlock(){
   h += '<div class="slotrow"><span class="pre">나는 <span data-val="1">' + valPhraseHTML() + '</span> 위해,</span>' + slotFieldHTML("who") +
        '<span class="post">에게,</span></div>';
   h += '<div class="slotrow">' + slotFieldHTML("what") +
-       '<span class="post"><span class="par" data-part="what">' + objTail(slotOf(S, "what")) + '</span> 한다.</span></div>';
+       '<span class="post"><span class="par" data-part="what">' + verbTail(slotOf(S, "what")) + '</span> 한다.</span></div>';
   h += '</div>';
   h += lineHTML("line3", composeMeaning(S, V), "두 칸을 채우면 여기에 완성된 한 문장이 보입니다.");
   var ex3 = withDot(meaningDraftB(exampleWord));
@@ -2262,8 +2269,8 @@ function refreshSlotUI(){
   var word = declHintWord();
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-cond="scene"]'), function(el){ el.textContent = condTail(scene); });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-part="act"]'), function(el){ el.textContent = objTail(act); });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-part="what"]'), function(el){ el.textContent = objTail(what); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-part="act"]'), function(el){ el.textContent = verbTail(act); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-part="what"]'), function(el){ el.textContent = verbTail(what); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-part="with"]'), function(el){ el.textContent = wth ? gwa(wth) : "와(과)"; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-part="become"]'), function(el){ el.textContent = bcm ? josa(bcm, "이", "가") : "이(가)"; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-val]'), function(el){ el.innerHTML = valPhraseHTML(); });
