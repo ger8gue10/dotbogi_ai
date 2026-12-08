@@ -494,6 +494,12 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .ladder .flabel{margin-top:12px}
 .ladder .flabel:first-child{margin-top:0}
 .ladder textarea.ans{min-height:64px}
+
+/* ============ 9칸 · 앞 단계 답 참고 ============ */
+.refbox{margin-top:14px;background:var(--paper-2);border-radius:11px;padding:12px 14px 13px}
+.refbox .rl{font-size:14.5px;line-height:1.65;color:var(--ink-soft);margin-top:6px}
+.refbox .rl b{color:var(--ink);font-weight:600}
+.refbox .rn{font-size:13.5px;line-height:1.6;color:var(--gold-deep);margin-top:8px}
 </style>
 </head>
 <body>
@@ -1103,7 +1109,12 @@ function load(){
       state.cellTouched[c.id] = "1"; sset(K.cellTouched + c.id, "1");
     }
   });
-  syncCanvasDrafts();
+  /* 사용자가 고친 적 없이 예전 자동 초안 그대로 남은 칸은 비운다 */
+  CANVAS.forEach(function(c){
+    if (state.cellTouched[c.id] === "1") return;
+    var cur = String(state.ans[c.id] || "").trim();
+    if (cur && cur === oldCanvasDraft(c.id)) { state.ans[c.id] = ""; sset(K.ans + c.id, ""); }
+  });
 
   var v = sget(K.view);
   if (v === "home" || v === "wizard" || v === "result") state.view = v;
@@ -1192,7 +1203,9 @@ function setCellTouched(id, on){
   sset(K.cellTouched + id, on ? "1" : "");
 }
 var CUSTOMER_RE = /([^.。!?\n]{0,30}(?:20대|30대|40대|50대|60대|여성|남성|직장인|사장님|자영업|주부|엄마|아빠|대학생|학생|간호사|선생님|대표님|1인 사업|1인 기업)[^.。!?\n]{0,30})/;
-function canvasDraft(id){
+function canvasDraft(id){ return ""; }
+/* 예전 판(2026-12-09 오전)이 1·2·5단계 답을 9칸에 옮겨 넣던 계산 — 그 초안이 그대로 남은 칸을 비우는 데만 쓴다 */
+function oldCanvasDraft(id){
   var A = state.ans;
   if (id === "c1") return String(A.a0 || "").trim();
   if (id === "c2"){
@@ -2440,6 +2453,29 @@ function stepBody(st){
   return h;
 }
 
+/* ===== 9칸 · 앞 단계 답을 칸 옆에 참고로 보여 준다 (칸에 옮겨 넣지 않는다) ===== */
+var CANVAS_REFS = {
+  c1: { ids:["a0"], note:"①에 적은 고민을 ‘고객이 겪는 문제’로 바꿔 적습니다. 고객은 지금 무엇으로 버티고 있나요?" },
+  c2: { ids:["a0","a2"], note:"①은 ‘나’의 이야기입니다. 이 칸에는 그 문제를 겪는 고객 한 사람을 적습니다. 답안지의 잘된 쪽에 있던 사람이 힌트입니다." },
+  c3: { ids:["a1","a3"], note:"상위 목표는 ‘내가’ 원하는 것이고, 가치 제안은 ‘고객이’ 다른 곳 대신 나를 고르는 이유입니다." },
+  c4: { ids:["a3","a3lens"], note:"핵심 변수를 건드리는 가장 작은 것 하나면 됩니다." },
+  c5: { ids:["a2"], note:"답안지에서 잘된 고객은 어디서, 누구를 통해 왔나요?" },
+  c8: { ids:["a3"], note:"핵심 변수를 이번 달에 셀 수 있는 숫자로 바꾸면 핵심 지표가 됩니다." },
+  c9: { ids:["a2"], note:"답안지처럼 쌓아 온 기록·관계·이력이 우위가 됩니다." }
+};
+var REF_LABEL = { a0:"① 나와 일", a1:"② 상위 목표", a2:"③ 답안지", a3lens:"④ 10배 시야", a3:"⑤ 핵심 변수" };
+function canvasRefBox(c){
+  var r = CANVAS_REFS[c.id];
+  if (!r) return "";
+  var rows = r.ids.map(function(id){
+    var v = String(state.ans[id] || "").trim();
+    return v ? '<p class="rl"><b>' + REF_LABEL[id] + '</b> — ' + esc(clip(v, 140)) + '</p>' : "";
+  }).join("");
+  return '<div class="refbox"><p class="exlabel">참고 · 앞 단계에서 쓴 답 (칸에는 내 말로 새로 적습니다)</p>' +
+    (rows || '<p class="rl">앞 단계 답이 아직 없습니다.</p>') +
+    '<p class="rn">' + esc(r.note) + '</p></div>';
+}
+
 /* ===== ④ 린 캔버스 9칸 — 한 칸씩 묻기 ===== */
 function canvasBody(){
   syncCanvasDrafts();
@@ -2460,8 +2496,8 @@ function canvasBody(){
     '<span class="cpfill" id="cpFill">' + filledCells() + ' / 9칸 채움</span></div>';
   h += '<h3 class="q" style="margin-top:16px">' + c.no + ' ' + esc(c.name) + ' <span style="opacity:.6;font-weight:400">— ' + esc(c.sub) + '</span></h3>';
   h += '<p class="q2" style="margin-top:10px">' + esc(cellQ(c)) + '</p>';
-  if (isDraft) h += '<p class="draftnote">앞 단계 답을 초안으로 채워 두었습니다. 이 칸에 맞게 바로 수정하실 수 있어요.</p>';
   h += guideBox(cellHint(c));
+  h += canvasRefBox(c);
 
   h += '<div data-ex="main">' + exOne(exs[0]) + '</div>';
   h += '<p class="flabel">내 답 · 직접 적기</p>';
@@ -3000,14 +3036,8 @@ function cellClean(id){
 }
 function declDraftA(){
   /* 8·9강 네 줄(가치·선택·의미·관계)이 있으면 그 네 줄로 조립한 초안을 쓴다 */
-  var d = assembleDecl();
-  if (d) return d;
-  var goal = clip(state.ans.a1, 46);
-  if (!goal) return "";
-  var value = clip(cellClean("c3"), 44) || clip(state.ans.a3, 40);
-  var who = clip(cellClean("c2"), 28) || "내 고객";
-  return "나는 " + (value ? "‘" + value + "’" + eul(value) + " 지키며, " : "") + who + gwa(who) +
-    " 함께, ‘" + goal + "’" + eul(goal) + " 향해 서는 사람입니다.";
+  /* 9칸 문장을 잘라 끼워 넣으면 말이 안 되는 문장이 된다 — 비어 있으면 비워 둔다 */
+  return assembleDecl() || "";
 }
 function declDraftB(){
   var d = assembleDecl();
