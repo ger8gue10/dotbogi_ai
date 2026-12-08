@@ -2637,15 +2637,10 @@ function declBody(){
   h += whyDecl();
 
   h += '<div class="qblock">';
-  h += '<p class="flabel" style="margin-top:0">최종 존재선언 <span class="lblnote">· 빈칸을 채우면 자동으로 완성 · 직접 고친 문장은 그대로 둡니다</span></p>';
+  h += '<p class="flabel" style="margin-top:0">최종 존재선언 <span class="lblnote">· 내 말로 한두 문장</span></p>';
   h += '<textarea class="ans" id="declA" rows="4" aria-label="최종 존재선언" placeholder="' + esc(DECLSTEP.ph1) + '">' + esc(declShown()) + '</textarea>';
-  h += '<div class="declacts"><span class="savenote" id="declNote">' + declNoteText() + '</span>' +
-    '<button class="btn small ghost" type="button" data-redecl="1">빈칸에 맞춰 다시 만들기</button></div>';
   h += '<p class="savenote" style="margin-top:6px">9강 예 — ' + esc(DECL_FALLBACK_EX) + '</p>';
   h += '</div>';
-  var mapOpen = hasAnySlot(slotsOf()) || !!(state.valueA || "").trim();
-  h += '<details class="more declmore"' + (mapOpen ? ' open' : '') + '><summary>막히면 · 빈칸 네 줄로 만들어 보기 (8·9강 가치 · 선택 · 의미 · 관계)</summary>' +
-    '<div class="morebody">' + declMapBlock().replace('아래 <b>최종 존재선언</b>', '위 <b>최종 존재선언</b>') + '</div></details>';
 
   var nextLabel = (curIdx() >= lastIdx()) ? "정리 만들기" : "다음 단계";
   h += '<div class="wacts">' +
