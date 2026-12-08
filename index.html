@@ -175,7 +175,8 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .qblock + .qblock{margin-top:26px;padding-top:22px;border-top:1px dashed var(--line-strong)}
 .qblock .q2{margin-top:6px}
 .qblock .stag{margin-top:0}
-.more.opt{margin-top:26px}
+.optnote{margin:26px 0 8px;font-size:13.5px;color:var(--ink-soft);line-height:1.65}
+.more.opt{margin-top:0}
 .more.opt .morebody{padding-top:2px}
 .more.opt .gbox{background:var(--paper)}
 .more.opt .exbox{border-color:var(--line-strong)}
@@ -1285,6 +1286,7 @@ function declBody(){
   h += '<textarea class="ans" id="declA" rows="3" aria-label="존재선언 답" placeholder="' + esc(DECLSTEP.ph1) + '">' + esc(dv) + '</textarea>';
   h += '</div>';
 
+  h += '<p class="savenote optnote">멈춤선은 일의 목적이나 방향에 따라 필요할 수도, 굳이 정하지 않아도 될 수도 있습니다. 필요한 분만 펼쳐 적어 보세요.</p>';
   h += '<details class="more opt"' + (sv.trim() ? ' open' : '') + '>';
   h += '<summary>선택 · 멈춤선도 같이 적기 (7강)</summary>';
   h += '<div class="morebody">';
