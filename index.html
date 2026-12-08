@@ -1900,6 +1900,11 @@ function valPhraseHTML(){
   var V = valueWordOf();
   return V ? ('‘' + esc(V) + '’' + eul(V)) : '‘가치’을(를)';
 }
+function sameSentence(a, b){
+  var x = String(a || "").replace(/[.。!?]/g, "").trim();
+  var y = String(b || "").replace(/[.。!?]/g, "").trim();
+  return !!x && x === y;
+}
 function lineHTML(id, text, emptyMsg){
   return '<p class="vmline' + (text ? '' : ' empty') + '" id="' + id + '">' +
     esc(text || emptyMsg) + '</p>';
@@ -2218,8 +2223,10 @@ function declMapBlock(){
   h += '<div class="slotrow"><span class="pre">나는 <span data-val="1">' + valPhraseHTML() + '</span> 위해</span>' + slotFieldHTML("act") +
        '<span class="post"><span class="par" data-part="act">' + verbTail(slotOf(S, "act")) + '</span> 한다.</span></div>';
   h += '</div>';
-  h += lineHTML("line2", composeHline(S, V), "두 칸을 채우면 여기에 완성된 한 줄이 보입니다.");
-  h += '<p class="vmex" id="vmex2">예: ' + esc(hlineExampleText(exampleWord)) + '</p>';
+  var exLine2 = hlineExampleText(exampleWord);
+  var line2 = composeHline(S, V);
+  h += lineHTML("line2", line2, "두 칸을 채우면 여기에 완성된 한 줄이 보입니다.");
+  h += '<p class="vmex" id="vmex2"' + (sameSentence(line2, exLine2) ? ' style="display:none"' : '') + '>예: ' + esc(exLine2) + '</p>';
   if (isB && !slotOf(S, "scene") && !slotOf(S, "act") && (state.hlineB || "").trim()){
     h += '<p class="vmsaved">③단계에 이미 적은 한 줄 — ' + esc(clip(state.hlineB, 90)) + '</p>';
   }
@@ -2233,9 +2240,10 @@ function declMapBlock(){
   h += '<div class="slotrow">' + slotFieldHTML("what") +
        '<span class="post"><span class="par" data-part="what">' + verbTail(slotOf(S, "what")) + '</span> 한다.</span></div>';
   h += '</div>';
-  h += lineHTML("line3", composeMeaning(S, V), "두 칸을 채우면 여기에 완성된 한 문장이 보입니다.");
+  var line3 = composeMeaning(S, V);
   var ex3 = withDot(meaningDraftB(exampleWord));
-  h += '<p class="vmex" id="vmex3"' + (ex3 ? '' : ' style="display:none"') + '>예: ' + esc(ex3) + '</p>';
+  h += lineHTML("line3", line3, "두 칸을 채우면 여기에 완성된 한 문장이 보입니다.");
+  h += '<p class="vmex" id="vmex3"' + ((!ex3 || sameSentence(line3, ex3)) ? ' style="display:none"' : '') + '>예: ' + esc(ex3) + '</p>';
   if (isB && !slotOf(S, "who") && !slotOf(S, "what") && (state.meaningB || "").trim()){
     h += '<p class="vmsaved">③단계에 이미 적은 한 문장 — ' + esc(clip(state.meaningB, 90)) + '</p>';
   }
@@ -2250,8 +2258,10 @@ function declMapBlock(){
   h += '<div class="slotrow">' + slotFieldHTML("become") +
        '<span class="post"><span class="par" data-part="become">' + (slotOf(S, "become") ? josa(slotOf(S, "become"), "이", "가") : "이(가)") + '</span> 된다.</span></div>';
   h += '</div>';
-  h += lineHTML("line4", composeRelation(S, V), "세 칸을 채우면 여기에 완성된 한 줄이 보입니다.");
-  h += '<p class="vmex" id="vmex4">예: ' + esc(relationExampleText(exampleWord)) + '</p>';
+  var line4 = composeRelation(S, V);
+  var exLine4 = relationExampleText(exampleWord);
+  h += lineHTML("line4", line4, "세 칸을 채우면 여기에 완성된 한 줄이 보입니다.");
+  h += '<p class="vmex" id="vmex4"' + (sameSentence(line4, exLine4) ? ' style="display:none"' : '') + '>예: ' + esc(exLine4) + '</p>';
   if (isB && !slotOf(S, "with") && !slotOf(S, "how") && !slotOf(S, "become") && (state.ans.b4 || "").trim()){
     h += '<p class="vmsaved">④단계에 이미 적은 한 줄 — ' + esc(clip(firstSentence(state.ans.b4), 90)) + '</p>';
   }
@@ -2291,18 +2301,18 @@ function refreshSlotUI(){
     b.setAttribute("aria-pressed", b.getAttribute("data-vaw") === word ? "true" : "false");
   });
 
-  var ex2 = document.getElementById("vmex2"); if (ex2) ex2.textContent = "예: " + hlineExampleText(exampleWord);
+  var l2 = composeHline(S, V), l3 = composeMeaning(S, V), l4 = composeRelation(S, V);
+  var e2 = hlineExampleText(exampleWord), e3 = withDot(meaningDraftB(exampleWord)), e4 = relationExampleText(exampleWord);
+  var ex2 = document.getElementById("vmex2");
+  if (ex2){ ex2.textContent = "예: " + e2; ex2.style.display = sameSentence(l2, e2) ? "none" : ""; }
   var ex3 = document.getElementById("vmex3");
-  if (ex3){
-    var e3 = withDot(meaningDraftB(exampleWord));
-    ex3.textContent = "예: " + e3;
-    ex3.style.display = e3 ? "" : "none";
-  }
-  var ex4 = document.getElementById("vmex4"); if (ex4) ex4.textContent = "예: " + relationExampleText(exampleWord);
+  if (ex3){ ex3.textContent = "예: " + e3; ex3.style.display = (!e3 || sameSentence(l3, e3)) ? "none" : ""; }
+  var ex4 = document.getElementById("vmex4");
+  if (ex4){ ex4.textContent = "예: " + e4; ex4.style.display = sameSentence(l4, e4) ? "none" : ""; }
 
-  fillLine("line2", composeHline(S, V), "두 칸을 채우면 여기에 완성된 한 줄이 보입니다.");
-  fillLine("line3", composeMeaning(S, V), "두 칸을 채우면 여기에 완성된 한 문장이 보입니다.");
-  fillLine("line4", composeRelation(S, V), "세 칸을 채우면 여기에 완성된 한 줄이 보입니다.");
+  fillLine("line2", l2, "두 칸을 채우면 여기에 완성된 한 줄이 보입니다.");
+  fillLine("line3", l3, "두 칸을 채우면 여기에 완성된 한 문장이 보입니다.");
+  fillLine("line4", l4, "세 칸을 채우면 여기에 완성된 한 줄이 보입니다.");
 }
 function fillLine(id, text, emptyMsg){
   var el = document.getElementById(id);
