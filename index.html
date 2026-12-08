@@ -486,6 +486,14 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .coach .cfirst a,.coach .copen a{color:var(--gold-deep);font-weight:600}
 .coach .copen{font-size:14px;margin-top:8px}
 .coach .copen.is-hidden{display:none}
+
+/* ============ 카드 예시 두 개 · 상위 목표 사다리 ============ */
+.exbox + .exbox{margin-top:10px}
+.exbox.ex2{border-color:var(--gold)}
+.ladder{margin-top:16px;border-left:3px solid var(--gold);padding:2px 0 2px 12px}
+.ladder .flabel{margin-top:12px}
+.ladder .flabel:first-child{margin-top:0}
+.ladder textarea.ans{min-height:64px}
 </style>
 </head>
 <body>
@@ -768,12 +776,12 @@ var STEPS = {
       }
     },
     {
-      id:"a1", no:"②", tag:"볼록렌즈 · 상위 목표", name:"상위 목표",
+      id:"a1", no:"②", tag:"볼록렌즈 · 상위 목표", name:"상위 목표", cardEx:true, ladder:true,
       q:{
-        grow:"방금 말한 그 일, 왜 하려고 하세요? 이 일을 통해 결국 무엇이 좋아지면 성공인가요?",
-        idea:"말씀하신 그 일을 왜 하려고 하세요? 이 일을 통해 결국 무엇이 좋아지면 성공인가요?"
+        grow:"이거 나 왜 하려는 거지? 그럼 뭐가 좋은데? — ①에 적은 일에서 출발해 두 번 물어 내려가면, 진짜 원하는 것이 보입니다.",
+        idea:"이거 나 왜 하려는 거지? 그럼 뭐가 좋은데? — ①에 적은 아이디어에서 출발해 두 번 물어 내려가면, 진짜 원하는 것이 보입니다."
       },
-      hint:"왜 하려는지, 이 일로 고객이나 나의 무엇이 좋아지면 성공인지를 한두 문장으로.",
+      hint:"1-1 왜? → 1-2 그럼 뭐가 좋은데?를 한 줄씩 적고, 마지막 칸에 상위 목표를 한 문장으로. 그 목표 때문에 내 할 일이 어떻게 바뀌는지도 한 줄 붙이면 좋습니다.",
       ph:{
         grow:"예: 예약이 끊겨도 무너지지 않는 구조 — 제가 자리를 비워도 예약이 절반 넘게 유지되면 성공",
         idea:"예: 이 아이디어로 누구의 어떤 하루가 달라지는지 — 수강생이 2주 안에 자기 일에 한 가지를 적용하면 성공"
@@ -790,7 +798,7 @@ var STEPS = {
       }
     },
     {
-      id:"a2", no:"③", tag:"땔감 · 답안지", name:"답안지",
+      id:"a2", no:"③", tag:"땔감 · 답안지", name:"답안지", cardEx:true,
       q:{
         grow:"지난 1~3개월에 실제로 있었던 일 중, 잘된 것과 안 된 것을 하나씩 말씀해 주세요.",
         idea:"지인 인터뷰나 시험 삼아 해 본 것 중, 반응이 온 것과 없던 것을 하나씩 말씀해 주세요."
@@ -812,7 +820,7 @@ var STEPS = {
       }
     },
     {
-      id:"a3lens", no:"④", tag:"시야 넓히기 · 10배", name:"10배 시야",
+      id:"a3lens", no:"④", tag:"시야 넓히기 · 10배", name:"10배 시야", cardEx:true,
       q:"시간을 10분의 1로 줄이거나, 시장을 10배로 늘려 본다면 — 지금과는 전혀 다른 어떤 방식이나 구조가 보이나요?",
       hint:"실현 가능성은 따지지 말고, 극단으로 밀어 봤을 때 보이는 다른 구조를 한두 문장으로.",
       ph:{
@@ -831,7 +839,7 @@ var STEPS = {
       }
     },
     {
-      id:"a3", no:"⑤", tag:"초점 · 결정적 변수", name:"핵심 변수",
+      id:"a3", no:"⑤", tag:"초점 · 결정적 변수", name:"핵심 변수", cardEx:true,
       q:"이 하나를 건드리면(흔들리면) 나머지 전체가 도미노처럼 같이 무너질 만큼 결정적인 변수, 딱 하나는 무엇인가요? ‘할 일’이 아니라 ‘변수’로 적어 주세요.",
       hint:"그것이 무너지면 나머지가 다 소용없어지는 단 하나 — ‘할 일’이 아니라 ‘변수’로.",
       ph:{
@@ -1035,6 +1043,8 @@ var state = {
     if (st.extra) state.ans[st.extra.id] = "";
   });
   CELLS.forEach(function(c){ state.ans[c.id] = ""; });
+  /* ② 상위 목표 사다리 — 1-1 왜? · 1-2 그럼 뭐가 좋은데? */
+  state.ans.a1why = ""; state.ans.a1good = "";
 })();
 
 function load(){
@@ -2406,8 +2416,10 @@ function stepBody(st){
   if (st.refbox) h += schemaRef();
   if (st.vboard) h += valueBoard();
   if (st.id === "b4") h += relationSlotBlock();
-  h += '<div data-ex="main">' + exOne(exs[0], st.vboard ? "exmain" : "") + '</div>';
-  h += '<p class="flabel">내 답 · 직접 적기</p>';
+  var cex = (st.cardEx && typeof COACH_EX !== "undefined") ? COACH_EX[st.id] : null;
+  h += '<div data-ex="main">' + (cex ? exPair(cex) : exOne(exs[0], st.vboard ? "exmain" : "")) + '</div>';
+  if (st.ladder) h += ladderBlock();
+  h += '<p class="flabel">' + (st.ladder ? "1-3 · 그래서 내 상위 목표는 (한 문장)" : "내 답 · 직접 적기") + '</p>';
   h += '<textarea class="ans" id="ans" rows="5" aria-label="' + esc(st.name) + ' 답" placeholder="' + esc(phFor(st)) + '">' + esc(val) + '</textarea>';
   /* 2단계 — 핵심 표현으로 18가지 스키마 중 가까운 후보를 실시간으로 */
   if (st.id === "b2") h += '<div id="schReco">' + schemaRecoInner(val) + '</div>';
@@ -2513,7 +2525,27 @@ function ctxNote(txt){
   var w = ctxWord();
   if (!w || w === ctxDefault()) return "";
   if (String(txt || "").indexOf(w) < 0) return "";
-  return '<span class="ctxnote"> · ①에서 적으신 ‘' + esc(w) + '’' + eul(w) + ' 반영</span>';
+  return "";
+}
+function exLadder(t){
+  return String(t || "").replace(/\s(왜\? →|그럼 뭐가 좋은데\? →|그래서 )/g, "\n$1");
+}
+function exPair(pair){
+  var one = exLadder(pair[0]);
+  var two = exLadder(String(pair[1]).replace(/^향수 앱:\s*/, ""));
+  return '<div class="exbox"><p class="exlabel">예시 ① · 수업 카드</p><p class="extext">' + nl2br(one) + '</p></div>' +
+    '<div class="exbox ex2"><p class="exlabel">예시 ② · 향수 앱 창업 사례</p><p class="extext">' + nl2br(two) + '</p></div>';
+}
+function ladderBlock(){
+  var A = state.ans;
+  function row(id, label, ph){
+    return '<p class="flabel"><label for="' + id + '">' + label + '</label></p>' +
+      '<textarea class="ans" id="' + id + '" data-ladder="' + id + '" rows="2" placeholder="' + esc(ph) + '">' + esc(A[id] || "") + '</textarea>';
+  }
+  return '<div class="ladder">' +
+    row("a1why", "1-1 · 왜 하려고 하세요?", "예: 돈을 더 벌고 싶어서") +
+    row("a1good", "1-2 · 그럼 뭐가 좋은데요?", "예: 지금보다 여유 있게 살 수 있어서") +
+  '</div>';
 }
 function exOne(e, id){
   if (!e) return "";
@@ -2626,6 +2658,13 @@ function viewResult(){
   return h;
 }
 
+function ladderText(){
+  var w = String(state.ans.a1why || "").trim(), g = String(state.ans.a1good || "").trim();
+  var L = [];
+  if (w) L.push("왜? → " + w);
+  if (g) L.push("그럼 뭐가 좋은데? → " + g);
+  return L.join("\n");
+}
 function bodyA(){
   var A = state.ans;
   var intro = (A.a0 || "").trim();
@@ -2641,7 +2680,9 @@ function bodyA(){
     quoteOr(intro, "1단계로 돌아가 하는 일과 해결하고 싶은 문제를 적어 주세요.") +
     '<p class="soft">이 문장이 뒤에 나오는 9칸의 출발점입니다. 업종과 규모, 요즘 머리에 남는 장면이 들어 있으면 충분합니다.</p></section>';
 
+  var ladTxt = ladderText();
   h += '<section class="rsec" id="sec-goal"><span class="secno">02</span><h3>상위 목표</h3>' +
+    (ladTxt ? '<p class="soft" style="margin-top:0">' + nl2br(ladTxt) + '</p>' : '') +
     quoteOr(goal, "2단계로 돌아가 이 일을 왜 하려는지 적어 주세요.") +
     '<p class="soft">왜 이 일을 하는지와, 이 일로 고객이나 나의 무엇이 좋아지면 성공인지가 함께 적혀 있는지 확인해 보세요. 돈이나 매출에서 멈춰 있으면, 그 숫자가 좋아져서 실제로 무엇이 달라지는지 한 줄 더 붙이면 됩니다.</p></section>';
 
@@ -2800,6 +2841,7 @@ function coachPromptA(isFinal){
   L.push("");
   var lines = [
     coachLine("나와 일·풀고 싶은 문제", A.a0),
+    coachLine("상위 목표 사다리", ladderText().replace(/\n/g, " / ")),
     coachLine("상위 목표", A.a1),
     coachLine("답안지(잘된 것·안된 것)", A.a2),
     coachLine("10배 시야", A.a3lens),
@@ -3213,6 +3255,7 @@ function buildText(){
   L.push("1. 나와 일 · 풀고 싶은 문제");
   L.push((A.a0 || "—").trim()); L.push("");
   L.push("2. 상위 목표");
+  if (ladderText()) L.push(ladderText());
   L.push((A.a1 || "—").trim()); L.push("");
   L.push("3. 답안지 — 잘된 것과 안 된 것");
   L.push((A.a2 || "—").trim()); L.push("");
@@ -3247,6 +3290,7 @@ function promptA(){
   P.push("[내 상황]");
   P.push("- 갈래: " + BR[state.branch].no + "번 " + BR[state.branch].label);
   P.push("- 1) 나와 일·풀고 싶은 문제: " + ((A.a0 || "").trim() || "(비어 있음 — 함께 캐 줘)"));
+  if (ladderText()) P.push("- 2) 상위 목표 사다리: " + ladderText().replace(/\n/g, " / "));
   P.push("- 2) 상위 목표: " + ((A.a1 || "").trim() || "(비어 있음 — 함께 캐 줘)"));
   P.push("- 3) 답안지: " + ((A.a2 || "").trim() || "(비어 있음 — 함께 찾아 줘)"));
   P.push("- 4) 10배 시야 (시간 1/10 · 시장 10배로 볼 때 보이는 다른 방식): " + ((A.a3lens || "").trim() || "(비어 있음)"));
@@ -3559,6 +3603,10 @@ function wire(){
 
   Array.prototype.forEach.call(app.querySelectorAll("[data-copy]"), function(b){
     b.addEventListener("click", function(){ copyText(buildText(), document.getElementById("copyStat")); });
+  });
+
+  Array.prototype.forEach.call(app.querySelectorAll("[data-ladder]"), function(t){
+    t.addEventListener("input", function(){ saveAns(t.getAttribute("data-ladder"), t.value); });
   });
 
   Array.prototype.forEach.call(app.querySelectorAll("[data-coach]"), function(b){
