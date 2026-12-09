@@ -2181,16 +2181,7 @@ function hlineBlock(){
   h += rule ? '<p class="hrule">' + esc(clip(rule, 180)) + '</p>'
             : '<p class="hrule empty">2단계에서 아직 적지 않았습니다. <button class="linkbtn" type="button" data-gostep="b2">2단계로 가기 →</button></p>';
   h += '<p class="savenote" style="margin-top:6px">바라는 마음은 그대로 둡니다. 그 마음을 지키려고 써 온 규칙만 바꿉니다.</p>';
-  h += '<p class="hstep"><span>2</span>셋 중 마음에 걸리는 질문 하나에 한 줄로 답하기</p>';
-  h += '<p class="savenote" style="margin-top:6px">①의 규칙은 ‘남이 괜찮아야 나도 괜찮다’처럼 남의 기준으로 나를 움직입니다. 이 질문은 그 자리에 <b>내 기준</b>을 꺼내 놓는 다리입니다. 여기서 나온 답이 ③ 선택 한 줄의 행동이 됩니다.</p><div class="hqlist">';
-  HQ_LIST.forEach(function(q, i){
-    var k = String(i + 1);
-    h += '<p class="hqitem"><b>' + k + '</b>' + esc(q) + '</p>';
-  });
-  h += '</div><p class="savenote" style="margin-top:6px">질문 출처 — 뇌과학 경영 7강 참조</p>';
-  h += '<div class="exbox mlex"><p class="exlabel">예시 · 동업자 사례</p><p class="extext">' + esc(STORY_B.hq) + '</p></div>';
-  h += '<input class="subin mlta" type="text" data-sub="hqans" aria-label="질문에 대한 내 답" placeholder="고른 질문에 대한 내 답 한 줄" value="' + esc(state.ans.hqans || "") + '">';
-  h += '<p class="hstep"><span>3</span>②의 답으로, ①의 규칙을 선택 한 줄로 고쳐 쓰기</p>';
+  h += '<p class="hstep"><span>2</span>①의 규칙을 선택 한 줄로 고쳐 쓰기</p>';
   h += mlFieldHTML("hline", "hex");
   h += '</div>';
   return h;
