@@ -1987,7 +1987,7 @@ var HQ_LIST = [
 function hlineBlock(){
   var rule = String(state.ans.b2 || "").trim();
   var h = "";
-  h += '<div class="hline"><p class="stag" style="margin-top:0">7강 · H칸 가설 수정 · 선택 한 줄</p>';
+  h += '<div class="hline"><p class="stag" style="margin-top:0">7강 · H칸 가설 수정 · 선택 한 줄 · 어떤 장면 · 어떤 행동</p>';
   h += '<p class="hstep"><span>1</span>고쳐 쓸 규칙 — 2단계(D칸)에서 적은 것</p>';
   h += rule ? '<p class="hrule">' + esc(clip(rule, 180)) + '</p>'
             : '<p class="hrule empty">2단계에서 아직 적지 않았습니다. <button class="linkbtn" type="button" data-gostep="b2">2단계로 가기 →</button></p>';
@@ -2213,7 +2213,7 @@ function rawLine(field){
 function lineFrameHTML(field){
   var vp = '<span data-val="1">' + valPhraseHTML() + '</span>';
   if (field === "hline") return '만약 <i>(어떤 장면)</i>이면, 나는 ' + vp + ' 위해 <i>(어떤 행동)</i>을 한다.';
-  if (field === "meaning") return '나는 ' + vp + ' 위해, <i>(누구)</i>에게, <i>(무엇)</i>을 한다.';
+  if (field === "meaning") return '나는 ' + vp + ' 위해, <i>(누구)</i>에게, <i>(그 사람에게 생길 변화)</i>를 돌려준다.';
   return '나는 <i>(누구)</i>와 <i>(어떤 방식으로)</i> 함께하며, <i>(어떤 사람)</i>이 된다.';
 }
 var MEANING_CASE = {
@@ -2236,7 +2236,7 @@ function meaningExampleText(word){
 }
 var STORY_B = {
   hline:    "만약 동업자가 또 일을 넘기면, 나는 ‘정직’을 위해 ‘괜찮아, 내가 할게’ 대신 이번 주에 할 수 있는 만큼을 말한다.",
-  meaning:  "나는 ‘정직’을 위해, 동업자에게, 숨김없이 말해도 되는 동업 관계를 만들어 준다.",
+  meaning:  "나는 ‘정직’을 위해, 동업자에게, 눈치 보지 않고 일을 나눌 수 있는 동업을 돌려준다.",
   relation: "나는 동업자와 먼저 사정을 나누는 방식으로 함께하며, 말해도 안전한 사람이 된다.",
   hq:       "2번 질문에 답했어요. 내 고삐는 ‘할 수 있는 만큼만 약속한다’예요."
 };
@@ -2264,8 +2264,9 @@ function meaningDraftB(word){
 }
 function meaningBlock(){
   var h = "";
-  h += '<div class="mline"><p class="stag" style="margin-top:0">8강 · 의미 한 문장</p>';
-  h += '<p class="q2">그 가치로, 누구에게, 무엇을 하나요?</p>';
+  h += '<div class="mline"><p class="stag" style="margin-top:0">8강 · 의미 한 문장 · 누구에게 · 왜</p>';
+  h += '<p class="q2">7강의 그 행동은 누구에게, 왜 하는 건가요?</p>';
+  h += '<p class="savenote" style="margin-top:6px">7강이 <b>어떤 장면 · 어떤 행동</b>이라면, 8강은 <b>누구에게 · 왜</b>입니다. ‘왜’는 또 하나의 행동이 아니라, 그 사람의 하루에서 달라지는 것으로 적습니다.</p>';
   h += mlFieldHTML("meaning", "mex");
   h += '</div>';
   return h;
@@ -2533,8 +2534,8 @@ function declMapBlock(){
   h += '</div>';
 
   /* ②③④ — 틀 · 예시 · 큰 칸 하나 */
-  h += '<div class="vmrow"><p class="vmlab">② 선택 한 줄<em>7강</em></p>' + mlFieldHTML("hline", "vmex2") + '</div>';
-  h += '<div class="vmrow"><p class="vmlab">③ 의미 한 문장<em>8강</em></p>' + mlFieldHTML("meaning", "vmex3") + '</div>';
+  h += '<div class="vmrow"><p class="vmlab">② 선택 한 줄<em>7강 · 어떤 장면 · 어떤 행동</em></p>' + mlFieldHTML("hline", "vmex2") + '</div>';
+  h += '<div class="vmrow"><p class="vmlab">③ 의미 한 문장<em>8강 · 누구에게 · 왜</em></p>' + mlFieldHTML("meaning", "vmex3") + '</div>';
   h += '<div class="vmrow"><p class="vmlab">④ 관계 한 줄<em>9강</em></p>' + mlFieldHTML("relation", "vmex4") + '</div>';
 
   h += '</div>';
