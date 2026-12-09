@@ -1573,6 +1573,7 @@ function promiseHTML(isB, B){
 }
 function matHTML(rows){
   var h = rows.filter(function(r){ return String(r[1] || "").trim(); }).map(function(r){
+    if (r[0] === "가치") return '<li><b>가치</b> · <span class="vtext">' + esc(String(r[1]).trim()) + '</span></li>';
     return '<li><b>' + esc(r[0]) + '</b> · ' + esc(clip(String(r[1]).trim(), 90)) + '</li>';
   }).join("");
   return h ? '<ul class="matlist">' + h + '</ul>' : '';
@@ -1584,9 +1585,9 @@ function lineCard(n, key, isB, inner, mats, emptyMat){
   var L = LINE3[key];
   var frame = L.frame || (isB ? L.frameB : L.frameA);
   return '<div class="tline"><p class="tl-h"><span class="tl-n">' + n + '</span>' + esc(L.label) + '<span class="tl-q">· ' + esc(L.q) + '</span></p>' +
-    '<p class="mlframe"><b>틀</b>' + esc(frame) + '</p>' +
+    '<p class="mlframe"><b>틀</b>' + (frame.indexOf("‘(가치)’") >= 0 ? '<span data-base="' + esc(frame) + '" data-def="(가치)">' + esc(frame) + '</span>' : esc(frame)) + '</p>' +
     (!mats && emptyMat ? '<p class="savenote">' + esc(emptyMat) + '</p>' : '') +
-    '<p class="mlframe tl-ex"><b>예시</b>' + esc(isB ? L.exB : L.exA) + '</p>' +
+    '<p class="mlframe tl-ex"><b>예시</b><span data-base="' + esc(isB ? L.exB : L.exA) + '" data-def="' + (isB ? "정직" : "신뢰") + '">' + esc(isB ? L.exB : L.exA) + '</span></p>' +
     (mats ? '<p class="tl-ml">가져온 재료</p>' + mats : '') +
     inner + '</div>';
 }
@@ -2826,8 +2827,13 @@ function markValueWords(){
   var w = (valueWordOf() || "").trim();
   var changed = lastMarkedWord !== null && lastMarkedWord !== w;
   lastMarkedWord = w;
+  /* 세 줄 카드 예시 — 기본 단어 자리에 고른 가치를 넣는다 */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-base]"), function(el){
+    el.textContent = w ? swapWordIn(el.getAttribute("data-base"), el.getAttribute("data-def"), w) : el.getAttribute("data-base");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".vtext"), function(el){ if (w) el.textContent = "‘" + w + "’"; });
   if (!w) return;
-  Array.prototype.forEach.call(document.querySelectorAll("#exmain, #hex, #mex, #vmex2, #vmex3, #vmex4"), function(el){
+  Array.prototype.forEach.call(document.querySelectorAll("#exmain, #hex, #mex, #vmex2, #vmex3, #vmex4, [data-base], .vtext"), function(el){
     var t = el.textContent;
     if (t.indexOf(w) < 0) return;
     var cls = "vword" + (changed ? " vflash" : "");
