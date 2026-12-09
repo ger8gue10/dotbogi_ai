@@ -303,7 +303,7 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .subin:focus{outline:2px solid var(--gold-soft);border-color:var(--gold-deep)}
 .ans.small{min-height:70px}
 .mlframe{margin:10px 0 0;font-size:14.5px;line-height:1.65;color:var(--ink-soft)}
-.tl-ex{margin:2px 0 0 38px;font-size:13px;line-height:1.6;color:var(--ink-faint)}
+.tline .tl-ex{margin:8px 0 0;color:var(--ink)}
 .mlframe b{display:inline-block;font-size:11.5px;letter-spacing:.06em;color:var(--gold-deep);border:1px solid var(--gold);border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px}
 .mlframe i{font-style:normal;color:var(--gold-deep);font-weight:700}
 .exbox.mlex{margin-top:10px}
@@ -315,7 +315,10 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .tl-n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;font-size:12.5px;flex:none}
 .tl-q{font-weight:500;color:var(--ink-soft);font-size:14px}
 .tl-ml{margin:8px 0 0;font-size:12.5px;font-weight:700;color:var(--gold-deep)}
-.tline .ans{margin-top:8px}
+.tline .ans{margin-top:8px;min-height:0;font-size:15.5px;line-height:1.65;padding:10px 12px;overflow:hidden}
+.tline .mlframe{font-size:15px}
+.tline .savenote,.tline .tl-ml{font-size:13.5px}
+.tline .subin{font-size:15.5px}
 .subin::placeholder{color:var(--ink-faint)}
 .hrule{margin:8px 0 0;font-family:var(--serif);font-size:15.5px;line-height:1.7;color:var(--ink);padding:2px 0 2px 11px;border-left:2px solid var(--gold)}
 .hrule.empty{font-family:var(--sans);font-size:13.5px;color:var(--ink-faint);border-left-color:var(--line-strong)}
@@ -1513,8 +1516,9 @@ function lineCard(n, key, isB, inner, mats, emptyMat){
   var frame = L.frame || (isB ? L.frameB : L.frameA);
   return '<div class="tline"><p class="tl-h"><span class="tl-n">' + n + '</span>' + esc(L.label) + '<span class="tl-q">· ' + esc(L.q) + '</span></p>' +
     '<p class="mlframe"><b>틀</b>' + esc(frame) + '</p>' +
-    '<p class="tl-ex">예) ' + esc(isB ? L.exB : L.exA) + '</p>' +
-    (mats ? '<p class="tl-ml">가져온 재료</p>' + mats : (emptyMat ? '<p class="savenote">' + esc(emptyMat) + '</p>' : '')) +
+    (!mats && emptyMat ? '<p class="savenote">' + esc(emptyMat) + '</p>' : '') +
+    '<p class="mlframe tl-ex"><b>예시</b>' + esc(isB ? L.exB : L.exA) + '</p>' +
+    (mats ? '<p class="tl-ml">가져온 재료</p>' + mats : '') +
     inner + '</div>';
 }
 /* 제안 줄 · 약속 줄 — 초안으로 되돌리기 */
@@ -1544,7 +1548,7 @@ function threeLinesBlock(isB){
   /* 2 제안 줄 */
   var oid = isB ? "offerB" : "offerA";
   h += lineCard(2, "offer", isB,
-    '<textarea class="ans small" rows="3" data-line="' + oid + '" aria-label="제안 줄" placeholder="위 틀을 보고 내 말로 한 문장">' + esc(offerEff(isB)) + '</textarea>' + lineActs(oid),
+    '<textarea class="ans small" rows="2" data-line="' + oid + '" aria-label="제안 줄" placeholder="위 틀을 보고 내 말로 한 문장">' + esc(offerEff(isB)) + '</textarea>' + lineActs(oid),
     isB ? matHTML([["의미 한 문장", state.meaningB]]) : offerMaterials(),
     isB ? "3단계에서 의미 한 문장을 쓰면 초안이 들어갑니다." : "캔버스 ② · ① · ③을 채우면 재료가 보입니다.");
   /* 3 약속 줄 */
@@ -1552,7 +1556,7 @@ function threeLinesBlock(isB){
   var prInner = (isB ? '' :
       '<div class="subq"><p class="flabel">흔들려도 지킬 기준 하나</p>' +
       '<input class="subin" type="text" data-sub="keepA" aria-label="지킬 기준" placeholder="무슨 일이 있어도 지킬 선 하나를 짧게" value="' + esc(A.keepA || "") + '"></div>') +
-    '<textarea class="ans small" rows="4" data-line="' + pid + '" aria-label="약속 줄" placeholder="위 틀을 보고 내 말로 한두 문장">' + esc(promiseEff(isB)) + '</textarea>' + lineActs(pid);
+    '<textarea class="ans small" rows="2" data-line="' + pid + '" aria-label="약속 줄" placeholder="위 틀을 보고 내 말로 한두 문장">' + esc(promiseEff(isB)) + '</textarea>' + lineActs(pid);
   h += lineCard(3, "promise", isB, prInner,
     isB ? matHTML([["선택 한 줄", state.hlineB], ["이번 주 작은 실천", A.b4x]]) : matHTML([["이번 주 실행", subVal("a3act")]]),
     isB ? "3단계 선택 한 줄과 4단계 작은 실천을 쓰면 초안이 들어갑니다." : "5단계에서 이번 주 실행을 쓰면 재료가 보입니다.");
@@ -4029,6 +4033,7 @@ function wire(){
       applySlots();
       refreshSlotUI();
       refreshDeclDraft();
+      Array.prototype.forEach.call(app.querySelectorAll(".tline textarea"), function(t){ if (t.offsetParent){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; } });
     });
   });
   Array.prototype.forEach.call(app.querySelectorAll("[data-vaw]"), function(b){
@@ -4039,6 +4044,7 @@ function wire(){
       applySlots();
       refreshSlotUI();
       refreshDeclDraft();
+      Array.prototype.forEach.call(app.querySelectorAll(".tline textarea"), function(t){ if (t.offsetParent){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; } });
     });
   });
 
@@ -4048,7 +4054,7 @@ function wire(){
       saveAns(el.getAttribute("data-sub"), el.value);
       var isB = track() === "B";
       var pta = app.querySelector('[data-line="' + (isB ? "promiseB" : "promiseA") + '"]');
-      if (pta && !String(state.ans[isB ? "promiseB" : "promiseA"] || "").trim()) pta.value = promiseDraft(isB);
+      if (pta && !String(state.ans[isB ? "promiseB" : "promiseA"] || "").trim()){ pta.value = promiseDraft(isB); pta.style.height = "auto"; pta.style.height = (pta.scrollHeight + 2) + "px"; }
       var pn = app.querySelector('[data-lnote="' + (isB ? "promiseB" : "promiseA") + '"]');
       if (pn) pn.textContent = lineNoteText(isB ? "promiseB" : "promiseA");
     });
@@ -4061,12 +4067,16 @@ function wire(){
       if (n) n.textContent = lineNoteText(id);
     });
   });
+  function fitTl(t){ if (!t.offsetParent) return; t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; }
+  Array.prototype.forEach.call(app.querySelectorAll(".tline textarea"), function(t){
+    fitTl(t); t.addEventListener("input", function(){ fitTl(t); });
+  });
   Array.prototype.forEach.call(app.querySelectorAll("[data-reline]"), function(b){
     b.addEventListener("click", function(){
       var id = b.getAttribute("data-reline");
       saveAns(id, "");
       var ta = app.querySelector('[data-line="' + id + '"]');
-      if (ta) ta.value = lineDraft(id);
+      if (ta){ ta.value = lineDraft(id); fitTl(ta); }
       var n = app.querySelector('[data-lnote="' + id + '"]');
       if (n) n.textContent = lineNoteText(id);
     });
@@ -4103,6 +4113,7 @@ function wire(){
       applySlots();
       refreshSlotUI();
       refreshDeclDraft();
+      Array.prototype.forEach.call(app.querySelectorAll(".tline textarea"), function(t){ if (t.offsetParent){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; } });
     });
   });
   var vown = document.getElementById("vown");
@@ -4132,7 +4143,7 @@ function wire(){
     });
   });
   Array.prototype.forEach.call(app.querySelectorAll("[data-redecl]"), function(b){
-    b.addEventListener("click", function(){ rebuildDecl(); });
+    b.addEventListener("click", function(){ rebuildDecl(); Array.prototype.forEach.call(app.querySelectorAll(".tline textarea"), function(t){ if (t.offsetParent){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; } }); });
   });
 
   Array.prototype.forEach.call(app.querySelectorAll("[data-gostep]"), function(b){
