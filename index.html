@@ -302,6 +302,11 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .subin{width:100%;box-sizing:border-box;font:inherit;font-size:15.5px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:#fff;color:var(--ink)}
 .subin:focus{outline:2px solid var(--gold-soft);border-color:var(--gold-deep)}
 .ans.small{min-height:70px}
+.mlframe{margin:10px 0 0;font-size:14.5px;line-height:1.65;color:var(--ink-soft)}
+.mlframe b{display:inline-block;font-size:11.5px;letter-spacing:.06em;color:var(--gold-deep);border:1px solid var(--gold);border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px}
+.mlframe i{font-style:normal;color:var(--gold-deep);font-weight:700}
+.exbox.mlex{margin-top:10px}
+.mlta{margin-top:10px}
 .draftnote{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--gold-deep);background:var(--gold-soft);border-radius:8px;padding:8px 10px}
 .cgridnote{font-size:13px;color:var(--ink-soft);margin-top:8px;line-height:1.6}
 .cgridnote b{color:var(--ink);font-weight:600}
@@ -1966,23 +1971,11 @@ function hlineExampleText(word){
   return "만약 " + scene + "면, 나는 " + mid + " " + act + ".";
 }
 function hlineBlock(){
-  var S = slotsOf(), V = valueWordOf();
   var h = "";
-  h += '<div class="hline"><p class="stag" style="margin-top:0">7강 · 선택 한 줄 · 틈 만들기</p>';
-  h += '<p class="q2" style="margin-top:5px">D칸 가설 발견 → H칸 가설 수정</p>';
-  h += '<p class="hint">2단계(D칸)에서 발견한 오래된 규칙 가설은 지우지 않고 그대로 둔 채, 그 사이에 틈을 내어 H칸에서 새 선택 한 줄로 고쳐 쓰는 자리입니다. 아래 <b>두 칸</b>만 채우면 문장이 완성됩니다 — 장면은 눈에 보이게, 선택은 오늘 할 수 있는 것으로.</p>';
-  h += guideBox("2단계(D칸)의 규칙 가설(예: ‘내가 참으면 관계가 유지된다’)은 그대로 둡니다. 그 사이에 틈을 내고, 그 규칙 한 줄만 H칸에서 고쳐 씁니다. 불안을 피하면 반응(익숙한 규칙이 대신 고름)이고, 마주하면 응답(내가 고름)입니다. 열다섯 단어 안쪽이면 외워집니다.");
-  h += '<p class="flabel" style="margin-top:16px">빈칸에 단어·짧은 문장만</p>';
-  h += '<div class="slotcard">';
-  h += '<div class="slotrow"><span class="pre">만약</span>' + slotFieldHTML("scene") +
-       '<span class="post"><span class="par" data-cond="scene">' + condTail(slotOf(S, "scene")) + '</span>,</span></div>';
-  h += '<div class="slotrow"><span class="pre">나는 <span data-val="1">' + valPhraseHTML() + '</span> 위해</span>' + slotFieldHTML("act") +
-       '<span class="post"><span class="par" data-part="act">' + verbTail(slotOf(S, "act")) + '</span> 한다.</span></div>';
+  h += '<div class="hline"><p class="stag" style="margin-top:0">7강 · 선택 한 줄</p>';
+  h += '<p class="q2" style="margin-top:5px">익숙한 반응이 올라오는 장면에서, 이제 무엇을 고르겠습니까?</p>';
+  h += mlFieldHTML("hline", "hex");
   h += '</div>';
-  h += lineHTML("line2", composeHline(S, V), "두 칸을 채우면 여기에 선택 한 줄이 완성됩니다.");
-  h += '<div class="exbox"><p class="exlabel">예시</p>' +
-    '<p class="extext" id="hex">' + esc(hlineExampleText()) + '</p></div>';
-  h += '<p class="savenote" style="margin-top:8px">완성된 이 한 문장이 H칸에서 고쳐 쓴 새 가설입니다. 반응(“또 다 떠맡았다”)이 올라오면, 미리 정해 둔 이 한 줄이 응답의 자리를 만들어 줍니다.</p></div>';
   return h;
 }
 
@@ -2143,6 +2136,7 @@ function writeLine(field, text){
   }
 }
 function applySlots(){
+  return; /* 칸 나누기 방식은 쓰지 않는다 — 문장은 큰 칸에서 직접 적는다 */
   var S = slotsOf(), V = valueWordOf();
   var rows = [
     { field:"hline",    keys:["scene", "act"] },
@@ -2180,6 +2174,32 @@ function lineHTML(id, text, emptyMsg){
 }
 
 
+
+/* 세 줄 — 틀 한 줄 · 예시 하나 · 큰 칸 하나 (칸을 나누지 않고 문장 전체를 직접 쓴다) */
+function rawLine(field){
+  var isB = track() === "B";
+  if (field === "hline") return (isB ? state.hlineB : state.hlineA) || "";
+  if (field === "meaning") return (isB ? state.meaningB : state.meaningA) || "";
+  return (isB ? state.ans.b4 : state.relationA) || "";
+}
+function lineFrameHTML(field){
+  var vp = '<span data-val="1">' + valPhraseHTML() + '</span>';
+  if (field === "hline") return '만약 <i>(어떤 장면)</i>이면, 나는 ' + vp + ' 위해 <i>(어떤 행동)</i>을 한다.';
+  if (field === "meaning") return '나는 ' + vp + ' 위해, <i>(누구)</i>에게, <i>(무엇)</i>을 한다.';
+  return '나는 <i>(누구)</i>와 <i>(어떤 방식으로)</i> 함께하며, <i>(어떤 사람)</i>이 된다.';
+}
+function lineExample(field, word){
+  if (field === "hline") return hlineExampleText(word);
+  if (field === "meaning") return withDot(meaningDraftB(word || "신뢰"));
+  return relationExampleText(word);
+}
+function mlFieldHTML(field, exId){
+  var V = valueWordOf();
+  return '<p class="mlframe"><b>틀</b> ' + lineFrameHTML(field) + '</p>' +
+    '<div class="exbox mlex"><p class="exlabel">예시</p><p class="extext" id="' + exId + '">' + esc(lineExample(field, V || "")) + '</p></div>' +
+    '<textarea class="ans small mlta" rows="2" data-ml="' + field + '" aria-label="내 문장" placeholder="예시를 보고, 내 말로 한 문장을 적어 보세요.">' + esc(rawLine(field)) + '</textarea>';
+}
+
 /* 8강 · 의미 한 문장 — 존재선언 초안의 재료가 되는 세 번째 줄 */
 function meaningDraftB(word){
   var v = String(word || "").trim() || (state.valueB || "").trim();
@@ -2190,42 +2210,17 @@ function meaningDraftB(word){
   return "나는 ‘" + v + "’" + eul(v) + " 위해, 곁에 있는 사람에게, " + act;
 }
 function meaningBlock(){
-  var S = slotsOf(), V = valueWordOf();
-  var draft = meaningDraftB() || "나는 ‘신뢰’를 위해, 곁에 있는 사람에게, 내가 아는 것을 먼저 말한다.";
   var h = "";
   h += '<div class="mline"><p class="stag" style="margin-top:0">8강 · 의미 한 문장</p>';
-  h += '<p class="q2">나는 (가치)를 위해, (누구)에게, (무엇)을 하나요?</p>';
-  h += '<p class="hint">8강 「의미경영」의 문장입니다. 위에서 고른 가치 단어를 가운데 두고, 그 가치가 향하는 사람과 실제로 하는 일을 <b>두 칸</b>에 나누어 넣어 보세요. 여기서 완성한 한 문장이 마지막 존재선언의 재료가 됩니다.</p>';
-  h += '<p class="flabel" style="margin-top:14px">빈칸에 단어·짧은 문장만</p>';
-  h += '<div class="slotcard">';
-  h += '<div class="slotrow"><span class="pre">나는 <span data-val="1">' + valPhraseHTML() + '</span> 위해,</span>' + slotFieldHTML("who") +
-       '<span class="post">에게,</span></div>';
-  h += '<div class="slotrow">' + slotFieldHTML("what") +
-       '<span class="post"><span class="par" data-part="what">' + verbTail(slotOf(S, "what")) + '</span> 한다.</span></div>';
+  h += '<p class="q2">그 가치로, 누구에게, 무엇을 하나요?</p>';
+  h += mlFieldHTML("meaning", "mex");
   h += '</div>';
-  h += lineHTML("line3", composeMeaning(S, V), "두 칸을 채우면 여기에 의미 한 문장이 완성됩니다.");
-  h += '<div class="exbox"><p class="exlabel">예시</p>' +
-    '<p class="extext" id="mex">' + nl2br(draft) + '</p></div>';
-  h += '<p class="savenote" style="margin-top:8px">가치 카드판에서 단어를 바꾸면 위 예시도 그 단어로 바뀝니다.</p></div>';
   return h;
 }
 
 /* 9강 · 관계 한 줄 — 빈칸으로 빠르게 (채우면 아래 ‘내 답’이 따라 채워진다) */
 function relationSlotBlock(){
-  var S = slotsOf(), V = valueWordOf();
-  var h = "";
-  h += '<div class="mline"><p class="stag" style="margin-top:0">9강 · 빈칸으로 적기</p>';
-  h += '<p class="q2">나는 (누구)와 (어떤 방식으로) 함께하며, (어떤 사람)이 된다</p>';
-  h += '<p class="hint">세 칸을 채우면 아래 <b>내 답</b>이 한 줄로 완성됩니다. 바로 적어도 됩니다 — 직접 고치면 그때부터 그 문장을 그대로 씁니다.</p>';
-  h += '<div class="slotcard">';
-  h += '<div class="slotrow"><span class="pre">나는</span>' + slotFieldHTML("with") +
-       '<span class="post"><span class="par" data-part="with">' + (slotOf(S, "with") ? gwa(slotOf(S, "with")) : "과") + '</span></span></div>';
-  h += '<div class="slotrow">' + slotFieldHTML("how") + '<span class="post">함께하며,</span></div>';
-  h += '<div class="slotrow">' + slotFieldHTML("become") +
-       '<span class="post"><span class="par" data-part="become">' + (slotOf(S, "become") ? josa(slotOf(S, "become"), "이", "가") : "이") + '</span> 된다.</span></div>';
-  h += '</div>';
-  h += lineHTML("line4", composeRelation(S, V), "세 칸을 채우면 여기에 관계 한 줄이 완성됩니다.");
-  h += '</div>';
+  var h = '<p class="mlframe" style="margin-top:12px"><b>틀</b> ' + lineFrameHTML("relation") + '</p>';
   return h;
 }
 
@@ -2469,8 +2464,8 @@ function declMapBlock(){
   var V = valueWordOf();
   var h = "";
   h += '<div class="vmap">';
-  h += '<p class="stag" style="margin-top:0">가치·의미 지도 · 빈칸 채우기</p>';
-  h += '<p class="vmaphint">빈칸에는 <b>단어나 짧은 문장</b>만 넣으세요. 채우는 대로 문장이 완성되고, 아래 <b>최종 존재선언</b> 한 줄도 바로 만들어집니다.</p>';
+  h += '<p class="stag" style="margin-top:0">가치·의미 지도</p>';
+  h += '<p class="vmaphint">예시를 보고 한 줄씩 <b>내 말로</b>적으세요. 적은 줄로 아래 <b>최종 존재선언</b>이 만들어집니다.</p>';
 
   /* ① 핵심 가치 */
   h += '<div class="vmrow"><label class="vmlab" for="vm1">① 핵심 가치<em>8강 가치 카드 · 한 단어</em></label>';
@@ -2484,60 +2479,10 @@ function declMapBlock(){
   }
   h += '</div>';
 
-  /* ② 선택 한 줄 — 상황(장면) + 선택 */
-  h += '<div class="vmrow"><p class="vmlab">② 선택 한 줄<em>7강 H칸 · 만약 …이면, 나는 …한다</em></p>';
-  h += '<div class="slotcard">';
-  h += '<div class="slotrow"><span class="pre">만약</span>' + slotFieldHTML("scene") +
-       '<span class="post"><span class="par" data-cond="scene">' + condTail(slotOf(S, "scene")) + '</span>,</span></div>';
-  h += '<div class="slotrow"><span class="pre">나는 <span data-val="1">' + valPhraseHTML() + '</span> 위해</span>' + slotFieldHTML("act") +
-       '<span class="post"><span class="par" data-part="act">' + verbTail(slotOf(S, "act")) + '</span> 한다.</span></div>';
-  h += '</div>';
-  var exLine2 = hlineExampleText(exampleWord);
-  var line2 = composeHline(S, V);
-  h += lineHTML("line2", line2, "두 칸을 채우면 여기에 완성된 한 줄이 보입니다.");
-  h += '<p class="vmex" id="vmex2"' + (sameSentence(line2, exLine2) ? ' style="display:none"' : '') + '>예: ' + esc(exLine2) + '</p>';
-  var savedH = isB ? state.hlineB : state.hlineA;
-  if (!slotOf(S, "scene") && !slotOf(S, "act") && (savedH || "").trim()){
-    h += '<p class="vmsaved">전에 적어 둔 한 줄 — ' + esc(clip(savedH, 90)) + ' (빈칸을 채우면 이 문장으로 바뀝니다)</p>';
-  }
-  h += '</div>';
-
-  /* ③ 의미 한 문장 — 누구 + 무엇 */
-  h += '<div class="vmrow"><p class="vmlab">③ 의미 한 문장<em>8강 · 나는 …을 위해, …에게, …을 한다</em></p>';
-  h += '<div class="slotcard">';
-  h += '<div class="slotrow"><span class="pre">나는 <span data-val="1">' + valPhraseHTML() + '</span> 위해,</span>' + slotFieldHTML("who") +
-       '<span class="post">에게,</span></div>';
-  h += '<div class="slotrow">' + slotFieldHTML("what") +
-       '<span class="post"><span class="par" data-part="what">' + verbTail(slotOf(S, "what")) + '</span> 한다.</span></div>';
-  h += '</div>';
-  var line3 = composeMeaning(S, V);
-  var ex3 = withDot(meaningDraftB(exampleWord));
-  h += lineHTML("line3", line3, "두 칸을 채우면 여기에 완성된 한 문장이 보입니다.");
-  h += '<p class="vmex" id="vmex3"' + ((!ex3 || sameSentence(line3, ex3)) ? ' style="display:none"' : '') + '>예: ' + esc(ex3) + '</p>';
-  var savedM = isB ? state.meaningB : state.meaningA;
-  if (!slotOf(S, "who") && !slotOf(S, "what") && (savedM || "").trim()){
-    h += '<p class="vmsaved">전에 적어 둔 한 문장 — ' + esc(clip(savedM, 90)) + ' (빈칸을 채우면 이 문장으로 바뀝니다)</p>';
-  }
-  h += '</div>';
-
-  /* ④ 관계 한 줄 — 누구와 + 어떤 방식으로 + 어떤 사람 */
-  h += '<div class="vmrow"><p class="vmlab">④ 관계 한 줄<em>9강 · 나는 …와, … 함께하며, …가 된다</em></p>';
-  h += '<div class="slotcard">';
-  h += '<div class="slotrow"><span class="pre">나는</span>' + slotFieldHTML("with") +
-       '<span class="post"><span class="par" data-part="with">' + (slotOf(S, "with") ? gwa(slotOf(S, "with")) : "과") + '</span></span></div>';
-  h += '<div class="slotrow">' + slotFieldHTML("how") + '<span class="post">함께하며,</span></div>';
-  h += '<div class="slotrow">' + slotFieldHTML("become") +
-       '<span class="post"><span class="par" data-part="become">' + (slotOf(S, "become") ? josa(slotOf(S, "become"), "이", "가") : "이") + '</span> 된다.</span></div>';
-  h += '</div>';
-  var line4 = composeRelation(S, V);
-  var exLine4 = relationExampleText(exampleWord);
-  h += lineHTML("line4", line4, "세 칸을 채우면 여기에 완성된 한 줄이 보입니다.");
-  h += '<p class="vmex" id="vmex4"' + (sameSentence(line4, exLine4) ? ' style="display:none"' : '') + '>예: ' + esc(exLine4) + '</p>';
-  var savedR = isB ? state.ans.b4 : state.relationA;
-  if (!slotOf(S, "with") && !slotOf(S, "how") && !slotOf(S, "become") && (savedR || "").trim()){
-    h += '<p class="vmsaved">전에 적어 둔 한 줄 — ' + esc(clip(firstSentence(savedR), 90)) + ' (빈칸을 채우면 이 문장으로 바뀝니다)</p>';
-  }
-  h += '</div>';
+  /* ②③④ — 틀 · 예시 · 큰 칸 하나 */
+  h += '<div class="vmrow"><p class="vmlab">② 선택 한 줄<em>7강</em></p>' + mlFieldHTML("hline", "vmex2") + '</div>';
+  h += '<div class="vmrow"><p class="vmlab">③ 의미 한 문장<em>8강</em></p>' + mlFieldHTML("meaning", "vmex3") + '</div>';
+  h += '<div class="vmrow"><p class="vmlab">④ 관계 한 줄<em>9강</em></p>' + mlFieldHTML("relation", "vmex4") + '</div>';
 
   h += '</div>';
   return h;
@@ -2573,18 +2518,10 @@ function refreshSlotUI(){
     b.setAttribute("aria-pressed", b.getAttribute("data-vaw") === word ? "true" : "false");
   });
 
-  var l2 = composeHline(S, V), l3 = composeMeaning(S, V), l4 = composeRelation(S, V);
-  var e2 = hlineExampleText(exampleWord), e3 = withDot(meaningDraftB(exampleWord)), e4 = relationExampleText(exampleWord);
-  var ex2 = document.getElementById("vmex2");
-  if (ex2){ ex2.textContent = "예: " + e2; ex2.style.display = sameSentence(l2, e2) ? "none" : ""; }
-  var ex3 = document.getElementById("vmex3");
-  if (ex3){ ex3.textContent = "예: " + e3; ex3.style.display = (!e3 || sameSentence(l3, e3)) ? "none" : ""; }
-  var ex4 = document.getElementById("vmex4");
-  if (ex4){ ex4.textContent = "예: " + e4; ex4.style.display = sameSentence(l4, e4) ? "none" : ""; }
-
-  fillLine("line2", l2, "두 칸을 채우면 여기에 완성된 한 줄이 보입니다.");
-  fillLine("line3", l3, "두 칸을 채우면 여기에 완성된 한 문장이 보입니다.");
-  fillLine("line4", l4, "세 칸을 채우면 여기에 완성된 한 줄이 보입니다.");
+  Array.prototype.forEach.call([["vmex2","hline"],["vmex3","meaning"],["vmex4","relation"],["hex","hline"],["mex","meaning"]], function(p){
+    var el = document.getElementById(p[0]);
+    if (el) el.textContent = lineExample(p[1], V || "");
+  });
 }
 function fillLine(id, text, emptyMsg){
   var el = document.getElementById(id);
@@ -2936,7 +2873,7 @@ function bodyA(){
       '<p class="flabel" style="margin-top:0">존재선언</p>' +
       '<textarea class="rinput" id="decl" rows="3" aria-label="존재선언" placeholder="나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.">' + esc(declShown()) + '</textarea>' +
       '<div class="declacts"><span class="savenote" id="declNote">' + declNoteText() + '</span>' +
-      '<button class="btn small ghost" type="button" data-redecl="1">빈칸에 맞춰 다시 만들기</button></div>' +
+      '<button class="btn small ghost" type="button" data-redecl="1">세 줄로 다시 만들기</button></div>' +
       '<button class="btn small" type="button" data-gostep="decl" style="margin-top:10px">⑦단계 질문으로 돌아가기</button>' +
     '</div></details></section>';
 
@@ -2980,12 +2917,12 @@ function bodyB(){
     '<p class="soft">9강 틀은 ‘나는 누구와, 어떻게 함께하며, 무엇이 된다’입니다. 실천은 1주 안에 끝나는 하나면 충분합니다.</p></section>';
 
   h += '<section class="rsec" id="sec-decl"><span class="secno">05</span><h3>존재 선언문 세 줄</h3>' +
-    '<p class="soft scr" style="margin-top:0">빈칸에 적은 대로 조립한 초안입니다. 빈칸을 고치면 아래 문장도 바로 바뀌고, 직접 고쳐도 됩니다.</p>' +
+    '<p class="soft scr" style="margin-top:0">위 세 줄로 조립한 초안입니다. 세 줄을 고치면 아래 문장도 바로 바뀌고, 직접 고쳐도 됩니다.</p>' +
     declMapBlock() +
     '<p class="flabel">존재선언</p>' +
     '<textarea class="rinput" id="decl" rows="3" aria-label="존재선언" placeholder="나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.">' + esc(declShown()) + '</textarea>' +
     '<div class="declacts"><span class="savenote" id="declNote">' + declNoteText() + '</span>' +
-    '<button class="btn small ghost" type="button" data-redecl="1">빈칸에 맞춰 다시 만들기</button></div>' +
+    '<button class="btn small ghost" type="button" data-redecl="1">세 줄로 다시 만들기</button></div>' +
     '<p class="skeleton">틀: 나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.' +
       ((state.valueB || "").trim() ? ' ③에서 고른 ‘' + esc((state.valueB || "").trim()) + '’' + josa((state.valueB || "").trim(), "이", "가") + ' 초안에 한 번 들어가 있습니다.' : '') +
     declLinesBlock(true) +
@@ -3267,16 +3204,16 @@ function declManualSet(on){
 }
 function declNoteText(){
   var manual = (track() === "B") ? state.declB : state.declA;
-  if (declManualVal()) return "직접 고친 문장을 쓰고 있습니다 — 빈칸을 고쳐도 이 문장은 그대로 둡니다.";
-  if (String(manual || "").trim()) return "이전에 적어 둔 문장이 들어 있습니다 — ‘빈칸에 맞춰 다시 만들기’를 누르면 새로 조립합니다.";
-  return "빈칸을 고치면 이 한 줄도 바로 바뀝니다. 직접 고치면 그때부터는 그 문장을 씁니다.";
+  if (declManualVal()) return "직접 고친 문장을 쓰고 있습니다 — 세 줄을 고쳐도 이 문장은 그대로 둡니다.";
+  if (String(manual || "").trim()) return "이전에 적어 둔 문장이 들어 있습니다 — ‘세 줄로 다시 만들기’를 누르면 새로 조립합니다.";
+  return "세 줄을 고치면 이 한 줄도 바로 바뀝니다. 직접 고치면 그때부터는 그 문장을 씁니다.";
 }
 function declShown(){
   var manual = (track() === "B") ? state.declB : state.declA;
   if (String(manual || "").trim()) return manual;
   return assembleDecl();
 }
-/* ‘빈칸에 맞춰 다시 만들기’ — 직접 고친 플래그를 내리고 지금 빈칸으로 다시 조립한다 */
+/* ‘세 줄로 다시 만들기’ — 직접 고친 플래그를 내리고 지금 빈칸으로 다시 조립한다 */
 function rebuildDecl(){
   if (track() === "B"){ state.declB = ""; sset(K.declB, ""); }
   else { state.declA = ""; sset(K.declA, ""); }
@@ -3371,7 +3308,7 @@ function pageMapB(){
   var V = (state.valueB || "").trim();
   var h = '<section class="sheet sheet-map">';
   h += shHead("돋보기 AI · 관계·성장 정리", "가치·의미 지도 — 네 줄", "Value & Meaning Map");
-  h += '<div class="sh-four" style="margin-bottom:2.6mm"><p class="sh-sub">가치·의미 지도 네 줄 <span>— 빈칸에 적은 그대로 들어갑니다</span></p>';
+  h += '<div class="sh-four" style="margin-bottom:2.6mm"><p class="sh-sub">가치·의미 지도 네 줄 <span>— 적은 그대로 들어갑니다</span></p>';
   h += shLines([
     ["① 핵심 가치", "8강 가치 카드 · 한 단어", V],
     ["② 선택 한 줄", "7강 H칸 · 만약 …이면", state.hlineB],
@@ -3398,7 +3335,7 @@ function pageDecl(isB){
   var h = '<section class="sheet sheet-decl">';
   h += shHead(isB ? "돋보기 AI · 관계·성장 정리" : "돋보기 AI · 사업 정리", "나의 존재선언문", "My Declaration");
   h += '<p class="sh-sub" style="margin-bottom:1.6mm">① 존재선언 <span>9강 — 나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다</span></p>';
-  h += '<div class="sh-decl"><p>' + psBody(effDecl(), isB ? "빈칸을 채우면 이 자리에 내 존재선언 한 줄이 들어갑니다." : "아직 적지 않았습니다.") + '</p></div>';
+  h += '<div class="sh-decl"><p>' + psBody(effDecl(), isB ? "세 줄을 적으면 이 자리에 내 존재선언 한 줄이 들어갑니다." : "아직 적지 않았습니다.") + '</p></div>';
   /* 사업 갈래(A)는 존재선언을 한 칸으로만 받으므로 네 줄 지도를 찍지 않는다 */
   if (isB) h += '<p class="sh-sub" style="margin:2.4mm 0 1.6mm">② 가치·의미 지도 네 줄 <span>— 존재선언의 재료</span></p>';
   if (isB) h += shLines([
@@ -3776,10 +3713,7 @@ function syncValueUI(keepOwn){
     var mlist = exList(curStep());
     mex.innerHTML = nl2br(cur ? b3MainExampleText(cur) : ((mlist[0] && mlist[0].text) || ""));
   }
-  var hex = document.getElementById("hex");
-  if (hex) hex.textContent = hlineExampleText();
-  var mex = document.getElementById("mex");
-  if (mex) mex.innerHTML = nl2br(meaningDraftB() || "나는 ‘신뢰’를 위해, 곁에 있는 사람에게, 내가 아는 것을 먼저 말한다.");
+  refreshSlotUI();
 }
 function syncChipUI(){
   var cur = curStep();
@@ -3904,6 +3838,15 @@ function wire(){
       var st = curStep();
       var ta = document.getElementById("ans");
       if (ta && st && st.id === "b4" && !state.b4Manual) ta.value = state.ans.b4 || "";
+    });
+  });
+
+  /* 세 줄 — 큰 칸에 적은 문장을 그대로 저장한다 */
+  Array.prototype.forEach.call(app.querySelectorAll("[data-ml]"), function(el){
+    el.addEventListener("input", function(){
+      writeLine(el.getAttribute("data-ml"), el.value);
+      if (el.getAttribute("data-ml") === "relation" && track() === "B") state.b4Manual = true;
+      refreshDeclDraft();
     });
   });
 
