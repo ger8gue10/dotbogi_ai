@@ -3293,8 +3293,10 @@ function bodyA(){
       ? '9칸을 모두 채웠습니다. 한 줄로 말해 보고, 말이 걸리는 칸만 다시 고쳐 보세요.'
       : nFill + '칸을 채웠습니다. 빈 칸은 6단계로 돌아가 칸을 눌러 채우면 됩니다.') + '</p></section>';
 
-  h += '<section class="rsec" id="sec-decl"><span class="secno">07</span><h3>존재 선언문 세 줄</h3>' +
-    '<p class="flabel" style="margin-top:4px">존재 줄</p>' +
+  h += '<section class="rsec" id="sec-decl"><span class="secno">07</span><h3>존재 선언문</h3>' +
+    '<p class="flabel" style="margin-top:4px">한 문장 선언문</p>' +
+    quoteOr(oneEff(false), "⑦단계에서 세 줄을 쓰면 한 문장으로 이어집니다.") +
+    '<p class="flabel">존재 줄</p>' +
     quoteOr(declText, "⑦단계로 돌아가 나를 한 문장으로 세워 주세요.", "declQuote") +
     '<p class="flabel">제안 줄</p>' + quoteOr(offerEff(false), "⑦단계에서 제안 줄을 적어 주세요.") +
     '<p class="flabel">약속 줄</p>' + quoteOr(promiseEff(false), "⑦단계에서 지킬 기준과, ⑤단계에서 이번 주 실행을 적어 주세요.") +
@@ -3992,7 +3994,8 @@ function buildText(){
     L.push("5. 존재 선언문 세 줄");
     L.push("· 존재 줄(나는 누구인가): " + (effDecl() || "—"));
     L.push("· 제안 줄(누구에게 무엇을 주나): " + (offerEff(true) || "—"));
-    L.push("· 약속 줄(흔들릴 때 어떻게 지키나): " + (promiseEff(true) || "—")); L.push("");
+    L.push("· 약속 줄(흔들릴 때 어떻게 지키나): " + (promiseEff(true) || "—"));
+    L.push("· 한 문장 선언문: " + (oneEff(true) || "—")); L.push("");
     L.push("---");
     L.push("개념 출처 — 린 캔버스: 애시 모리아 『Running Lean』(2012) · 핵심 변수·병목: 엘리 골드랫 『더 골』(1984, 제약이론) · 10배 시야: 댄 설리번 『10x Is Easier Than 2x』(2023) · 상위 목표: 사이먼 시넥 『Start with Why』(2009) · 관계·성장 개념: 서윤숙 「뇌과학 경영」 1~9강. 이 정리는 초안이며 성과를 보장하지 않습니다.");
     return L.join("\n");
@@ -4019,6 +4022,7 @@ function buildText(){
   L.push("· 존재 줄(나는 누구인가): " + (effDecl() || "—"));
   L.push("· 제안 줄(누구에게 무엇을 주나): " + (offerEff(false) || "—"));
   L.push("· 약속 줄(흔들릴 때 어떻게 지키나): " + (promiseEff(false) || "—"));
+  L.push("· 한 문장 선언문: " + (oneEff(false) || "—"));
   if ((state.valueA || "").trim()) L.push("· 핵심 가치(가치 카드): " + state.valueA.trim());
   if ((state.hlineA || "").trim()) L.push("· 선택 한 줄(어떤 장면에서 어떤 행동을): " + state.hlineA.trim());
   if ((state.meaningA || "").trim()) L.push("· 의미 한 문장(누구에게 무엇으로): " + state.meaningA.trim());
