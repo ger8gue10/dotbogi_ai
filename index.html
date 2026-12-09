@@ -955,7 +955,7 @@ var STEPS = {
       hint:"반복되는 반응과 그 밑의 문장을 2~3줄로. 6자부터 스키마 후보가 뜹니다.",
       ph:"예: 동업자가 일을 넘기면 ‘괜찮아, 내가 할게’ 하고 떠안는다. 그 밑에는 ‘내가 참으면 관계가 유지된다’는 문장 — 타인 중심성 영역의 자기희생 스키마",
       ex:[
-        "동업자가 일을 넘기면 속으로는 버거워도 ‘괜찮아, 내가 할게’ 하고 떠안아요. 그 밑에는 ‘내가 참으면 관계가 유지된다’는 문장이 있어요. 6강 스키마 표에서 찾아보니 타인 중심성 영역의 자기희생 스키마였어요.",
+        "동업자가 일을 넘기면 속으로는 버거워도 ‘괜찮아, 내가 할게’ 하고 떠안아요. 그 밑에는 ‘내가 참으면 관계가 유지된다’는 문장이 있어요. 스키마 표에서 찾아보니 자기희생 스키마였어요.",
         "일이 잘못되면 ‘내가 부족해서’라고 먼저 결론 내요. 그 밑에는 ‘도움을 청하면 약해 보인다’는 문장이 있어요. 손상된 자율성과 수행 영역의 실패 스키마였어요."
       ]
     },
@@ -1900,7 +1900,7 @@ function valueBoard(){
   var picked = (state.valueB || "").trim();
   var h = "";
   h += '<div class="vwrap"><p class="stag" style="margin-top:0">가치 카드판 · 열 영역, 서른 단어</p>';
-  h += '<p class="hint">8강 활동은 <b>일곱 장 → 세 장 → 한 장</b>입니다. 카드판에서 일단 7개를 고르고, 버리기 아까운 것끼리 “둘 중 하나만 지킨다면?”으로 비교해 3개로 줄인 뒤, <b>지금 내 상황에서 끝까지 붙들 한 장</b>만 남깁니다. 이 앱에서는 그 마지막 한 단어만 눌러 주세요 — 나머지는 머릿속으로 지워 보시면 됩니다. 정답이 아니라 지금의 우선순위입니다.</p>';
+  h += '<p class="hint">아래 서른 단어에서 끌리는 것 <b>7개</b>를 마음속으로 고르고, “둘 중 하나만 지킨다면?”으로 비교해 <b>3개</b>까지 줄인 뒤, <b>지금 내 상황에서 끝까지 붙들 한 단어</b>만 눌러 주세요. 정답이 아니라 지금의 우선순위입니다.</p>';
   h += '<div class="vboard">';
   VALUE_AREAS.forEach(function(a){
     h += '<div class="varea"><p class="vaname">' + a.name + '</p><div class="vchips">' +
@@ -1912,8 +1912,7 @@ function valueBoard(){
   h += '<p class="vsum" id="vsum">' + valueSummary() + '</p>';
   h += '<div class="vown"><label class="vownl" for="vown">빈 카드 · 마음에 드는 단어가 없으면 직접 적습니다</label>' +
     '<input id="vown" type="text" maxlength="20" value="' + esc(isBoardWord(picked) ? "" : picked) + '" placeholder="예: 소박함"></div>';
-  h += '<p class="wsrc">출처 — 8강 「의미경영」 31쪽 가치 카드판(열 영역, 서른 단어) · Schwartz(1992) 열 영역을 교수 재구성, Miller 등(2001) Personal Values Card Sort 방식. ' +
-    '박애·보편주의 두 영역은 9강 「관계적 존재론과 돌봄의 리더십」으로 이어집니다.</p></div>';
+  h += '<p class="savenote" style="margin-top:8px">출처 — Schwartz(1992) 가치 열 영역 · Miller 등(2001) 가치 카드 분류 방식, 뇌과학 경영 8강 참조.</p></div>';
   return h;
 }
 
@@ -1987,11 +1986,11 @@ var HQ_LIST = [
 function hlineBlock(){
   var rule = String(state.ans.b2 || "").trim();
   var h = "";
-  h += '<div class="hline"><p class="stag" style="margin-top:0">7강 · H칸 가설 수정 · 선택 한 줄 · 어떤 장면 · 어떤 행동</p>';
-  h += '<p class="hstep"><span>1</span>고쳐 쓸 규칙 — 2단계(D칸)에서 적은 것</p>';
+  h += '<div class="hline"><p class="stag" style="margin-top:0">선택 한 줄 · 어떤 장면에서 어떤 행동을</p>';
+  h += '<p class="hstep"><span>1</span>고쳐 쓸 내 규칙 — 2단계에서 적은 것</p>';
   h += rule ? '<p class="hrule">' + esc(clip(rule, 180)) + '</p>'
             : '<p class="hrule empty">2단계에서 아직 적지 않았습니다. <button class="linkbtn" type="button" data-gostep="b2">2단계로 가기 →</button></p>';
-  h += '<p class="savenote" style="margin-top:6px">C칸 욕구는 그대로 두고, 이 규칙만 고쳐 씁니다.</p>';
+  h += '<p class="savenote" style="margin-top:6px">바라는 마음은 그대로 둡니다. 그 마음을 지키려고 써 온 규칙만 바꿉니다.</p>';
   h += '<p class="hstep"><span>2</span>셋 중 마음에 걸리는 질문 하나에 한 줄로 답하기</p>';
   h += '<p class="savenote" style="margin-top:6px">①의 규칙은 ‘남이 괜찮아야 나도 괜찮다’처럼 남의 기준으로 나를 움직입니다. 이 질문은 그 자리에 <b>내 기준</b>을 꺼내 놓는 다리입니다. 여기서 나온 답이 ③ 선택 한 줄의 행동이 됩니다.</p><div class="hqlist">';
   HQ_LIST.forEach(function(q, i){
@@ -2264,9 +2263,9 @@ function meaningDraftB(word){
 }
 function meaningBlock(){
   var h = "";
-  h += '<div class="mline"><p class="stag" style="margin-top:0">8강 · 의미 한 문장 · 누구에게 · 무엇으로</p>';
+  h += '<div class="mline"><p class="stag" style="margin-top:0">의미 한 문장 · 누구에게 무엇으로</p>';
   h += '<p class="q2">앞서 결정한 선택(행동)은 누구에게, 무엇으로 닿나요?</p>';
-  h += '<p class="savenote" style="margin-top:6px">7강이 <b>어떤 장면 · 어떤 행동</b>이라면, 8강은 <b>누구에게 · 무엇으로 닿는가</b>입니다. ‘왜’는 이미 ‘(가치)를 위해’에 들어 있습니다. ‘무엇’은 또 하나의 행동이 아니라 그 사람의 하루에서 달라지는 것으로 적습니다. 이 줄이 11강 린 캔버스의 고유 가치 제안으로 이어집니다.</p>';
+  h += '<p class="savenote" style="margin-top:6px">선택 한 줄이 <b>어떤 장면에서 어떤 행동을</b> 하는지라면, 의미 한 문장은 그 행동이 <b>누구에게 무엇으로 닿는지</b>입니다. ‘왜’는 이미 ‘(가치)를 위해’에 들어 있습니다. ‘무엇’은 또 하나의 행동이 아니라, 그 사람의 하루에서 달라지는 것으로 적습니다.</p>';
   h += mlFieldHTML("meaning", "mex");
   h += '</div>';
   return h;
@@ -2522,7 +2521,7 @@ function declMapBlock(){
   h += '<p class="vmaphint">예시를 보고 한 줄씩 <b>내 말로</b>적으세요. 적은 줄로 아래 <b>최종 존재선언</b>이 만들어집니다.</p>';
 
   /* ① 핵심 가치 */
-  h += '<div class="vmrow"><label class="vmlab" for="vm1">① 핵심 가치<em>8강 가치 카드 · 한 단어</em></label>';
+  h += '<div class="vmrow"><label class="vmlab" for="vm1">① 핵심 가치<em>가치 카드에서 고른 한 단어</em></label>';
   if (isB){
     h += word ? '<p class="vmquote">' + esc(word) + '</p>'
       : '<p class="vmquote empty">③단계에서 가치 카드판의 단어를 아직 고르지 않았습니다.</p>';
@@ -2534,9 +2533,9 @@ function declMapBlock(){
   h += '</div>';
 
   /* ②③④ — 틀 · 예시 · 큰 칸 하나 */
-  h += '<div class="vmrow"><p class="vmlab">② 선택 한 줄<em>7강 · 어떤 장면 · 어떤 행동</em></p>' + mlFieldHTML("hline", "vmex2") + '</div>';
-  h += '<div class="vmrow"><p class="vmlab">③ 의미 한 문장<em>8강 · 누구에게 · 무엇으로</em></p>' + mlFieldHTML("meaning", "vmex3") + '</div>';
-  h += '<div class="vmrow"><p class="vmlab">④ 관계 한 줄<em>9강</em></p>' + mlFieldHTML("relation", "vmex4") + '</div>';
+  h += '<div class="vmrow"><p class="vmlab">② 선택 한 줄<em>어떤 장면에서 어떤 행동을</em></p>' + mlFieldHTML("hline", "vmex2") + '</div>';
+  h += '<div class="vmrow"><p class="vmlab">③ 의미 한 문장<em>누구에게 무엇으로</em></p>' + mlFieldHTML("meaning", "vmex3") + '</div>';
+  h += '<div class="vmrow"><p class="vmlab">④ 관계 한 줄<em>누구와 어떻게 함께하는가</em></p>' + mlFieldHTML("relation", "vmex4") + '</div>';
 
   h += '</div>';
   return h;
