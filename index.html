@@ -441,6 +441,14 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .jnote{margin-top:16px;font-size:12px;color:var(--ink-faint);line-height:1.7}
 
 /* ============ PDF로 보기 (화면 위 워크시트) ============ */
+.editbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.editbar .btn{width:auto;margin:0}
+.editnote{font-size:13px;color:var(--ink-soft);margin:0}
+.editsteps{margin:14px 0 6px}
+.echips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.echip{background:#fff;border:1px solid rgba(0,0,0,.14);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink);cursor:pointer;min-height:34px}
+.echip:hover{border-color:var(--gold-deep);color:var(--gold-deep)}
+@media print{.editbar,.editsteps{display:none!important}}
 #pdfView{position:fixed;inset:0;z-index:9999;background:#ebe7de;display:flex;flex-direction:column}
 #pdfView .pv-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#fff;border-bottom:1px solid rgba(0,0,0,.1)}
 #pdfView .pv-t{flex:1 1 auto;min-width:0;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2843,6 +2851,7 @@ function viewResult(){
   var kicker = "돋보기 AI · 워크시트";
 
   var h = '<div class="col">' + masthead(true) + '<main><div id="result">';
+  h += editBar(true);
   h += '<article class="report-card">';
   h += '<header class="rhead">';
   h += '<p class="rkicker">' + kicker + '</p>';
@@ -2865,8 +2874,9 @@ function viewResult(){
   h += '<p class="copystat" id="copyStat" role="status"></p>';
   h += '<div class="fallback is-hidden" id="fallback"></div>';
   h += '<div class="wacts-sub" style="margin-top:6px">' +
-    '<button class="btn small ghost" type="button" id="editBack">← 처음 단계부터 고치기</button>' +
+    '<button class="btn small ghost" type="button" data-goidx="last">← 이전 단계로 돌아가기</button>' +
     '<button class="btn small ghost" type="button" id="backHome">초기화 · 모두 지우고 새로 시작</button></div>';
+  h += editBar(false);
   h += footer();
   h += '</div></main></div>';
   h += railResult(isB);
@@ -3204,6 +3214,19 @@ function moreBlock(){
     '<div class="fallback is-hidden" id="fallback2"></div></div></details>';
 }
 
+/* 결과 화면에서 단계로 돌아가 고치기 — 맨 위(이전 단계 버튼)와 맨 아래(단계 고르기) */
+function editBar(top){
+  var st = stepsFor(), last = st[st.length - 1];
+  if (top){
+    return '<div class="editbar"><button class="btn small ghost" type="button" data-goidx="last">← 이전 단계로 (' +
+      esc(last.no + ' ' + last.name) + ')</button>' +
+      '<span class="editnote">고칠 곳이 있으면 돌아가 고치세요. 고친 내용은 이 결과에 바로 반영됩니다.</span></div>';
+  }
+  var chips = st.map(function(x, i){
+    return '<button class="echip" type="button" data-goidx="' + i + '">' + esc(x.no + ' ' + x.name) + '</button>';
+  }).join("");
+  return '<div class="editsteps"><p class="editnote">고칠 단계를 바로 고르기</p><div class="echips">' + chips + '</div></div>';
+}
 function railResult(isB){
   var items = isB ? [
     ["sec-scene","장면과 목표"],["sec-pattern","반복 패턴"],["sec-value","가치와 선택"],
@@ -3584,7 +3607,8 @@ function openPdfView(mode){
   wrap.setAttribute("aria-label", "워크시트 PDF 보기");
   wrap.innerHTML =
     '<div class="pv-bar">' +
-      '<button class="btn small ghost" type="button" id="pvClose">← 닫기</button>' +
+      '<button class="btn small ghost" type="button" id="pvClose">← 이전으로</button>' +
+      '<button class="btn small ghost" type="button" id="pvEdit">단계로 돌아가 고치기</button>' +
       '<span class="pv-t">' + (isReport ? '보고서 · A4 세로' : (track() === "B" ? '존재 선언문 · A4 가로 1장' : '린 캔버스 · 존재 선언문 · A4 가로 2장')) + '</span>' +
       '<button class="btn small primary" type="button" id="pvSave">PDF로 저장</button>' +
     '</div>' +
@@ -3595,6 +3619,7 @@ function openPdfView(mode){
   var fr = document.getElementById("pvFrame");
   fr.srcdoc = isReport ? reportDocHtml() : pdfDocHtml();
   document.getElementById("pvClose").addEventListener("click", closePdfView);
+  document.getElementById("pvEdit").addEventListener("click", function(){ closePdfView(); goStep(lastIdx()); });
   document.getElementById("pvSave").addEventListener("click", function(){
     var ok = false;
     try { fr.contentWindow.focus(); fr.contentWindow.print(); ok = true; } catch(e){ ok = false; }
@@ -4048,8 +4073,12 @@ function wire(){
   var lab = document.getElementById("loadAnsBtn");
   if (lab) lab.addEventListener("click", pickAnswers);
 
-  var eb = document.getElementById("editBack");
-  if (eb) eb.addEventListener("click", function(){ goStep(0); });
+  Array.prototype.forEach.call(app.querySelectorAll("[data-goidx]"), function(b){
+    b.addEventListener("click", function(){
+      var v = b.getAttribute("data-goidx");
+      goStep(v === "last" ? lastIdx() : parseInt(v, 10));
+    });
+  });
 }
 
 function finish(){
