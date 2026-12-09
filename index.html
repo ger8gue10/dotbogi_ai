@@ -317,6 +317,9 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .tl-ml{margin:8px 0 0;font-size:12.5px;font-weight:700;color:var(--gold-deep)}
 .tline .ans{margin-top:8px;min-height:0;font-size:15.5px;line-height:1.65;padding:10px 12px;overflow:hidden}
 .tline .mlframe{font-size:15px}
+.parts .part{margin-top:14px}
+.parts .q2{margin:2px 0 0;font-size:15px;font-weight:500;color:var(--ink-soft)}
+textarea.ans.partin{min-height:0;margin-top:6px;font-size:15.5px;line-height:1.65;padding:10px 12px;overflow:hidden}
 .tline .savenote,.tline .tl-ml{font-size:13.5px}
 .tline .subin{font-size:15.5px}
 .subin::placeholder{color:var(--ink-faint)}
@@ -963,12 +966,17 @@ var STEPS = {
   B: [
     {
       id:"b1", no:"①", tag:"장면과 목표", name:"고민과 진짜 목표",
-      q:"요즘 가장 자주 부딪히는 관계나 장면 하나를 떠올려 주세요. 그 장면에서 나는 무엇을 하려다 멈추나요?",
-      hint:"장면 → 하려다 멈춘 행동 → 그 관계에서 원하는 모습, 세 줄이면 충분합니다.",
+      q:"요즘 가장 자주 부딪히는 관계나 장면 하나를 떠올려, 아래 세 칸에 차례로 적어 주세요.",
+      hint:"떠오른 장면 하나 → 그 순간 나의 행동 → 그 순간 내가 원하는 모습. 칸마다 한 줄이면 충분합니다.",
+      parts:[
+        { id:"b1p1", label:"1 · 떠오른 장면 하나", q:"언제, 누구와, 어떤 일이 있었나요?" },
+        { id:"b1p2", label:"2 · 그 순간 나의 행동", q:"그때 나는 무엇을 하려다 멈추거나, 대신 무엇을 했나요?" },
+        { id:"b1p3", label:"3 · 그 순간 내가 원하는 모습", q:"그 장면이 어떻게 달라지면 좋겠나요?" }
+      ],
       ph:"예: 동업자와 일 분담이 어긋나는데 말을 꺼내려다 참는다. 관계가 상할까 봐",
       ex:[
-        "동업자와 일 분담이 늘 어긋나는데, 관계가 상할까 봐 말을 꺼내려다 참고 남은 일을 제가 떠안아요. 진짜 원하는 건 ‘서로 상처 주지 않으면서, 어긋난 일을 편하게 말로 조율할 수 있는 사이’예요.",
-        "직원이 실수하면 참지 못하고 대신 해 버려요. 그러고 나서 지쳐요. 원하는 건 ‘실수해도 괜찮은 팀’이에요."
+        "① 동업자와 일 분담이 또 어긋난 주간 회의. ② 관계가 상할까 봐 말을 꺼내려다 참고, 남은 일을 제가 떠안아요. ③ 서로 상처 주지 않으면서, 어긋난 일을 편하게 말로 조율하는 사이가 되고 싶어요.",
+        "① 직원이 같은 실수를 또 한 날. ② 참지 못하고 대신 해 버리고, 그러고 나서 지쳐요. ③ 실수해도 괜찮은 팀이 되면 좋겠어요."
       ]
     },
     {
@@ -1362,6 +1370,22 @@ var SUBQ = {
   a0: [{ id:"biz", label:"사업 이름", q:"워크시트 맨 위에 적을 사업 이름 (사업체가 없으면 ‘나라는 1인 기업’)", ph:"예: 이천 ○○ 피부관리실" }],
   a3: [{ id:"a3act", label:"이번 주 실행", q:"이 변수 하나로 이번 주에 해 볼 작은 실천 하나는?", ph:"예: 첫 상담 마지막 5분을 고객과 일지 쓰기로" }]
 };
+/* 한 단계를 작은 질문 몇 칸으로 — 칸들을 이어 붙인 문장이 그 단계의 답이 된다 */
+function partsJoin(st){
+  return st.parts.map(function(f){ return String(state.ans[f.id] || "").trim(); })
+    .filter(Boolean).map(function(t){ return /[.?!。…]$/.test(t) ? t : t + "."; }).join(" ");
+}
+function partsBlock(st, val){
+  var any = st.parts.some(function(f){ return String(state.ans[f.id] || "").trim(); });
+  if (!any && String(val).trim()) state.ans[st.parts[0].id] = val;   /* 예전에 한 칸에 적은 답은 첫 칸으로 */
+  var h = '<div class="parts">';
+  st.parts.forEach(function(f){
+    h += '<div class="part"><p class="flabel">' + esc(f.label) + '</p><p class="q2">' + esc(f.q) + '</p>' +
+      '<textarea class="ans partin" rows="2" data-part="' + f.id + '" aria-label="' + esc(f.label) + '" placeholder="한 줄로 적어 보세요">' + esc(state.ans[f.id] || "") + '</textarea></div>';
+  });
+  h += '<textarea id="ans" hidden aria-hidden="true">' + esc(val) + '</textarea></div>';
+  return h;
+}
 function subInputs(key){
   var list = SUBQ[key];
   if (!list) return "";
@@ -2725,8 +2749,12 @@ function stepBody(st){
   var cex = (st.cardEx && typeof COACH_EX !== "undefined") ? COACH_EX[st.id] : null;
   h += '<div data-ex="main">' + (cex ? exPair(cex) : exOne(exs[0], st.vboard ? "exmain" : "")) + '</div>';
   if (st.ladder) h += ladderBlock();
+  if (st.parts){
+    h += partsBlock(st, val);
+  } else {
   h += '<p class="flabel">' + (st.ladder ? "1-3 · 그래서 내 상위 목표는 (한 문장)" : "내 답 · 직접 적기") + '</p>';
   h += '<textarea class="ans" id="ans" rows="5" aria-label="' + esc(st.name) + ' 답" placeholder="' + esc(phFor(st)) + '">' + esc(val) + '</textarea>';
+  }
   /* 2단계 — 핵심 표현으로 18가지 스키마 중 가까운 후보를 실시간으로 */
   if (st.id === "b2") h += '<div id="schReco">' + schemaRecoInner(val) + '</div>';
 
@@ -3960,6 +3988,15 @@ function wire(){
   });
 
   var ans = document.getElementById("ans");
+  Array.prototype.forEach.call(app.querySelectorAll("[data-part]"), function(el){
+    function fit(){ if (!el.offsetParent) return; el.style.height = "auto"; el.style.height = (el.scrollHeight + 2) + "px"; }
+    fit();
+    el.addEventListener("input", function(){
+      saveAns(el.getAttribute("data-part"), el.value);
+      fit();
+      if (ans){ ans.value = partsJoin(curStep()); ans.dispatchEvent(new Event("input")); }
+    });
+  });
   if (ans) ans.addEventListener("input", function(){
     var st = curStep();
     saveAns(st.canvas ? CANVAS[state.cellIdx].id : st.id, ans.value);
