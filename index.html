@@ -2390,6 +2390,49 @@ function lineHTML(id, text, emptyMsg){
 
 
 /* 세 줄 — 틀 한 줄 · 예시 하나 · 큰 칸 하나 (칸을 나누지 않고 문장 전체를 직접 쓴다) */
+/* 가치 단어를 바꾸면, 이미 적은 줄 속 ‘예전 단어’도 새 단어로 (조사까지 맞춰) 바꾼다 */
+function swapWordIn(text, oldW, newW){
+  text = String(text || "");
+  if (!oldW || !newW || oldW === newW || text.indexOf("‘" + oldW + "’") < 0) return text;
+  var J = { "을":["을","를"], "를":["을","를"], "이":["이","가"], "가":["이","가"], "은":["은","는"], "는":["은","는"], "과":["과","와"], "와":["과","와"], "으로":["으로","로"], "로":["으로","로"] };
+  return text.split("‘" + oldW + "’").map(function(seg, i){
+    if (i === 0) return seg;
+    var m = seg.match(/^(으로|을|를|이|가|은|는|과|와|로)/);
+    if (!m) return "‘" + newW + "’" + seg;
+    var pair = J[m[1]], j = (m[1] === "으로" || m[1] === "로") ? (hasJong(newW) ? "으로" : "로") : josa(newW, pair[0], pair[1]);
+    return "‘" + newW + "’" + j + seg.slice(m[1].length);
+  }).join("");
+}
+function swapValueInLines(isB, oldW, newW){
+  if (!oldW || !newW || oldW === newW) return;
+  var sw = function(t){ return swapWordIn(t, oldW, newW); };
+  if (isB){
+    state.hlineB = sw(state.hlineB); sset(K.hlineB, state.hlineB);
+    state.meaningB = sw(state.meaningB); sset(K.meaningB, state.meaningB);
+    ["b3","b4","offerB","promiseB"].forEach(function(id){ if (state.ans[id]) saveAns(id, sw(state.ans[id])); });
+  } else {
+    state.hlineA = sw(state.hlineA); sset(K.hlineA, state.hlineA);
+    state.meaningA = sw(state.meaningA); sset(K.meaningA, state.meaningA);
+    state.relationA = sw(state.relationA); sset(K.relationA, state.relationA);
+    ["offerA","promiseA"].forEach(function(id){ if (state.ans[id]) saveAns(id, sw(state.ans[id])); });
+  }
+  /* 화면에 열린 칸도 바로 바꾼다 */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ml]"), function(t){ t.value = rawLine(t.getAttribute("data-ml")); });
+  var a = document.getElementById("ans");
+  if (a && curStep() && state.ans[curStep().id] != null && a.value !== String(state.ans[curStep().id])) a.value = state.ans[curStep().id];
+  Array.prototype.forEach.call(document.querySelectorAll("[data-line]"), function(t){ var v = state.ans[t.getAttribute("data-line")]; if (v) t.value = v; });
+}
+/* 예전에 저장된 줄에 다른 단어가 ‘…’를 위해 로 남아 있으면 지금 고른 가치로 맞춘다 */
+function alignLinesToValue(){
+  [["B", state.valueB], ["A", state.valueA]].forEach(function(p){
+    var V = String(p[1] || "").trim(); if (!V) return;
+    var isB = p[0] === "B";
+    [isB ? state.hlineB : state.hlineA, isB ? state.meaningB : state.meaningA].forEach(function(t){
+      var m = String(t || "").match(/‘([^’]{1,12})’(?:을|를)\s*위해/);
+      if (m && m[1] !== V && m[1] !== "가치") swapValueInLines(isB, m[1], V);
+    });
+  });
+}
 function rawLine(field){
   var isB = track() === "B";
   if (field === "hline") return (isB ? state.hlineB : state.hlineA) || "";
@@ -4146,8 +4189,10 @@ function wire(){
   Array.prototype.forEach.call(app.querySelectorAll("[data-vaw]"), function(b){
     b.addEventListener("click", function(){
       var w = b.getAttribute("data-vaw");
+      var oldA = state.valueA;
       state.valueA = (state.valueA === w) ? "" : w;
       sset(K.valueA, state.valueA);
+      swapValueInLines(false, oldA, state.valueA);
       applySlots();
       refreshSlotUI();
       refreshDeclDraft();
@@ -4214,8 +4259,10 @@ function wire(){
   Array.prototype.forEach.call(app.querySelectorAll("[data-v]"), function(b){
     b.addEventListener("click", function(){
       var w = b.getAttribute("data-v");
+      var oldV = state.valueB;
       state.valueB = (state.valueB === w) ? "" : w;
       sset(K.valueB, state.valueB);
+      swapValueInLines(true, oldV, state.valueB);
       syncValueUI();
       applySlots();
       refreshSlotUI();
@@ -4442,12 +4489,14 @@ function applyAnswers(txt){
     if (k.indexOf("dotbogi.") === 0 && typeof data.items[k] === "string") sset(k, data.items[k]);
   });
   load();
+  alignLinesToValue();
   if (state.branch && state.done){ state.view = "result"; sset(K.view, "result"); }
   render(); window.scrollTo(0,0);
 }
 
 function boot(){
   load();
+  alignLinesToValue();
   render();
 }
 
