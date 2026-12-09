@@ -299,7 +299,7 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .matlist{margin:6px 0 0;padding:10px 12px 10px 28px;background:var(--gold-soft);border-radius:8px;font-size:14px;line-height:1.6}
 .matlist li{margin:2px 0}
 .subq .q2{margin:4px 0 6px}
-.subin{width:100%;box-sizing:border-box;font:inherit;font-size:15.5px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:#fff;color:var(--ink)}
+.subin{width:100%;box-sizing:border-box;font:inherit;font-size:15.5px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--field-bg);color:var(--ink)}
 .subin:focus{outline:2px solid var(--gold-soft);border-color:var(--gold-deep)}
 .ans.small{min-height:70px}
 .mlframe{margin:10px 0 0;font-size:14.5px;line-height:1.65;color:var(--ink-soft)}
@@ -308,6 +308,8 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .exbox.mlex{margin-top:10px}
 .hstep{margin:18px 0 0;font-size:13.5px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px}
 .hstep span{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;background:var(--gold);color:#fff;font-size:12px;flex:none}
+@media (prefers-color-scheme: dark){.hstep span{color:#10263A}}
+.subin::placeholder{color:var(--ink-faint)}
 .hrule{margin:8px 0 0;font-family:var(--serif);font-size:15.5px;line-height:1.7;color:var(--ink);padding:2px 0 2px 11px;border-left:2px solid var(--gold)}
 .hrule.empty{font-family:var(--sans);font-size:13.5px;color:var(--ink-faint);border-left-color:var(--line-strong)}
 .linkbtn{background:none;border:0;padding:0;color:var(--gold-deep);font-weight:700;cursor:pointer;font-size:13.5px}
@@ -446,15 +448,15 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .editnote{font-size:13px;color:var(--ink-soft);margin:0}
 .editsteps{margin:14px 0 6px}
 .echips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.echip{background:#fff;border:1px solid rgba(0,0,0,.14);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink);cursor:pointer;min-height:34px}
+.echip{background:var(--paper);border:1px solid var(--line-strong);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink);cursor:pointer;min-height:34px}
 .echip:hover{border-color:var(--gold-deep);color:var(--gold-deep)}
-@media print{.editbar,.editsteps{display:none!important}}
+@media only print{.editbar,.editsteps{display:none!important}}
 #pdfView{position:fixed;inset:0;z-index:9999;background:#ebe7de;display:flex;flex-direction:column}
-#pdfView .pv-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#fff;border-bottom:1px solid rgba(0,0,0,.1)}
+#pdfView .pv-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
 #pdfView .pv-t{flex:1 1 auto;min-width:0;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:520px){#pdfView .pv-t{display:none}#pdfView .pv-bar .btn{padding:9px 14px}}
 #pdfView .pv-bar .btn{flex:0 0 auto;width:auto;min-width:0;margin:0}
-#pdfView .pv-note{margin:0;padding:7px 12px;font-size:13px;line-height:1.5;color:var(--ink-soft);background:#faf8f3;border-bottom:1px solid rgba(0,0,0,.06)}
+#pdfView .pv-note{margin:0;padding:7px 12px;font-size:13px;line-height:1.5;color:var(--ink-soft);background:var(--paper-2);border-bottom:1px solid var(--line)}
 #pdfView iframe{flex:1;width:100%;border:0;background:#ebe7de}
 /* ============ 9. 인쇄 — 채운 워크시트(A4 가로 2쪽)만 찍힌다 ============ */
 #printsheet{display:none}
