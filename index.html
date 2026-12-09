@@ -981,12 +981,17 @@ var STEPS = {
     },
     {
       id:"b2", no:"②", tag:"자기관찰 · 반복되는 반응과 내 규칙", name:"반복 패턴과 스키마", refbox:true,
-      q:"같은 장면이 반복될 때, 내가 먼저 하는 반응과 그 밑에서 떠오르는 문장은 무엇인가요?",
-      hint:"반복되는 반응과 그 밑의 문장을 2~3줄로. 6자부터 스키마 후보가 뜹니다.",
+      q:"같은 장면이 반복될 때, 내 반응 밑에서 떠오르는 문장은 무엇인가요?",
+      hint:"행동은 1단계에서 가져왔습니다. 그 밑에서 속으로 하는 말을 한두 줄로 적으면, 바로 아래에 가까운 스키마 후보가 뜹니다.",
+      partsMigrate:1,
+      parts:[
+        { id:"b2p1", from:"b1p2", label:"1 · 그 순간 나의 행동", q:"1단계에서 적은 행동을 가져왔습니다. 같은 장면에서 늘 먼저 나오는 반응인지 보고 다듬어 보세요." },
+        { id:"b2p2", label:"2 · 그 밑의 문장", q:"그 밑에서 떠오르는 문장은 무엇인가요?", ph:"속으로 하는 말을 그대로 적어 보세요" }
+      ],
       ph:"예: 동업자가 일을 넘기면 ‘괜찮아, 내가 할게’ 하고 떠안는다. 그 밑에는 ‘내가 참으면 관계가 유지된다’는 문장 — 타인 중심성 영역의 자기희생 스키마",
       ex:[
-        "동업자가 일을 넘기면 속으로는 버거워도 ‘괜찮아, 내가 할게’ 하고 떠안아요. 그 밑에는 ‘내가 참으면 관계가 유지된다’는 문장이 있어요. 스키마 표에서 찾아보니 자기희생 스키마였어요.",
-        "일이 잘못되면 ‘내가 부족해서’라고 먼저 결론 내요. 그 밑에는 ‘도움을 청하면 약해 보인다’는 문장이 있어요. 손상된 자율성과 수행 영역의 실패 스키마였어요."
+        "① 동업자가 일을 넘기면 속으로는 버거워도 ‘괜찮아, 내가 할게’ 하고 떠안아요. ② ‘내가 참으면 관계가 유지된다’는 문장이 떠올라요. 아래 후보에서 자기희생 스키마를 붙였어요.",
+        "① 일이 잘못되면 ‘내가 부족해서’라고 먼저 결론 내요. ② ‘도움을 청하면 약해 보인다’는 문장이 떠올라요. 아래 후보에서 실패 스키마를 붙였어요."
       ]
     },
     {
@@ -1143,6 +1148,7 @@ var state = {
   STEPS.A.concat(STEPS.B).forEach(function(st){
     state.ans[st.id] = "";
     if (st.extra) state.ans[st.extra.id] = "";
+    if (st.parts) st.parts.forEach(function(f){ state.ans[f.id] = null; });   /* null = 아직 안 적음(앞 단계에서 가져오기) */
   });
   CELLS.forEach(function(c){ state.ans[c.id] = ""; });
   /* ② 상위 목표 사다리 — 1-1 왜? · 1-2 그럼 뭐가 좋은데? */
@@ -1258,6 +1264,7 @@ function resetProgress(){
   state.slotTouched = { hline:false, meaning:false, relation:false };
   state.cellTouched = {};
   Object.keys(state.ans).forEach(function(id){ state.ans[id] = ""; });
+  STEPS.A.concat(STEPS.B).forEach(function(st){ if (st.parts) st.parts.forEach(function(f){ state.ans[f.id] = null; }); });
 }
 function goHome(){
   if (hasAnswers() && !confirm("처음 화면으로 가면 지금까지 쓴 답이 모두 지워집니다.\n남겨 두려면 ‘취소’를 누르고 ‘내 답 파일로 저장’을 먼저 하세요.\n\n그래도 모두 지우고 새로 시작할까요?")) return;
@@ -1371,17 +1378,25 @@ var SUBQ = {
   a3: [{ id:"a3act", label:"이번 주 실행", q:"이 변수 하나로 이번 주에 해 볼 작은 실천 하나는?", ph:"예: 첫 상담 마지막 5분을 고객과 일지 쓰기로" }]
 };
 /* 한 단계를 작은 질문 몇 칸으로 — 칸들을 이어 붙인 문장이 그 단계의 답이 된다 */
+function partVal(f){
+  var v = state.ans[f.id];
+  if (v == null && f.from) v = state.ans[f.from];
+  return String(v || "");
+}
 function partsJoin(st){
-  return st.parts.map(function(f){ return String(state.ans[f.id] || "").trim(); })
-    .filter(Boolean).map(function(t){ return /[.?!。…]$/.test(t) ? t : t + "."; }).join(" ");
+  return st.parts.map(function(f){ return partVal(f).trim(); })
+    .filter(Boolean).map(function(t){ return /[.?!。…)]$/.test(t) ? t : t + "."; }).join(" ");
 }
 function partsBlock(st, val){
-  var any = st.parts.some(function(f){ return String(state.ans[f.id] || "").trim(); });
-  if (!any && String(val).trim()) state.ans[st.parts[0].id] = val;   /* 예전에 한 칸에 적은 답은 첫 칸으로 */
+  var any = st.parts.some(function(f){ return state.ans[f.id] != null && String(state.ans[f.id]).trim(); });
+  if (!any && String(val).trim()){   /* 예전에 한 칸에 적은 답은 정해 둔 칸으로, 나머지 칸은 비움 */
+    var mi = st.partsMigrate || 0;
+    st.parts.forEach(function(f, k){ state.ans[f.id] = (k === mi) ? val : ""; });
+  }
   var h = '<div class="parts">';
   st.parts.forEach(function(f){
     h += '<div class="part"><p class="flabel">' + esc(f.label) + '</p><p class="q2">' + esc(f.q) + '</p>' +
-      '<textarea class="ans partin" rows="2" data-part="' + f.id + '" aria-label="' + esc(f.label) + '" placeholder="한 줄로 적어 보세요">' + esc(state.ans[f.id] || "") + '</textarea></div>';
+      '<textarea class="ans partin" rows="2" data-part="' + f.id + '" aria-label="' + esc(f.label) + '" placeholder="' + esc(f.ph || "한 줄로 적어 보세요") + '">' + esc(partVal(f)) + '</textarea></div>';
   });
   h += '<textarea id="ans" hidden aria-hidden="true">' + esc(val) + '</textarea></div>';
   return h;
@@ -1953,9 +1968,9 @@ function schemaCandidates(text){
   if (!all.length) return [];
   var top = all[0].score;
   if (top < 2) return [];
-  var floor = Math.max(2, Math.ceil(top * 0.55));
+  var floor = Math.max(1, Math.ceil(top * 0.35));
   var out = [];
-  for (var i = 0; i < all.length && out.length < 3; i++){
+  for (var i = 0; i < all.length && out.length < 4; i++){
     if (i === 0 || all[i].score >= floor) out.push(all[i]);
   }
   return out;
@@ -2756,7 +2771,7 @@ function stepBody(st){
   h += '<textarea class="ans" id="ans" rows="5" aria-label="' + esc(st.name) + ' 답" placeholder="' + esc(phFor(st)) + '">' + esc(val) + '</textarea>';
   }
   /* 2단계 — 핵심 표현으로 18가지 스키마 중 가까운 후보를 실시간으로 */
-  if (st.id === "b2") h += '<div id="schReco">' + schemaRecoInner(val) + '</div>';
+  if (st.id === "b2") h += '<div id="schReco" class="schrec">' + schemaRecoInner(st.parts ? partsJoin(st) : val) + '</div>';
 
   h += subInputs(st.id);
   if (st.extra && st.hline) h += extraBlock(st.extra, val);
@@ -4027,15 +4042,16 @@ function wire(){
     var b = el && el.closest ? el.closest(".schip") : null;
     if (!b) return;
     var m = { area: b.getAttribute("data-scarea"), name: b.getAttribute("data-scname") };
-    var ta = document.getElementById("ans");
+    var ta = app.querySelector('[data-part="b2p2"]') || document.getElementById("ans");
     if (!ta) return;
     var cur = schSelected(ta.value);
     var next = schHas(cur, m) ? cur.filter(function(x){ return !(x.area === m.area && x.name === m.name); }) : cur.concat([m]);
     var base = ta.value.replace(/\s+$/, "").replace(/\s*[—–-]\s*\([^()]*영역[^()]*\)\s*$/, "");
     var lab = schLabel(next);
     ta.value = lab ? (base + " — (" + lab + ")") : base;
-    saveAns("b2", ta.value);
-    schBox.innerHTML = schemaRecoInner(ta.value);
+    if (ta.hasAttribute("data-part")) ta.dispatchEvent(new Event("input"));
+    else saveAns("b2", ta.value);
+    schBox.innerHTML = schemaRecoInner(document.getElementById("ans").value);
   });
 
   /* 빈칸(슬롯) — 채우는 대로 세 줄과 최종 존재선언이 따라 바뀐다 */
