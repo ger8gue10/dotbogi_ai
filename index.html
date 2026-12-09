@@ -934,13 +934,13 @@ var STEPS = {
       canvas:true
     },
     {
-      id:"decl", no:"⑦", tag:"1~9강 · 존재선언", name:"존재선언",
+      id:"decl", no:"⑦", tag:"가치 · 관계 · 존재", name:"존재선언",
       decl:true
     }
   ],
   B: [
     {
-      id:"b1", no:"①", tag:"1강 · 존재 양식", name:"고민과 진짜 목표",
+      id:"b1", no:"①", tag:"장면과 목표", name:"고민과 진짜 목표",
       q:"요즘 가장 자주 부딪히는 관계나 장면 하나를 떠올려 주세요. 그 장면에서 나는 무엇을 하려다 멈추나요?",
       hint:"장면 → 하려다 멈춘 행동 → 그 관계에서 원하는 모습, 세 줄이면 충분합니다.",
       ph:"예: 동업자와 일 분담이 어긋나는데 말을 꺼내려다 참는다. 관계가 상할까 봐",
@@ -950,7 +950,7 @@ var STEPS = {
       ]
     },
     {
-      id:"b2", no:"②", tag:"2·3·4·6강 · 자기관찰 · D칸 가설 발견", name:"반복 패턴과 스키마", refbox:true,
+      id:"b2", no:"②", tag:"자기관찰 · 반복되는 반응과 내 규칙", name:"반복 패턴과 스키마", refbox:true,
       q:"같은 장면이 반복될 때, 내가 먼저 하는 반응과 그 밑에서 떠오르는 문장은 무엇인가요?",
       hint:"반복되는 반응과 그 밑의 문장을 2~3줄로. 6자부터 스키마 후보가 뜹니다.",
       ph:"예: 동업자가 일을 넘기면 ‘괜찮아, 내가 할게’ 하고 떠안는다. 그 밑에는 ‘내가 참으면 관계가 유지된다’는 문장 — 타인 중심성 영역의 자기희생 스키마",
@@ -960,7 +960,7 @@ var STEPS = {
       ]
     },
     {
-      id:"b3", no:"③", tag:"7·8강 · 선택과 의미 · 틈 만들기", name:"가치와 선택", vboard:true, hline:true, meaning:true,
+      id:"b3", no:"③", tag:"가치 · 선택 · 의미", name:"가치와 선택", vboard:true, hline:true, meaning:true,
       q:"이 관계에서 내가 진짜 지키고 싶은 것은 무엇인가요?",
       hint:"좋은 사람처럼 보이는 것이 아니라, 내가 어떤 사람으로 서고 싶은지로 적어 보세요.",
       ph:"예: 동업자 앞에서 솔직한 사람이고 싶다",
@@ -978,9 +978,9 @@ var STEPS = {
       }
     },
     {
-      id:"b4", no:"④", tag:"9강 · 관계 · 경청 · 돌봄", name:"관계 한 줄과 작은 실천",
+      id:"b4", no:"④", tag:"관계 · 경청 · 돌봄", name:"관계 한 줄과 작은 실천",
       q:"나는 누구와, 어떻게 함께하며, 그 관계 속에서 어떤 사람이 되고 싶나요? 그 관계에서 이번 주에 해 볼 작은 실천(경청·돌봄) 하나도 함께 적어 보세요.",
-      hint:"9강 틀 ‘나는 누구와, 어떻게 함께하며, 무엇이 된다’로 한 줄. 실천은 이번 주에 할 수 있는 하나.",
+      hint:"‘나는 누구와, 어떻게 함께하며, 무엇이 된다’ 틀로 한 줄. 실천은 이번 주에 할 수 있는 하나.",
       ph:"예: 나는 동업자와 먼저 사정을 나누는 방식으로 함께하며, 말해도 안전한 사람이 된다",
       ex:[
         "나는 동업자와 먼저 사정을 나누는 방식으로 함께하며, 말해도 안전한 사람이 됩니다. 이번 주에는 일 분담 이야기를 제가 먼저 꺼내고, 동업자 이야기를 2분 동안 끊지 않고 들어 볼게요.",
@@ -1002,7 +1002,7 @@ var STEPS = {
 var DECL_FALLBACK_EX = "나는 돌봄으로, 잠 못 드는 사람들 곁에 머무는 브레인 헬스 리더다";
 var DECLSTEP = {
   q1: "나는 어떤 가치로, 누구와 함께하는, 어떤 존재로 서고 싶나요?",
-  guide1: "8·9강의 가치 카드에서 고른 한 단어와 9강의 관계 한 줄을 이어 보세요. 틀은 ‘나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다’입니다.",
+  guide1: "지키는 가치 한 단어와, 누구와 어떻게 함께하는지를 이어 보세요. 틀은 ‘나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다’입니다.",
   ph1: "예: " + DECL_FALLBACK_EX,
   ex:{
     decl:{
@@ -1425,8 +1425,8 @@ function lineQ(id, label, q, ph, val, note){
 }
 function declLinesBlock(isB){
   var h = '<div class="qblock">';
-  h += '<p class="stag">11강 · 존재 선언문 세 줄</p>';
-  h += '<p class="soft scr" style="margin-top:4px">위 문장이 <b>존재 줄</b>입니다. 아래 두 줄을 더하면 11강 존재 선언문 세 줄이 됩니다. 비워 두면 워크시트에 손으로 쓸 빈 줄이 남습니다.</p>';
+  h += '<p class="stag">존재 선언문 세 줄</p>';
+  h += '<p class="soft scr" style="margin-top:4px">위 문장이 <b>존재 줄</b>입니다. 아래 두 줄을 더하면 존재 선언문 세 줄이 됩니다. 비워 두면 워크시트에 손으로 쓸 빈 줄이 남습니다.</p>';
   var oid = isB ? "offerB" : "offerA", pid = isB ? "promiseB" : "promiseA", kid = isB ? "keepB" : "keepA";
   if (!isB) h += '<p class="flabel">제안 줄 재료 · 캔버스에서</p>' + (offerMaterials() || '<p class="soft">캔버스 ⑨ · ② · ① · ③을 채우면 여기에 재료가 보입니다.</p>');
   h += lineQ(oid, "제안 줄 · 무엇을 내놓는가",
@@ -2500,13 +2500,13 @@ function assembleDeclFromLines(){
 }
 function valueWordChips(){
   var picked = (state.valueA || "").trim();
-  var h = '<details class="why whyfold" style="margin-top:9px"><summary>8강 가치 카드판 · 서른 단어에서 고르기</summary><div class="whybody"><div class="vmapwords">';
+  var h = '<details class="why whyfold" style="margin-top:9px"><summary>가치 카드판 · 서른 단어에서 고르기</summary><div class="whybody"><div class="vmapwords">';
   VALUE_AREAS.forEach(function(a){
     a.words.forEach(function(w){
       h += '<button class="vmapword" type="button" data-vaw="' + w + '" aria-pressed="' + (picked === w ? "true" : "false") + '">' + w + '</button>';
     });
   });
-  h += '</div></div><p class="wsrc">출처 — 8강 「의미경영」 가치 카드판 · Schwartz(1992) 열 영역, 교수 재구성.</p></details>';
+  h += '</div></div><p class="wsrc">출처 — Schwartz(1992) 가치 열 영역, 뇌과학 경영 8강 참조.</p></details>';
   return h;
 }
 function declMapBlock(){
@@ -2781,15 +2781,16 @@ function extraBlock(extra, mainVal){
 /* ===== ⑦ 존재선언 (1~9강 기반) — 네 줄로 한 문장을 세운다 ===== */
 function whyDecl(){
   var body =
-    '<p class="wtxt"><b>1강</b> 존재 양식 — 어떤 사람으로 서는가 · <b>2·3·4·6강</b> 자기관찰과 스키마 — 반복되는 자동 반응 · <b>7·8강</b> 선택과 의미 — 지키고 싶은 가치와 경계 · <b>9강</b> 돌봄의 리더십 — 곁에 있는 사람을 어떻게 대하는가.</p>' +
-    '<p class="wtxt">이 네 갈래를 한 문장(존재선언)으로 모읍니다. 8강 가치 카드의 한 단어, 7강의 선택 한 줄, 8강 의미 한 문장, 9강 관계 한 줄이 재료가 됩니다.</p>';
-  return '<details class="why whyfold"><summary>1~9강에서 무엇을 가져오나</summary><div class="whybody">' + body + '</div></details>';
+    '<p class="wtxt">존재선언은 기술이나 스펙이 아니라, 일하는 내가 <b>어떤 사람으로 서는가</b>를 한 문장으로 세운 것입니다. 네 가지를 떠올려 보세요.</p>' +
+    '<p class="wtxt">① 끝까지 지키고 싶은 <b>가치</b> 한 단어 · ② 흔들리는 <b>장면</b>에서 고르는 <b>행동</b> · ③ 그 행동이 <b>누구에게 무엇으로</b> 닿는지 · ④ 그 사람과 <b>어떻게 함께하는지</b>. 이 넷을 이어 ‘나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다’로 씁니다.</p>' +
+    '<p class="wtxt" style="color:var(--ink-faint)">뇌과학 경영 7~9강을 들었다면 그때 쓴 가치 카드·선택 한 줄·의미 한 문장·관계 한 줄을 가져오면 됩니다.</p>';
+  return '<details class="why whyfold"><summary>존재선언, 무엇을 재료로 쓰나</summary><div class="whybody">' + body + '</div></details>';
 }
 function declBody(){
   var h = "";
   var pv = stepsFor()[curIdx() - 1];
 
-  h += '<p class="stag">1~9강 · 가치·관계·존재</p>';
+  h += '<p class="stag">가치 · 관계 · 존재</p>';
   h += '<h2 class="sname">존재선언</h2>';
   h += '<p class="q">' + esc(DECLSTEP.q1) + '</p>';
   h += whyDecl();
@@ -2797,7 +2798,7 @@ function declBody(){
   h += '<div class="qblock">';
   h += '<p class="flabel" style="margin-top:0">최종 존재선언 <span class="lblnote">· 내 말로 한두 문장</span></p>';
   h += '<textarea class="ans" id="declA" rows="4" aria-label="최종 존재선언" placeholder="' + esc(DECLSTEP.ph1) + '">' + esc(declShown()) + '</textarea>';
-  h += '<p class="savenote" style="margin-top:6px">9강 예 — ' + esc(DECL_FALLBACK_EX) + '</p>';
+  h += '<p class="savenote" style="margin-top:6px">예 — ' + esc(DECL_FALLBACK_EX) + '</p>';
   h += '</div>';
   h += declLinesBlock(false);
 
@@ -2837,7 +2838,7 @@ function viewResult(){
   var br = BR[state.branch];
   var now = new Date();
   var title = isB ? "나의 존재 선언문" : "나의 뉴로-린 캔버스와 존재 선언문";
-  var kicker = "돋보기 AI · 제11강 워크시트";
+  var kicker = "돋보기 AI · 워크시트";
 
   var h = '<div class="col">' + masthead(true) + '<main><div id="result">';
   h += '<article class="report-card">';
@@ -2858,7 +2859,7 @@ function viewResult(){
     '<button class="btn" type="button" id="loadAnsBtn">저장한 답 불러오기</button>' +
     '</div>' +
     '<p class="savenote" style="margin:-4px 0 12px">‘내 답 파일로 저장’은 지금까지 쓴 답을 작은 파일(.json) 하나로 내려받습니다. 다른 컴퓨터·다른 날에도 이 파일을 불러오면 그대로 이어서 고치고 출력할 수 있습니다.</p>' +
-    '<p class="savenote" style="margin:-4px 0 12px">' + (isB ? "존재 선언문은 11강 워크시트 꼴(A4 가로 1장)" : "린 캔버스는 11강 워크시트 꼴(A4 가로 2장)") + ', 보고서는 위 정리 그대로(A4 세로)로 열립니다. 열린 화면에서 ‘PDF로 저장’을 누르세요.</p>';
+    '<p class="savenote" style="margin:-4px 0 12px">' + (isB ? "존재 선언문은 워크시트 꼴(A4 가로 1장)" : "린 캔버스와 존재 선언문은 워크시트 꼴(A4 가로 2장)") + ', 보고서는 위 정리 그대로(A4 세로)로 열립니다. 열린 화면에서 ‘PDF로 저장’을 누르세요.</p>';
   h += '<p class="copystat" id="copyStat" role="status"></p>';
   h += '<div class="fallback is-hidden" id="fallback"></div>';
   h += '<div class="wacts-sub" style="margin-top:6px">' +
@@ -2922,7 +2923,7 @@ function bodyA(){
     quoteOr(declText, "⑦단계로 돌아가 나를 한 문장으로 세워 주세요.", "declQuote") +
     '<p class="flabel">제안 줄</p>' + quoteOr(offerEff(false), "⑦단계에서 제안 줄을 적어 주세요.") +
     '<p class="flabel">약속 줄</p>' + quoteOr(promiseEff(false), "⑦단계에서 지킬 기준과, ⑤단계에서 이번 주 실행을 적어 주세요.") +
-    '<p class="soft">기술이나 스펙이 아니라, 상대 곁에 어떤 존재로 서는가를 세운 문장입니다. 1~9강의 가치·관계 언어를 ⑦단계에서 한 문장으로 모았습니다.</p>' +
+    '<p class="soft">기술이나 스펙이 아니라, 상대 곁에 어떤 존재로 서는가를 세운 문장입니다. 지키는 가치와 함께하는 사람을 ⑦단계에서 한 문장으로 모았습니다.</p>' +
     '<details class="more"><summary>여기서 바로 다듬기</summary><div class="morebody">' +
       '<p class="flabel" style="margin-top:0">존재선언</p>' +
       '<textarea class="rinput" id="decl" rows="3" aria-label="존재선언" placeholder="나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.">' + esc(declShown()) + '</textarea>' +
@@ -2952,15 +2953,15 @@ function bodyB(){
 
   h += '<section class="rsec" id="sec-pattern"><span class="secno">02</span><h3>반복 패턴과 스키마</h3>' +
     quoteOr(pattern, "2단계로 돌아가 반복되는 반응과 그 밑의 문장을 적어 주세요.") +
-    '<p class="soft">반복되는 장면 → 자동 반응 → 그 밑의 문장. 이 가설을 03에서 H칸으로 고쳐 씁니다.</p></section>';
+    '<p class="soft">반복되는 장면 → 자동 반응 → 그 밑의 문장. 이 규칙을 03에서 선택 한 줄로 고쳐 씁니다.</p></section>';
 
   h += '<section class="rsec" id="sec-value"><span class="secno">03</span><h3>가치와 선택</h3>' +
     ((state.valueB || "").trim()
-      ? '<p class="flabel" style="margin-top:6px">고른 가치 · 8강 가치 카드판(열 영역, 서른 단어)</p>' +
+      ? '<p class="flabel" style="margin-top:6px">고른 가치 · 가치 카드판(서른 단어)</p>' +
         '<p><span class="vpick">' + esc((state.valueB || "").trim()) + '</span></p>' +
         '<p class="skeleton">7장 → 3장 → 한 장으로 줄여 남긴 단어입니다. 목표(끝나는 것)·욕구(채우면 가라앉는 것)가 아니라 계속 고르는 방향인지 한 번 더 봐 주세요.</p>'
       : '') +
-    (hline ? '<p class="flabel">7강 선택 한 줄 · H칸 가설 수정(틈 만들기)</p>' + quoteOr(hline, "3단계(틈 만들기)로 돌아가 ‘만약 (장면)이면, 나는 (가치)를 위해 (행동)을 한다’를 적어 주세요.") : '') +
+    (hline ? '<p class="flabel">선택 한 줄 · 어떤 장면에서 어떤 행동을</p>' + quoteOr(hline, "3단계로 돌아가 ‘만약 (장면)이면, 나는 (가치)를 위해 (행동)을 한다’를 적어 주세요.") : '') +
     '<p class="flabel">지키고 싶은 것</p>' + quoteOr(keep, "3단계로 돌아가 지키고 싶은 것을 적어 주세요.") +
     '<p class="flabel">멈추고 싶은 반응</p>' + quoteOr(stop, "3단계에서 이어서 적어 주세요.") +
     '<p class="soft">둘이 어긋나는 지점이 있으면, 그곳이 이번 주에 가장 먼저 볼 자리입니다.</p></section>';
@@ -2968,7 +2969,7 @@ function bodyB(){
   h += '<section class="rsec" id="sec-key"><span class="secno">04</span><h3>관계 한 줄과 작은 실천</h3>' +
     '<p class="flabel" style="margin-top:6px">관계 한 줄</p>' + quoteOr(key, "4단계로 돌아가 ‘나는 누구와, 어떻게 함께하며, 무엇이 되는가’를 적어 주세요.") +
     '<p class="flabel">이번 주 작은 실천</p>' + quoteOr(exp, "4단계에서 이어서 적어 주세요.") +
-    '<p class="soft">9강 틀은 ‘나는 누구와, 어떻게 함께하며, 무엇이 된다’입니다. 실천은 1주 안에 끝나는 하나면 충분합니다.</p></section>';
+    '<p class="soft">관계 한 줄의 틀은 ‘나는 누구와, 어떻게 함께하며, 무엇이 된다’입니다. 실천은 1주 안에 끝나는 하나면 충분합니다.</p></section>';
 
   h += '<section class="rsec" id="sec-decl"><span class="secno">05</span><h3>존재 선언문 세 줄</h3>' +
     '<p class="soft scr" style="margin-top:0">위 세 줄로 조립한 초안입니다. 세 줄을 고치면 아래 문장도 바로 바뀌고, 직접 고쳐도 됩니다.</p>' +
@@ -3364,18 +3365,18 @@ function pageMapB(){
   h += shHead("돋보기 AI · 관계·성장 정리", "가치·의미 지도 — 네 줄", "Value & Meaning Map");
   h += '<div class="sh-four" style="margin-bottom:2.6mm"><p class="sh-sub">가치·의미 지도 네 줄 <span>— 적은 그대로 들어갑니다</span></p>';
   h += shLines([
-    ["① 핵심 가치", "8강 가치 카드 · 한 단어", V],
-    ["② 선택 한 줄", "7강 H칸 · 만약 …이면", state.hlineB],
-    ["③ 의미 한 문장", "8강 · 나는 …을 위해", state.meaningB],
-    ["④ 관계 한 줄", "9강 · 나는 …와 함께하며", firstSentence(A.b4 || "")]
+    ["① 핵심 가치", "가치 카드 · 한 단어", V],
+    ["② 선택 한 줄", "어떤 장면 · 어떤 행동", state.hlineB],
+    ["③ 의미 한 문장", "누구에게 · 무엇으로", state.meaningB],
+    ["④ 관계 한 줄", "누구와 · 어떻게", firstSentence(A.b4 || "")]
   ]);
   h += '</div>';
-  h += '<div class="sh-four"><p class="sh-sub">그 밖에 <span>— 1~9강에서 남긴 것</span></p>';
+  h += '<div class="sh-four"><p class="sh-sub">그 밖에 <span>— 앞 단계에서 남긴 것</span></p>';
   h += shLines([
-    ["부딪히는 장면", "1강", A.b1],
-    ["반복 패턴·스키마", "2·6강", A.b2],
-    ["멈추고 싶은 반응", "7강 · 멈춤선", A.b3x],
-    ["이번 주 작은 실천", "9강 · 돌봄 한 장면", A.b4x]
+    ["부딪히는 장면", "1단계", A.b1],
+    ["반복 패턴·스키마", "2단계", A.b2],
+    ["멈추고 싶은 반응", "멈출 반응", A.b3x],
+    ["이번 주 작은 실천", "경청·돌봄 한 장면", A.b4x]
   ]);
   h += '</div>';
   h += shFoot(1);
@@ -3388,21 +3389,21 @@ function pageDecl(isB){
   var V = ((isB ? state.valueB : state.valueA) || "").trim();
   var h = '<section class="sheet sheet-decl">';
   h += shHead(isB ? "돋보기 AI · 관계·성장 정리" : "돋보기 AI · 사업 정리", "나의 존재선언문", "My Declaration");
-  h += '<p class="sh-sub" style="margin-bottom:1.6mm">① 존재선언 <span>9강 — 나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다</span></p>';
+  h += '<p class="sh-sub" style="margin-bottom:1.6mm">① 존재선언 <span>나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다</span></p>';
   h += '<div class="sh-decl"><p>' + psBody(effDecl(), isB ? "세 줄을 적으면 이 자리에 내 존재선언 한 줄이 들어갑니다." : "아직 적지 않았습니다.") + '</p></div>';
   /* 사업 갈래(A)는 존재선언을 한 칸으로만 받으므로 네 줄 지도를 찍지 않는다 */
   if (isB) h += '<p class="sh-sub" style="margin:2.4mm 0 1.6mm">② 가치·의미 지도 네 줄 <span>— 존재선언의 재료</span></p>';
   if (isB) h += shLines([
-    ["① 핵심 가치", "8강 가치 카드 · 한 단어", V],
-    ["② 선택 한 줄", "7강 H칸", (isB ? state.hlineB : state.hlineA)],
-    ["③ 의미 한 문장", "8강", (isB ? state.meaningB : state.meaningA)],
-    ["④ 관계 한 줄", "9강", (isB ? state.ans.b4 : state.relationA)]
+    ["① 핵심 가치", "가치 카드 · 한 단어", V],
+    ["② 선택 한 줄", "어떤 장면 · 어떤 행동", (isB ? state.hlineB : state.hlineA)],
+    ["③ 의미 한 문장", "누구에게 · 무엇으로", (isB ? state.meaningB : state.meaningA)],
+    ["④ 관계 한 줄", "누구와 · 어떻게", (isB ? state.ans.b4 : state.relationA)]
   ]);
   if (isB){
     h += '<p class="sh-sub" style="margin:2.4mm 0 1.6mm">③ 이번 주에 해 볼 것</p>';
     h += shLines([
-      ["멈추고 싶은 반응", "7강 · 멈춤선", state.ans.b3x],
-      ["이번 주 작은 실천", "9강 · 경청과 돌봄", state.ans.b4x]
+      ["멈추고 싶은 반응", "멈출 반응", state.ans.b3x],
+      ["이번 주 작은 실천", "경청과 돌봄", state.ans.b4x]
     ]);
   }
   h += shFoot(2);
@@ -3417,7 +3418,7 @@ function nlCell(cls, area, head, sub, val, extra){
     (extra ? '<p class="nl-x">' + esc(extra[0]) + ' : ' + (extra[1] ? '<b>' + esc(extra[1]) + '</b>' : '') + '</p>' : '') + '</div>';
 }
 function nlFoot(page, total){
-  return '<div class="nl-foot"><span>뇌과학 경영 Ⅱ · 제11강 · [워크숍] 뉴로-린 캔버스 9단계 설계 · 돋보기 AI</span><span>' + page + ' / ' + (total || 2) + '</span></div>';
+  return '<div class="nl-foot"><span>돋보기 AI · 린 캔버스와 존재 선언문 · 뇌과학 경영 Ⅱ 11강 참조</span><span>' + page + ' / ' + (total || 2) + '</span></div>';
 }
 function pageCanvasNL(){
   var A = state.ans;
@@ -3438,7 +3439,7 @@ function pageCanvasNL(){
   var kv = String(A.a3 || "").trim();
   h += '<div class="nl-key"><span>핵심 변수 하나 (가설) : ' + (kv ? '<b>' + esc(kv) + '</b>' : '<i>&nbsp;</i>') + '</span>' +
     '<span>이번 주 실행 : ' + (subVal("a3act") ? '<b>' + esc(subVal("a3act")) + '</b>' : '<i>&nbsp;</i>') + '</span></div>';
-  h += '<p class="nl-src">Source: Maurya (2012) Lean Canvas 배치 · 뉴로-린 세 축은 교수 모델 (○) · 이 워크시트는 제출하지 않습니다</p>';
+  h += '<p class="nl-src">Source: Maurya (2012) Lean Canvas 배치 · 뉴로-린 세 축은 교수 모델 (○) · 뇌과학 경영 Ⅱ 11강 참조</p>';
   h += nlFoot(1);
   h += '</section>';
   return h;
@@ -3454,20 +3455,20 @@ function pageDeclNL(isB){
   var h = '<section class="sheet nl">';
   h += '<div class="nl-top"><div><p class="nl-kick">' + (isB ? '워크시트 · 관계·개인 성장' : '워크시트 2') + '</p><h1 class="nl-title">나의 존재 선언문 세 줄</h1></div></div>';
   var mean = String((isB ? state.meaningB : state.meaningA) || "").trim();
-  var copyNote = '<span class="ph">7강 워크시트에서 옮겨 적기</span>';
+  var copyNote = '<span class="ph">손으로 적기</span>';
   h += '<table class="nl-mat"><thead><tr><th>재료</th><th>내가 이미 쓴 문장</th></tr></thead><tbody>';
   if (isB){
     var keepStop = [String(A.b3 || "").trim(), String(A.b3x || "").trim() ? ("멈출 반응 · " + String(A.b3x).trim()) : ""].filter(Boolean).join("  ·  ");
-    h += '<tr><td>8강 의미 한 문장</td><td>' + psBody(mean, "　") + '</td></tr>' +
-      '<tr><td>7강 선택 한 줄</td><td>' + psBody(state.hlineB, "　") + '</td></tr>' +
-      '<tr><td>9강 관계 한 줄</td><td>' + psBody(firstSentence(A.b4 || ""), "　") + '</td></tr>' +
+    h += '<tr><td>의미 한 문장</td><td>' + psBody(mean, "　") + '</td></tr>' +
+      '<tr><td>선택 한 줄</td><td>' + psBody(state.hlineB, "　") + '</td></tr>' +
+      '<tr><td>관계 한 줄</td><td>' + psBody(firstSentence(A.b4 || ""), "　") + '</td></tr>' +
       '<tr><td>지키고 싶은 것 · 멈출 반응</td><td>' + psBody(clip(keepStop, 150), "　") + '</td></tr>' +
       '<tr><td>이번 주 작은 실천</td><td>' + psBody(A.b4x, "　") + '</td></tr>';
   } else {
-    h += '<tr><td>8강 의미 한 문장</td><td>' + (mean ? psBody(mean, "　") : '<span class="ph">8강 워크시트에서 옮겨 적기</span>') + '</td></tr>' +
-      '<tr><td>9강 존재 선언 초안</td><td>' + psBody(decl, "　") + '</td></tr>' +
+    h += '<tr><td>의미 한 문장</td><td>' + (mean ? psBody(mean, "　") : '<span class="ph">손으로 적기</span>') + '</td></tr>' +
+      '<tr><td>존재 선언 초안</td><td>' + psBody(decl, "　") + '</td></tr>' +
       '<tr><td>캔버스 ② · ① · ③ · ⑨</td><td>' + psBody(canvasMat, "　") + '</td></tr>' +
-      '<tr><td>7강 선택 한 줄 · ⑧</td><td>' + (hl ? '' : copyNote + (c8 ? '  ·  ' : '')) + (choiceMat ? esc(choiceMat) : '') + '</td></tr>';
+      '<tr><td>선택 한 줄 · ⑧</td><td>' + (hl ? '' : copyNote + (c8 ? '  ·  ' : '')) + (choiceMat ? esc(choiceMat) : '') + '</td></tr>';
   }
   h += '</tbody></table>';
   h += '<div class="nl-line s1"><b>존재 줄</b>' + (decl ? '<span class="mine">' + esc(decl) + '</span>' :
@@ -3478,7 +3479,7 @@ function pageDeclNL(isB){
   h += '<div class="nl-line s3"><b>약속 줄</b>' + promiseHTML(isB, B) + '</div>';
   h += '<p class="nl-chk">점검 · ☐ 넓지 않은가　☐ 내 말인가　☐ 지킬 수 있는가　☐ 존재가 보이는가　☐ 소리 내어 1분 안에 들어오는가</p>';
   h += '<div class="nl-spacer"></div>';
-  h += '<p class="nl-src">Source: 교수 모델 (○) · 이 워크시트는 제출하지 않습니다 · 12강 발표 때 가져옵니다</p>';
+  h += '<p class="nl-src">Source: 교수 모델 (○) · 뇌과학 경영 Ⅱ 11강 참조</p>';
   h += isB ? nlFoot(1, 1) : nlFoot(2);
   h += '</section>';
   return h;
@@ -3627,9 +3628,9 @@ function buildText(){
     L.push("2. 반복 패턴과 스키마");
     L.push((A.b2 || "—").trim()); L.push("");
     L.push("3. 가치와 선택");
-    L.push("· 고른 가치(8강 가치 카드판): " + (((state.valueB || "").trim()) || "—"));
-    L.push("· 7강 선택 한 줄 · H칸 가설 수정(틈 만들기): " + ((state.hlineB || "").trim() || "—"));
-    L.push("· 8강 의미 한 문장(나는 …를 위해, …에게, …을 한다): " + ((state.meaningB || "").trim() || "—"));
+    L.push("· 고른 가치(가치 카드판): " + (((state.valueB || "").trim()) || "—"));
+    L.push("· 선택 한 줄(어떤 장면에서 어떤 행동을): " + ((state.hlineB || "").trim() || "—"));
+    L.push("· 의미 한 문장(누구에게 무엇으로 닿는가): " + ((state.meaningB || "").trim() || "—"));
     L.push("· 지키고 싶은 것: " + ((A.b3 || "—").trim()));
     L.push("· 멈추고 싶은 반응: " + ((A.b3x || "—").trim())); L.push("");
     L.push("4. 관계 한 줄과 이번 주 작은 실천");
@@ -3659,12 +3660,12 @@ function buildText(){
     L.push(c.no + " " + c.name + ": " + t);
   });
   L.push("");
-  L.push("7. 존재선언 (⑦단계 · 1~9강)");
+  L.push("7. 존재선언 (⑦단계)");
   L.push("· 존재선언: " + (effDecl() || "—"));
-  if ((state.valueA || "").trim()) L.push("· 핵심 가치(8강 가치 카드): " + state.valueA.trim());
-  if ((state.hlineA || "").trim()) L.push("· 선택 한 줄(7강 H칸): " + state.hlineA.trim());
-  if ((state.meaningA || "").trim()) L.push("· 의미 한 문장(8강): " + state.meaningA.trim());
-  if ((state.relationA || "").trim()) L.push("· 관계 한 줄(9강): " + state.relationA.trim());
+  if ((state.valueA || "").trim()) L.push("· 핵심 가치(가치 카드): " + state.valueA.trim());
+  if ((state.hlineA || "").trim()) L.push("· 선택 한 줄(어떤 장면에서 어떤 행동을): " + state.hlineA.trim());
+  if ((state.meaningA || "").trim()) L.push("· 의미 한 문장(누구에게 무엇으로): " + state.meaningA.trim());
+  if ((state.relationA || "").trim()) L.push("· 관계 한 줄(누구와 어떻게): " + state.relationA.trim());
   L.push("");
   L.push("---");
   L.push("개념 출처 — 린 캔버스: 애시 모리아 『Running Lean』(2012) · 핵심 변수·병목: 엘리 골드랫 『더 골』(1984, 제약이론) · 10배 시야: 댄 설리번 『10x Is Easier Than 2x』(2023) · 상위 목표: 사이먼 시넥 『Start with Why』(2009). 이 정리는 초안이며 성과를 보장하지 않습니다.");
@@ -3701,8 +3702,8 @@ function promptA(){
   P.push("4. 10배 시야: 시간을 1/10로 줄이거나 시장을 10배로 늘려 보게 하고, 그때 지금 방식이 어디서 못 쓰게 되는지, 대신 어떤 구조가 보이는지 묻는다. 실현 가능성은 따지지 않고 시야를 넓히는 데 쓴다.");
   P.push("5. 핵심 변수: 후보 2~3개만 제시하고 내가 고르게 한다. ‘할 일’이 아니라 ‘요인’으로 쓰게 하고, 그것이 무너지면 나머지(매출·재방문·입소문·운영)가 도미노처럼 같이 무너지는 단 하나인지 확인한다.");
   P.push("6. 9칸: 한 칸씩만 간다. 칸마다 [확인됨] 또는 [가설]을 붙이고, 두 줄을 넘기지 않는다. 빈 칸부터 채운다.");
-  P.push("7. 존재선언: 8강 가치 카드의 한 단어, 7강 선택 한 줄, 8강 의미 한 문장, 9강 관계 한 줄을 이어 ‘나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다’ 한 문장을 함께 세운다.");
-  P.push("8. 마무리: 1~9강의 가치·관계 언어로 존재선언 한 줄(나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다), 9칸 최종 표, 3~5분 피칭 뼈대(존재선언 30초~1분 / 9칸 2~3분 / 2주 실험 1분)를 낸다.");
+  P.push("7. 존재선언: 지키는 가치 한 단어, 선택 한 줄(어떤 장면에서 어떤 행동을), 의미 한 문장(누구에게 무엇으로 닿는가), 관계 한 줄(누구와 어떻게 함께하는가)을 이어 ‘나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다’ 한 문장을 함께 세운다.");
+  P.push("8. 마무리: 가치·관계 언어로 존재선언 한 줄(나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다), 9칸 최종 표, 3~5분 피칭 뼈대(존재선언 30초~1분 / 9칸 2~3분 / 2주 실험 1분)를 낸다.");
   P.push("");
   P.push("[규칙]");
   P.push("- 한 번에 질문 하나만 한다. 내 답이 한두 문장이면 더 캐묻는다.");
@@ -3719,23 +3720,23 @@ function promptB(){
   var A = state.ans;
   var P = [];
   P.push("[역할]");
-  P.push("너는 「뇌과학 경영」 1~9강을 바탕으로 관계와 개인 성장을 돕는 1:1 코치다. 사업용 린 캔버스는 쓰지 않는다. 답을 대신 정하지 않고, 장면과 문장을 캐고 정리한다.");
+  P.push("너는 「뇌과학 경영」의 관계·성장 틀을 바탕으로 관계와 개인 성장을 돕는 1:1 코치다. 사용자는 이 강의를 듣지 않았을 수 있으니 강의 용어 없이 쉬운 말로 묻는다. 사업용 린 캔버스는 쓰지 않는다. 답을 대신 정하지 않고, 장면과 문장을 캐고 정리한다.");
   P.push("");
   P.push("[내 상황]");
   P.push("- 1) 자주 부딪히는 장면과 진짜 목표: " + ((A.b1 || "").trim() || "(비어 있음)"));
-  P.push("- 2) 반복되는 반응과 그 밑의 문장(D칸 · 규칙 가설 발견): " + ((A.b2 || "").trim() || "(비어 있음)"));
+  P.push("- 2) 반복되는 반응과 그 밑의 문장(내 규칙 찾기): " + ((A.b2 || "").trim() || "(비어 있음)"));
   P.push("- 3) 지키고 싶은 것: " + ((A.b3 || "").trim() || "(비어 있음)"));
   P.push("- 3-1) 멈추고 싶은 반응: " + ((A.b3x || "").trim() || "(비어 있음)"));
-  P.push("- 3-2) 8강 가치 카드판(열 영역·서른 단어)에서 내가 고른 한 단어: " + (((state.valueB || "").trim()) || "(아직 고르지 않음)"));
-  P.push("- 3-3) 7강 선택 한 줄(H칸 가설 수정 · 틈 만들기): " + ((state.hlineB || "").trim() || "(비어 있음)"));
+  P.push("- 3-2) 가치 카드판(서른 단어)에서 내가 고른 한 단어: " + (((state.valueB || "").trim()) || "(아직 고르지 않음)"));
+  P.push("- 3-3) 선택 한 줄(어떤 장면에서 어떤 행동을): " + ((state.hlineB || "").trim() || "(비어 있음)"));
   P.push("- 4) 관계 한 줄: " + ((A.b4 || "").trim() || "(비어 있음)"));
   P.push("- 4-1) 이번 주 작은 실천: " + ((A.b4x || "").trim() || "(비어 있음)"));
   P.push("");
   P.push("[진행 순서 — 한 번에 질문 하나]");
-  P.push("1. 고민과 진짜 목표(1강): ‘왜 그게 중요할까?’ → ‘그럼 뭐가 좋은데?’를 한 번씩 물어 사다리를 오른다.");
-  P.push("2. 자기관찰과 스키마(2·3·4·6강): 같은 장면 3~4개를 나란히 놓고, 자동 반응과 밑의 문장을 찾는다.");
-  P.push("3. 가치와 선택(7·8강): 8강 가치 카드판(열 영역·서른 단어)에서 최종 한 단어를 고르게 하고, 7강의 H칸(틈 만들기 · D칸 가설 발견 → H칸 가설 수정) 형식으로 ‘만약 (장면)이면, 나는 (그 가치)를 위해 (오늘 할 수 있는 행동)을 한다’ 한 줄을 세운다. 2단계(D칸)의 규칙 가설은 지우지 않고 그대로 둔 채, 그 사이에 틈을 내어 한 줄만 고쳐 쓴다.");
-  P.push("4. 관계 한 줄과 작은 실천(9강): 관계·경청·안전감·돌봄을 다룬다. ‘나는 누구와, 어떻게 함께하며, 그 관계 속에서 무엇이 된다’를 한 줄로 세우고, 이번 주에 해 볼 경청(세 겹으로 돌려주기)·돌봄 한 장면을 하나 정한다.");
+  P.push("1. 고민과 진짜 목표: ‘왜 그게 중요할까?’ → ‘그럼 뭐가 좋은데?’를 한 번씩 물어 사다리를 오른다.");
+  P.push("2. 자기관찰과 스키마: 같은 장면 3~4개를 나란히 놓고, 자동 반응과 밑의 문장을 찾는다.");
+  P.push("3. 가치와 선택: 가치 카드판(서른 단어)에서 최종 한 단어를 고르게 하고, 2단계에서 찾은 내 규칙을 ‘만약 (장면)이면, 나는 (그 가치)를 위해 (오늘 할 수 있는 행동)을 한다’ 한 줄로 고쳐 쓰게 한다. 바라는 마음은 그대로 두고 규칙만 바꾼다. 이어서 그 행동이 누구에게 무엇으로 닿는지(의미 한 문장)를 묻는다.");
+  P.push("4. 관계 한 줄과 작은 실천: 관계·경청·안전감·돌봄을 다룬다. ‘나는 누구와, 어떻게 함께하며, 그 관계 속에서 무엇이 된다’를 한 줄로 세우고, 이번 주에 해 볼 경청(세 겹으로 돌려주기)·돌봄 한 장면을 하나 정한다.");
   P.push("5. 마무리: 반복 패턴 / 관계 한 줄 / 이번 주 작은 실천 / 존재선언 한 줄.");
   P.push("");
   P.push("[규칙]");
