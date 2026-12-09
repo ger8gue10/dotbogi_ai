@@ -1540,7 +1540,7 @@ function threeLinesBlock(isB){
   var prInner = (isB ? '' :
       '<div class="subq"><p class="flabel">흔들려도 지킬 기준 하나</p>' +
       '<input class="subin" type="text" data-sub="keepA" aria-label="지킬 기준" placeholder="예: 확인되지 않은 효과는 약속하지 않는다" value="' + esc(A.keepA || "") + '"></div>') +
-    '<textarea class="ans small" rows="3" data-line="' + pid + '" aria-label="약속 줄" placeholder="' + esc("예: " + (isB ? LINE3.promise.exB : LINE3.promise.exA)) + '">' + esc(promiseEff(isB)) + '</textarea>';
+    '<textarea class="ans small" rows="4" data-line="' + pid + '" aria-label="약속 줄" placeholder="' + esc("예: " + (isB ? LINE3.promise.exB : LINE3.promise.exA)) + '">' + esc(promiseEff(isB)) + '</textarea>';
   h += lineCard(3, "promise", isB, prInner,
     isB ? matHTML([["선택 한 줄", state.hlineB], ["이번 주 작은 실천", A.b4x]]) : matHTML([["이번 주 실행", subVal("a3act")]]),
     isB ? "3단계 선택 한 줄과 4단계 작은 실천을 쓰면 초안이 들어갑니다." : "5단계에서 이번 주 실행을 쓰면 재료가 보입니다.");
