@@ -306,6 +306,14 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .mlframe b{display:inline-block;font-size:11.5px;letter-spacing:.06em;color:var(--gold-deep);border:1px solid var(--gold);border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px}
 .mlframe i{font-style:normal;color:var(--gold-deep);font-weight:700}
 .exbox.mlex{margin-top:10px}
+.hstep{margin:18px 0 0;font-size:13.5px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px}
+.hstep span{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;background:var(--gold);color:#fff;font-size:12px;flex:none}
+.hrule{margin:8px 0 0;font-family:var(--serif);font-size:15.5px;line-height:1.7;color:var(--ink);padding:2px 0 2px 11px;border-left:2px solid var(--gold)}
+.hrule.empty{font-family:var(--sans);font-size:13.5px;color:var(--ink-faint);border-left-color:var(--line-strong)}
+.linkbtn{background:none;border:0;padding:0;color:var(--gold-deep);font-weight:700;cursor:pointer;font-size:13.5px}
+.hqlist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.hqbtn{text-align:left;background:var(--field-bg);color:var(--ink);border:1px solid var(--line-strong);border-radius:9px;padding:9px 12px;font-family:var(--sans);font-size:14.5px;line-height:1.5;cursor:pointer}
+.hqbtn[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);font-weight:700}
 .mlta{margin-top:10px}
 .draftnote{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--gold-deep);background:var(--gold-soft);border-radius:8px;padding:8px 10px}
 .cgridnote{font-size:13px;color:var(--ink-soft);margin-top:8px;line-height:1.6}
@@ -1108,7 +1116,7 @@ var state = {
   /* ② 상위 목표 사다리 — 1-1 왜? · 1-2 그럼 뭐가 좋은데? */
   state.ans.a1why = ""; state.ans.a1good = "";
   /* 11강 워크시트의 작은 줄 · 이번 주 실행 · 제안 줄 · 약속 줄 */
-  ["c1x","c2x","c3x","biz","a3act","keepA","offerA","promiseA","keepB","offerB","promiseB"].forEach(function(id){ state.ans[id] = ""; });
+  ["c1x","c2x","c3x","biz","a3act","keepA","offerA","promiseA","keepB","offerB","promiseB","hq"].forEach(function(id){ state.ans[id] = ""; });
 })();
 
 function load(){
@@ -1970,10 +1978,27 @@ function hlineExampleText(word){
   var mid = own.mid || ("‘" + v + "’" + eul(v) + " 위해");
   return "만약 " + scene + "면, 나는 " + mid + " " + act + ".";
 }
+var HQ_LIST = [
+  "나는 무엇을 진정으로 원하는가? 남들이 좋다고 해서 원하게 된 것은 아닌가?",
+  "내가 쥐고 있는 삶의 고삐(나만의 기준)는 무엇인가?",
+  "오늘 나는 ‘내가 나로 살고 있다’고 느꼈는가?"
+];
 function hlineBlock(){
+  var rule = String(state.ans.b2 || "").trim();
+  var hq = String(state.ans.hq || "");
   var h = "";
-  h += '<div class="hline"><p class="stag" style="margin-top:0">7강 · 선택 한 줄</p>';
-  h += '<p class="q2" style="margin-top:5px">익숙한 반응이 올라오는 장면에서, 이제 무엇을 고르겠습니까?</p>';
+  h += '<div class="hline"><p class="stag" style="margin-top:0">7강 · H칸 가설 수정 · 선택 한 줄</p>';
+  h += '<p class="hstep"><span>1</span>고쳐 쓸 규칙 — 2단계(D칸)에서 적은 것</p>';
+  h += rule ? '<p class="hrule">' + esc(clip(rule, 180)) + '</p>'
+            : '<p class="hrule empty">2단계에서 아직 적지 않았습니다. <button class="linkbtn" type="button" data-gostep="b2">2단계로 가기 →</button></p>';
+  h += '<p class="savenote" style="margin-top:6px">C칸 욕구는 그대로 두고, 이 규칙만 고쳐 씁니다.</p>';
+  h += '<p class="hstep"><span>2</span>질문 하나 고르기</p><div class="hqlist">';
+  HQ_LIST.forEach(function(q, i){
+    var k = String(i + 1);
+    h += '<button class="hqbtn" type="button" data-hq="' + k + '" aria-pressed="' + (hq === k ? "true" : "false") + '">' + esc(q) + '</button>';
+  });
+  h += '</div><p class="savenote" style="margin-top:6px">질문 출처 — 최진석 강연 자료 (7강 활동 2)</p>';
+  h += '<p class="hstep"><span>3</span>그 질문을 품고, 규칙을 선택 한 줄로 고쳐 쓰기</p>';
   h += mlFieldHTML("hline", "hex");
   h += '</div>';
   return h;
@@ -2188,9 +2213,27 @@ function lineFrameHTML(field){
   if (field === "meaning") return '나는 ' + vp + ' 위해, <i>(누구)</i>에게, <i>(무엇)</i>을 한다.';
   return '나는 <i>(누구)</i>와 <i>(어떤 방식으로)</i> 함께하며, <i>(어떤 사람)</i>이 된다.';
 }
+var MEANING_CASE = {
+  "자기주도": "함께 일하는 동료에게, 스스로 판단할 여지를 남겨 준다",
+  "자극":     "반복에 지친 동료에게, 새로 해 볼 작은 기회를 열어 준다",
+  "쾌락":     "늘 바쁜 가족에게, 함께 쉬는 저녁 한 시간을 만들어 준다",
+  "성취":     "막 시작한 후배에게, 한 단계씩 나아지는 길을 보여 준다",
+  "권력":     "내 결정을 기다리는 사람들에게, 방향을 분명히 정해 준다",
+  "안전":     "함께 사는 가족에게, 무리하지 않아도 되는 일상을 지켜 준다",
+  "순응":     "함께 일하는 사람들에게, 약속한 말과 시간을 지킨다",
+  "전통":     "나를 키워 준 사람들에게, 받은 것을 기억하고 돌려준다",
+  "박애":     "지친 곁의 사람에게, 기댈 수 있는 자리를 내어 준다",
+  "보편주의": "목소리가 작은 사람에게, 같은 기회가 돌아가게 한다"
+};
+function meaningExampleText(word){
+  var v = String(word || "").trim();
+  var tail = v ? (MEANING_CASE[valueAreaOf(v)] || "곁에 있는 사람에게, 그 가치를 행동으로 보여 준다") : "곁에 있는 사람에게, 그 가치를 행동으로 보여 준다";
+  var vp = v ? ("‘" + v + "’" + eul(v)) : "‘가치’를";
+  return "나는 " + vp + " 위해, " + tail + ".";
+}
 function lineExample(field, word){
-  if (field === "hline") return hlineExampleText(word);
-  if (field === "meaning") return withDot(meaningDraftB(word || "신뢰"));
+  if (field === "hline") return word ? hlineExampleText(word) : hlineExampleText("신뢰").replace("‘신뢰’를", "‘가치’를");
+  if (field === "meaning") return meaningExampleText(word);
   return relationExampleText(word);
 }
 function mlFieldHTML(field, exId){
@@ -3838,6 +3881,18 @@ function wire(){
       var st = curStep();
       var ta = document.getElementById("ans");
       if (ta && st && st.id === "b4" && !state.b4Manual) ta.value = state.ans.b4 || "";
+    });
+  });
+
+  /* 7강 H칸 — 질문 하나 고르기 */
+  Array.prototype.forEach.call(app.querySelectorAll("[data-hq]"), function(b){
+    b.addEventListener("click", function(){
+      var k = b.getAttribute("data-hq");
+      var cur = String(state.ans.hq || "") === k ? "" : k;
+      saveAns("hq", cur);
+      Array.prototype.forEach.call(app.querySelectorAll("[data-hq]"), function(x){
+        x.setAttribute("aria-pressed", x.getAttribute("data-hq") === cur ? "true" : "false");
+      });
     });
   });
 
