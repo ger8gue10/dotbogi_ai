@@ -303,6 +303,7 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .subin:focus{outline:2px solid var(--gold-soft);border-color:var(--gold-deep)}
 .ans.small{min-height:70px}
 .mlframe{margin:10px 0 0;font-size:14.5px;line-height:1.65;color:var(--ink-soft)}
+.tl-ex{margin:2px 0 0 38px;font-size:13px;line-height:1.6;color:var(--ink-faint)}
 .mlframe b{display:inline-block;font-size:11.5px;letter-spacing:.06em;color:var(--gold-deep);border:1px solid var(--gold);border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px}
 .mlframe i{font-style:normal;color:var(--gold-deep);font-weight:700}
 .exbox.mlex{margin-top:10px}
@@ -1512,9 +1513,20 @@ function lineCard(n, key, isB, inner, mats, emptyMat){
   var frame = L.frame || (isB ? L.frameB : L.frameA);
   return '<div class="tline"><p class="tl-h"><span class="tl-n">' + n + '</span>' + esc(L.label) + '<span class="tl-q">· ' + esc(L.q) + '</span></p>' +
     '<p class="mlframe"><b>틀</b>' + esc(frame) + '</p>' +
+    '<p class="tl-ex">예) ' + esc(isB ? L.exB : L.exA) + '</p>' +
     (mats ? '<p class="tl-ml">가져온 재료</p>' + mats : (emptyMat ? '<p class="savenote">' + esc(emptyMat) + '</p>' : '')) +
-    inner +
-    '<p class="savenote" style="margin-top:6px">예 — ' + esc(isB ? L.exB : L.exA) + '</p></div>';
+    inner + '</div>';
+}
+/* 제안 줄 · 약속 줄 — 초안으로 되돌리기 */
+function lineDraft(id){ var isB = /B$/.test(id); return /^offer/.test(id) ? offerDraft(isB) : promiseDraft(isB); }
+function lineNoteText(id){
+  if (String(state.ans[id] || "").trim()) return "직접 고친 문장을 쓰고 있습니다. ‘재료로 다시 만들기’를 누르면 초안으로 돌아갑니다.";
+  if (lineDraft(id)) return "앞에서 쓴 답으로 만든 초안입니다. 내 말로 다듬으세요.";
+  return "재료가 아직 없습니다. 틀을 보고 직접 써도 됩니다.";
+}
+function lineActs(id){
+  return '<div class="declacts"><span class="savenote" data-lnote="' + id + '">' + esc(lineNoteText(id)) + '</span>' +
+    '<button class="btn small ghost" type="button" data-reline="' + id + '">재료로 다시 만들기</button></div>';
 }
 function threeLinesBlock(isB){
   var A = state.ans, V = declHintWord();
@@ -1532,7 +1544,7 @@ function threeLinesBlock(isB){
   /* 2 제안 줄 */
   var oid = isB ? "offerB" : "offerA";
   h += lineCard(2, "offer", isB,
-    '<textarea class="ans small" rows="3" data-line="' + oid + '" aria-label="제안 줄" placeholder="위 틀을 보고 내 말로 한 문장">' + esc(offerEff(isB)) + '</textarea>',
+    '<textarea class="ans small" rows="3" data-line="' + oid + '" aria-label="제안 줄" placeholder="위 틀을 보고 내 말로 한 문장">' + esc(offerEff(isB)) + '</textarea>' + lineActs(oid),
     isB ? matHTML([["의미 한 문장", state.meaningB]]) : offerMaterials(),
     isB ? "3단계에서 의미 한 문장을 쓰면 초안이 들어갑니다." : "캔버스 ② · ① · ③을 채우면 재료가 보입니다.");
   /* 3 약속 줄 */
@@ -1540,7 +1552,7 @@ function threeLinesBlock(isB){
   var prInner = (isB ? '' :
       '<div class="subq"><p class="flabel">흔들려도 지킬 기준 하나</p>' +
       '<input class="subin" type="text" data-sub="keepA" aria-label="지킬 기준" placeholder="무슨 일이 있어도 지킬 선 하나를 짧게" value="' + esc(A.keepA || "") + '"></div>') +
-    '<textarea class="ans small" rows="4" data-line="' + pid + '" aria-label="약속 줄" placeholder="위 틀을 보고 내 말로 한두 문장">' + esc(promiseEff(isB)) + '</textarea>';
+    '<textarea class="ans small" rows="4" data-line="' + pid + '" aria-label="약속 줄" placeholder="위 틀을 보고 내 말로 한두 문장">' + esc(promiseEff(isB)) + '</textarea>' + lineActs(pid);
   h += lineCard(3, "promise", isB, prInner,
     isB ? matHTML([["선택 한 줄", state.hlineB], ["이번 주 작은 실천", A.b4x]]) : matHTML([["이번 주 실행", subVal("a3act")]]),
     isB ? "3단계 선택 한 줄과 4단계 작은 실천을 쓰면 초안이 들어갑니다." : "5단계에서 이번 주 실행을 쓰면 재료가 보입니다.");
@@ -4037,10 +4049,27 @@ function wire(){
       var isB = track() === "B";
       var pta = app.querySelector('[data-line="' + (isB ? "promiseB" : "promiseA") + '"]');
       if (pta && !String(state.ans[isB ? "promiseB" : "promiseA"] || "").trim()) pta.value = promiseDraft(isB);
+      var pn = app.querySelector('[data-lnote="' + (isB ? "promiseB" : "promiseA") + '"]');
+      if (pn) pn.textContent = lineNoteText(isB ? "promiseB" : "promiseA");
     });
   });
   Array.prototype.forEach.call(app.querySelectorAll("[data-line]"), function(el){
-    el.addEventListener("input", function(){ saveAns(el.getAttribute("data-line"), el.value); });
+    el.addEventListener("input", function(){
+      var id = el.getAttribute("data-line");
+      saveAns(id, el.value);
+      var n = app.querySelector('[data-lnote="' + id + '"]');
+      if (n) n.textContent = lineNoteText(id);
+    });
+  });
+  Array.prototype.forEach.call(app.querySelectorAll("[data-reline]"), function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-reline");
+      saveAns(id, "");
+      var ta = app.querySelector('[data-line="' + id + '"]');
+      if (ta) ta.value = lineDraft(id);
+      var n = app.querySelector('[data-lnote="' + id + '"]');
+      if (n) n.textContent = lineNoteText(id);
+    });
   });
 
   var extra = document.getElementById("extra");
