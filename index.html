@@ -1378,9 +1378,28 @@ var SUBQ = {
   a3: [{ id:"a3act", label:"이번 주 실행", q:"이 변수 하나로 이번 주에 해 볼 작은 실천 하나는?", ph:"예: 첫 상담 마지막 5분을 고객과 일지 쓰기로" }]
 };
 /* 한 단계를 작은 질문 몇 칸으로 — 칸들을 이어 붙인 문장이 그 단계의 답이 된다 */
+/* 예전에 1단계를 한 칸에 적은 답 → [장면, 행동, 원하는 모습]으로 나눠 본다 */
+function splitB1(text){
+  var t = String(text || "").trim();
+  if (!t) return ["", "", ""];
+  var sens = t.match(/[^.!?。]+[.!?。]?/g) || [t];
+  var want = [], rest = [];
+  sens.forEach(function(x){ x = x.trim(); if (!x) return; (/원하|싶|바라|좋겠/.test(x) ? want : rest).push(x); });
+  var scene = "", act = "";
+  if (rest.length){
+    var m = rest[0].match(/^(.+?(?:는데|ㄴ데|은데|때|면)),\s*(.+)$/);
+    if (m){ scene = m[1]; act = [m[2]].concat(rest.slice(1)).join(" "); }
+    else if (rest.length > 1){ scene = rest[0]; act = rest.slice(1).join(" "); }
+    else act = rest[0];
+  }
+  return [scene, act, want.join(" ")];
+}
 function partVal(f){
   var v = state.ans[f.id];
-  if (v == null && f.from) v = state.ans[f.from];
+  if (v == null && f.from){
+    v = state.ans[f.from];
+    if (v == null && f.from === "b1p2") v = splitB1(state.ans.b1)[1];
+  }
   return String(v || "");
 }
 function partsJoin(st){
@@ -1390,8 +1409,13 @@ function partsJoin(st){
 function partsBlock(st, val){
   var any = st.parts.some(function(f){ return state.ans[f.id] != null && String(state.ans[f.id]).trim(); });
   if (!any && String(val).trim()){   /* 예전에 한 칸에 적은 답은 정해 둔 칸으로, 나머지 칸은 비움 */
-    var mi = st.partsMigrate || 0;
-    st.parts.forEach(function(f, k){ state.ans[f.id] = (k === mi) ? val : ""; });
+    if (st.id === "b1"){
+      var sp = splitB1(val);
+      st.parts.forEach(function(f, k){ state.ans[f.id] = sp[k] || ""; });
+    } else {
+      var mi = st.partsMigrate || 0;
+      st.parts.forEach(function(f, k){ state.ans[f.id] = (k === mi) ? val : (f.from ? null : ""); });
+    }
   }
   var h = '<div class="parts">';
   st.parts.forEach(function(f){
