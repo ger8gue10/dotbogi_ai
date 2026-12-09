@@ -1524,7 +1524,7 @@ function threeLinesBlock(isB){
   var exMats = isB ? matHTML([["가치", V ? "‘" + V + "’" : ""], ["관계 한 줄", firstSentence(A.b4 || "")]])
                    : matHTML([["가치", V ? "‘" + V + "’" : ""], ["⑨ 지나온 길", cellAns("c9")]]);
   var exInner = (isB ? '' : valueWordChips()) +
-    '<textarea class="ans small" rows="2" id="' + (isB ? "decl" : "declA") + '" aria-label="존재 줄" placeholder="' + esc("예: " + (isB ? LINE3.exist.exB : LINE3.exist.exA)) + '">' + esc(declShown()) + '</textarea>' +
+    '<textarea class="ans small" rows="2" id="' + (isB ? "decl" : "declA") + '" aria-label="존재 줄" placeholder="위 틀을 보고 내 말로 한 문장">' + esc(declShown()) + '</textarea>' +
     '<div class="declacts"><span class="savenote" id="declNote">' + declNoteText() + '</span>' +
     '<button class="btn small ghost" type="button" data-redecl="1">재료로 다시 만들기</button></div>';
   h += lineCard(1, "exist", isB, exInner, exMats,
@@ -1532,15 +1532,15 @@ function threeLinesBlock(isB){
   /* 2 제안 줄 */
   var oid = isB ? "offerB" : "offerA";
   h += lineCard(2, "offer", isB,
-    '<textarea class="ans small" rows="3" data-line="' + oid + '" aria-label="제안 줄" placeholder="' + esc("예: " + (isB ? LINE3.offer.exB : LINE3.offer.exA)) + '">' + esc(offerEff(isB)) + '</textarea>',
+    '<textarea class="ans small" rows="3" data-line="' + oid + '" aria-label="제안 줄" placeholder="위 틀을 보고 내 말로 한 문장">' + esc(offerEff(isB)) + '</textarea>',
     isB ? matHTML([["의미 한 문장", state.meaningB]]) : offerMaterials(),
     isB ? "3단계에서 의미 한 문장을 쓰면 초안이 들어갑니다." : "캔버스 ② · ① · ③을 채우면 재료가 보입니다.");
   /* 3 약속 줄 */
   var pid = isB ? "promiseB" : "promiseA";
   var prInner = (isB ? '' :
       '<div class="subq"><p class="flabel">흔들려도 지킬 기준 하나</p>' +
-      '<input class="subin" type="text" data-sub="keepA" aria-label="지킬 기준" placeholder="예: 확인되지 않은 효과는 약속하지 않는다" value="' + esc(A.keepA || "") + '"></div>') +
-    '<textarea class="ans small" rows="4" data-line="' + pid + '" aria-label="약속 줄" placeholder="' + esc("예: " + (isB ? LINE3.promise.exB : LINE3.promise.exA)) + '">' + esc(promiseEff(isB)) + '</textarea>';
+      '<input class="subin" type="text" data-sub="keepA" aria-label="지킬 기준" placeholder="무슨 일이 있어도 지킬 선 하나를 짧게" value="' + esc(A.keepA || "") + '"></div>') +
+    '<textarea class="ans small" rows="4" data-line="' + pid + '" aria-label="약속 줄" placeholder="위 틀을 보고 내 말로 한두 문장">' + esc(promiseEff(isB)) + '</textarea>';
   h += lineCard(3, "promise", isB, prInner,
     isB ? matHTML([["선택 한 줄", state.hlineB], ["이번 주 작은 실천", A.b4x]]) : matHTML([["이번 주 실행", subVal("a3act")]]),
     isB ? "3단계 선택 한 줄과 4단계 작은 실천을 쓰면 초안이 들어갑니다." : "5단계에서 이번 주 실행을 쓰면 재료가 보입니다.");
