@@ -177,7 +177,7 @@ mark.vflash{animation:vflash 1.2s ease-out}
 .vmrow .vmlab{display:block;font-size:12px;letter-spacing:.04em;color:var(--gold-deep);font-weight:700;margin-bottom:5px}
 .vmrow .vmlab em{font-style:normal;font-weight:600;color:var(--ink-faint);letter-spacing:0;font-size:11.5px;margin-left:5px}
 .vmrow input,.vmrow textarea{width:100%;background:var(--field-bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-family:var(--sans);font-size:15.5px;line-height:1.6}
-.vmrow textarea{resize:vertical;min-height:64px}
+.vmrow textarea{resize:vertical;min-height:0}
 .vmrow input:focus,.vmrow textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
 .vmquote{font-size:14.5px;line-height:1.7;color:var(--ink-soft);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:0}
 .vmquote.empty{color:var(--ink-faint)}
@@ -257,7 +257,7 @@ mark.vflash{animation:vflash 1.2s ease-out}
 textarea.ans{
   width:100%;margin-top:8px;background:var(--field-bg);color:var(--ink);
   border:1px solid var(--line);border-radius:11px;padding:14px 15px;
-  font-family:var(--sans);font-size:16.5px;line-height:1.75;resize:vertical;min-height:132px;
+  font-family:var(--sans);font-size:15.5px;line-height:1.65;resize:vertical;min-height:calc(3.3em + 22px);padding:10px 12px;field-sizing:content;
   transition:border-color .18s, box-shadow .18s;
 }
 textarea.ans::placeholder{color:var(--ink-faint)}
@@ -307,7 +307,7 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .subq .q2{margin:4px 0 6px}
 .subin{width:100%;box-sizing:border-box;font:inherit;font-size:15.5px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--field-bg);color:var(--ink)}
 .subin:focus{outline:2px solid var(--gold-soft);border-color:var(--gold-deep)}
-.ans.small{min-height:70px}
+.ans.small{min-height:calc(3.3em + 22px)}
 .mlframe{margin:10px 0 0;font-size:14.5px;line-height:1.65;color:var(--ink-soft)}
 .tline .tl-ex{margin:8px 0 0;color:var(--ink)}
 .mlframe b{display:inline-block;font-size:11.5px;letter-spacing:.06em;color:var(--gold-deep);border:1px solid var(--gold);border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px}
@@ -321,11 +321,11 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .tl-n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;font-size:12.5px;flex:none}
 .tl-q{font-weight:500;color:var(--ink-soft);font-size:14px}
 .tl-ml{margin:8px 0 0;font-size:12.5px;font-weight:700;color:var(--gold-deep)}
-.tline .ans{margin-top:8px;min-height:0;font-size:15.5px;line-height:1.65;padding:10px 12px;overflow:hidden}
+.tline .ans{margin-top:8px;min-height:calc(3.3em + 22px);font-size:15.5px;line-height:1.65;padding:10px 12px;overflow:hidden}
 .tline .mlframe{font-size:15px}
 .parts .part{margin-top:14px}
 .parts .q2{margin:2px 0 0;font-size:15px;font-weight:500;color:var(--ink-soft)}
-textarea.ans.partin{min-height:0;margin-top:6px;font-size:15.5px;line-height:1.65;padding:10px 12px;overflow:hidden}
+textarea.ans.partin{min-height:calc(3.3em + 22px);margin-top:6px;font-size:15.5px;line-height:1.65;padding:10px 12px;overflow:hidden}
 .tline .savenote,.tline .tl-ml{font-size:13.5px}
 .tline .subin{font-size:15.5px}
 .subin::placeholder{color:var(--ink-faint)}
@@ -401,7 +401,7 @@ textarea.ans.partin{min-height:0;margin-top:6px;font-size:15.5px;line-height:1.6
 .rinput{
   width:100%;background:var(--field-bg);color:var(--ink);border:1px solid var(--line);
   border-radius:9px;padding:12px 13px;font-family:var(--serif);font-size:17px;line-height:1.75;
-  resize:vertical;min-height:76px;transition:border-color .18s, box-shadow .18s;
+  resize:vertical;min-height:0;field-sizing:content;transition:border-color .18s, box-shadow .18s;
 }
 .rinput.small{font-family:var(--sans);font-size:15.5px;min-height:60px}
 .rinput:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
@@ -588,7 +588,7 @@ textarea.ans.partin{min-height:0;margin-top:6px;font-size:15.5px;line-height:1.6
 .ladder{margin-top:16px;border-left:3px solid var(--gold);padding:2px 0 2px 12px}
 .ladder .flabel{margin-top:12px}
 .ladder .flabel:first-child{margin-top:0}
-.ladder textarea.ans{min-height:64px}
+.ladder textarea.ans{min-height:calc(3.3em + 22px)}
 
 /* ============ 9칸 · 앞 단계 답 참고 ============ */
 .refbox{margin-top:14px;background:var(--paper-2);border-radius:11px;padding:12px 14px 13px}
@@ -1809,6 +1809,7 @@ function render(){
   else html = viewHome();
   app.innerHTML = html;
   wire();
+  fitAllTA();
   markValueWords();
   refreshPrintSheet();
 }
@@ -2767,7 +2768,15 @@ function refreshSlotUI(){
     if (el) el.textContent = lineExample(p[1], V || "");
   });
   markValueWords();
+  fitAllTA();
 }
+function fitTA(t){
+  if (!t || !t.offsetParent || t.hidden) return;
+  t.style.height = "auto";
+  t.style.height = (t.scrollHeight + 2) + "px";
+}
+function fitAllTA(){ Array.prototype.forEach.call(document.querySelectorAll("textarea.ans, textarea.rinput"), fitTA); }
+document.addEventListener("input", function(e){ var t = e.target; if (t && t.tagName === "TEXTAREA" && /(ans|rinput)/.test(t.className)) fitTA(t); });
 /* 예시문 속 고른 가치 단어를 눈에 띄게 — 단어가 바뀌면 잠깐 반짝인다 */
 var lastMarkedWord = null;
 function markValueWords(){
@@ -2813,7 +2822,7 @@ function stepBody(st){
     h += partsBlock(st, val);
   } else {
   h += '<p class="flabel">' + (st.ladder ? "1-3 · 그래서 내 상위 목표는 (한 문장)" : "내 답 · 직접 적기") + '</p>';
-  h += '<textarea class="ans" id="ans" rows="5" aria-label="' + esc(st.name) + ' 답" placeholder="' + esc(phFor(st)) + '">' + esc(val) + '</textarea>';
+  h += '<textarea class="ans" id="ans" rows="2" aria-label="' + esc(st.name) + ' 답" placeholder="' + esc(phFor(st)) + '">' + esc(val) + '</textarea>';
   }
   /* 2단계 — 핵심 표현으로 18가지 스키마 중 가까운 후보를 실시간으로 */
   if (st.id === "b2") h += '<div id="schReco" class="schrec">' + schemaRecoInner(st.parts ? partsJoin(st) : val) + '</div>';
@@ -2884,7 +2893,7 @@ function canvasBody(){
 
   h += '<div data-ex="main">' + exOne(exs[0], null, '예시 · ' + (state.branch === "idea" ? "온라인 강의" : "1인 관리실") + ' 사례 (내 업종과 달라도 방식만 봅니다)') + '</div>';
   h += '<p class="flabel">내 답 · 직접 적기</p>';
-  h += '<textarea class="ans" id="ans" rows="5" aria-label="' + esc(c.no + ' ' + c.name) + ' 답" placeholder="' + esc(cellPh(c)) + '">' + esc(val) + '</textarea>';
+  h += '<textarea class="ans" id="ans" rows="2" aria-label="' + esc(c.no + ' ' + c.name) + ' 답" placeholder="' + esc(cellPh(c)) + '">' + esc(val) + '</textarea>';
   if (isDraft && CANVAS_PREFILL[c.id]) h += '<p class="draftnote" id="draftNote">' + REF_LABEL[CANVAS_PREFILL[c.id]] + ' 단계에서 적은 답을 옮겨 두었습니다. 이 칸 질문에 맞게 내 말로 고쳐 쓰세요.</p>';
   h += subInputs(c.id);
 
@@ -2984,7 +2993,7 @@ function extraBlock(extra, mainVal){
     '<p class="q2">' + esc(extra.q) + '</p>' +
     '<div data-ex="extra">' + exOne(exList({extra:extra}, true)[0]) + '</div>' +
     '<p class="flabel">내 답 · 직접 적기</p>' +
-    '<textarea class="ans" id="' + extra.id + '" rows="4" aria-label="' + esc(extra.q) + '" placeholder="' + esc(ctxSub(extra.ph || "")) + '">' + esc(v) + '</textarea>' +
+    '<textarea class="ans" id="' + extra.id + '" rows="2" aria-label="' + esc(extra.q) + '" placeholder="' + esc(ctxSub(extra.ph || "")) + '">' + esc(v) + '</textarea>' +
     '</div>';
 }
 
