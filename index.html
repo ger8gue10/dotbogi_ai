@@ -323,6 +323,8 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .tl-ml{margin:8px 0 0;font-size:12.5px;font-weight:700;color:var(--gold-deep)}
 .tline .ans{margin-top:8px;min-height:calc(3.3em + 22px);font-size:15.5px;line-height:1.65;padding:10px 12px;overflow:hidden}
 .tline .mlframe{font-size:15px}
+.tline.oneline{border:1.5px solid var(--gold);background:var(--paper-2)}
+.tline.oneline .tl-n{background:var(--gold-deep)}
 .parts .part{margin-top:14px}
 .parts .q2{margin:2px 0 0;font-size:15px;font-weight:500;color:var(--ink-soft)}
 textarea.ans.partin{min-height:calc(3.3em + 22px);margin-top:6px;font-size:15.5px;line-height:1.65;padding:10px 12px;overflow:hidden}
@@ -515,6 +517,18 @@ textarea.ans.partin{min-height:calc(3.3em + 22px);margin-top:6px;font-size:15.5p
   .nl-line span.mine{color:#111;font-weight:600}
   .nl-line i{display:inline-block;width:20mm;border-bottom:.6pt solid #777;font-style:normal}
   .nl-chk{margin:1mm 0 0;font-size:9pt;font-weight:700;color:#10263b}
+  .nl-decl{position:relative;border:.5pt solid #d4d4d4;border-left:3mm solid #b8862b;background:#fffdf7;padding:16mm 18mm 16mm 22mm;margin-top:0}
+  .nl-decl:before{content:"“";position:absolute;left:6mm;top:2mm;font-size:46pt;line-height:1;color:#d8b46a;font-family:Georgia,serif}
+  .nl-one{margin:0;font-size:19pt;line-height:1.75;font-weight:700;color:#10263b;letter-spacing:-.01em;word-break:keep-all}
+  .nl-one .nl-v1{color:#9a6316}
+  .nl-one-ph{margin:0 0 4mm;font-size:10pt;color:#999;line-height:1.6}
+  .nl-rule{border-bottom:.6pt solid #999;height:13mm}
+  .nl-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:10mm;margin-top:5mm}
+  .nl-week{display:flex;gap:5mm;align-items:baseline;font-size:11pt;color:#111;flex:1}
+  .nl-week b{color:#0f7173;font-size:10pt;flex:none}
+  .nl-week i,.nl-sign i{display:inline-block;min-width:60mm;border-bottom:.6pt solid #777;font-style:normal}
+  .nl-sign{display:flex;gap:8mm;font-size:9pt;color:#555}
+  .nl-sign i{min-width:32mm}
   .nl-spacer{flex:1}
   html,body{background:#fff!important;padding:0!important;margin:0!important}
   body{background-image:none!important;color:#111!important;font-size:9.5pt!important;line-height:1.45!important}
@@ -1160,7 +1174,7 @@ var state = {
   /* ② 상위 목표 사다리 — 1-1 왜? · 1-2 그럼 뭐가 좋은데? */
   state.ans.a1why = ""; state.ans.a1good = "";
   /* 11강 워크시트의 작은 줄 · 이번 주 실행 · 제안 줄 · 약속 줄 */
-  ["c1x","c2x","c3x","biz","a3act","keepA","offerA","promiseA","keepB","offerB","promiseB","hq","hqans"].forEach(function(id){ state.ans[id] = ""; });
+  ["c1x","c2x","c3x","biz","a3act","keepA","offerA","promiseA","keepB","offerB","promiseB","hq","hqans","oneA","oneB"].forEach(function(id){ state.ans[id] = ""; });
 })();
 
 function load(){
@@ -1539,8 +1553,10 @@ function offerDraft(isB){
 function coreOfHline(H){
   var t = firstSentence(String(H || "").trim());
   if (!t) return "";
-  t = t.replace(/^만약\s.*?(?:면|때),\s*/, "");
-  t = t.replace(/^(나는\s+)?‘[^’]+’\s*(?:을|를)\s*위해\s*/, "$1");
+  t = t.replace(/^만약\s.*?(?:면|때)(?:,\s*|\s+)/, "");
+  t = t.replace(/‘[^’]+’\s*(?:을|를)\s*위해,?\s*/g, "");
+  t = t.replace(/\(([^()]*)\)\s*(을|를)/g, function(m, x){ return x + eul(x); }).replace(/[()]/g, "");
+  t = t.replace(/^(나는\s+)+/, "나는 ");
   var V = declHintWord();
   if (V){ ["을 위해 ", "를 위해 "].forEach(function(x){ t = t.replace("나는 " + V + x, "나는 ").replace(V + x, ""); }); }
   return endDot(withNa(t));
@@ -1553,15 +1569,80 @@ function keepSentence(k){
 }
 function weekSentence(a){
   a = String(a || "").trim().replace(/[.。]$/, "").replace(/^이번\s*주(?:에는|에|는)?\s*/, "");
+  a = a.replace(/\s이번\s*주\s/, " ");
   if (!a) return "";
   if (/(다|요)$/.test(a)) return "이번 주에는 " + a + ".";
   if (/기$/.test(a)) return "이번 주에는 " + a + "부터 해 본다.";
   return "이번 주에는 ‘" + a + "’부터 해 본다.";
 }
+/* ‘말을 꺼내려다 참아요’ → ‘말을 꺼내려다 참는’ (안 되면 따옴표로 감싼다) */
+function toAdnominal(s){
+  var t = String(s || "").trim().replace(/[.。!]+$/, "").replace(/^(나는|저는|제가|내가)\s+/, "");
+  if (!t) return "";
+  var m;
+  if ((m = t.match(/^(.*)(해요|한다|합니다|하다)$/))) return m[1] + "하는";
+  if ((m = t.match(/^(.*[가-힣])(아요|어요)$/))) return m[1] + "는";
+  if ((m = t.match(/^(.*)는다$/))) return m[1] + "는";
+  if ((m = t.match(/^(.*)([가-힣])다$/))){
+    var c = m[2].charCodeAt(0) - 0xAC00;
+    if (c >= 0 && c % 28 === 4) return m[1] + String.fromCharCode(0xAC00 + c - 4) + "는";
+  }
+  return "‘" + t + "’";
+}
 function promiseDraft(isB){
+  if (isB){
+    var stop = toAdnominal(firstSentence(stopVal()));
+    var act = coreOfHline(state.hlineB).replace(/^나는\s+/, "");
+    var first = stop && act ? "나는 " + stop + " 대신, " + act : (act ? "나는 " + act : keepSentence(keepOf(true)));
+    return [first, weekSentence(actOf(true))].filter(Boolean).join(" ");
+  }
   var core = isB ? (coreOfHline(state.hlineB) || keepSentence(keepOf(true)))
                  : (keepSentence(keepOf(false)) || coreOfHline(state.hlineA));
   return [core, weekSentence(actOf(isB))].filter(Boolean).join(" ");
+}
+/* 세 줄 → 한 문장: 존재(…으로서,) + 제안(…고,) + 약속 첫 문장 */
+function toConnective(s){
+  var t = String(s || "").trim().replace(/[.。]+$/, "");
+  var m = t.match(/^(.*?)([가-힣])다$/);
+  if (!m) return t + ",";
+  var head = m[1], ch = m[2], c = ch.charCodeAt(0) - 0xAC00;
+  if (ch === "는" && /[가-힣]$/.test(head)) return head + "고,";
+  if (c >= 0 && c % 28 === 4) return head + String.fromCharCode(0xAC00 + c - 4) + "고,";
+  return head + ch + "고,";
+}
+function asRole(s){
+  var t = String(s || "").trim().replace(/[.。]+$/, "");
+  var m = t.match(/^(.*?)(?:이다|다|입니다)$/);
+  if (!m) return t + ",";
+  var n = m[1];
+  return n + (hasJong(n) && !/ㄹ$/.test(n) ? "으로서," : "로서,");
+}
+function oneDraft(isB){
+  var ex = String((isB ? (state.declB || declDraftB()) : (state.declA || declDraftA())) || "").trim();
+  var of = String(offerEff(isB) || "").trim().replace(/^(나는|저는)\s+/, "");
+  var pr = firstSentence(String(promiseEff(isB) || "").trim()).replace(/^(나는|저는)\s+/, "");
+  var parts = [];
+  if (ex) parts.push(firstSentence(ex).replace(/[.。]+$/, ""));
+  if (of) parts.push(firstSentence(of));
+  if (pr) parts.push(pr);
+  if (!parts.length) return "";
+  if (parts.length === 1) return endDot(withNa(parts[0]));
+  var out = [];
+  parts.forEach(function(x, i){
+    var last = i === parts.length - 1;
+    if (last) out.push(endDot(x));
+    else if (i === 0 && ex) out.push(asRole(x));
+    else out.push(toConnective(x));
+  });
+  return withNa(out.join(" "));
+}
+function oneEff(isB){ var v = String(state.ans[isB ? "oneB" : "oneA"] || "").trim(); return v || oneDraft(isB); }
+/* 이번 주 실천 한 줄 — 약속 줄의 둘째 문장, 없으면 이번 주 실천 답 */
+function weekLine(isB){
+  var p = String(promiseEff(isB) || "");
+  var m = p.match(/이번\s*주[^.。]*[.。]?/);
+  if (m) return m[0].trim();
+  return weekSentence(actOf(isB));
 }
 function offerEff(isB){ var v = String(state.ans[isB ? "offerB" : "offerA"] || "").trim(); return v || offerDraft(isB); }
 function promiseEff(isB){ var v = String(state.ans[isB ? "promiseB" : "promiseA"] || "").trim(); return v || promiseDraft(isB); }
@@ -1592,8 +1673,12 @@ function lineCard(n, key, isB, inner, mats, emptyMat){
     inner + '</div>';
 }
 /* 제안 줄 · 약속 줄 — 초안으로 되돌리기 */
-function lineDraft(id){ var isB = /B$/.test(id); return /^offer/.test(id) ? offerDraft(isB) : promiseDraft(isB); }
+function lineDraft(id){ var isB = /B$/.test(id); return /^offer/.test(id) ? offerDraft(isB) : (/^one/.test(id) ? oneDraft(isB) : promiseDraft(isB)); }
 function lineNoteText(id){
+  if (/^one/.test(id)){
+    if (String(state.ans[id] || "").trim()) return "직접 다듬은 문장을 쓰고 있습니다. ‘세 줄로 다시 잇기’를 누르면 새로 이어 붙입니다.";
+    return lineDraft(id) ? "세 줄을 고치면 이 문장도 따라 바뀝니다." : "세 줄을 쓰면 초안이 들어갑니다.";
+  }
   if (String(state.ans[id] || "").trim()) return "직접 고친 문장을 쓰고 있습니다. ‘재료로 다시 만들기’를 누르면 초안으로 돌아갑니다.";
   if (lineDraft(id)) return "앞에서 쓴 답으로 만든 초안입니다. 내 말로 다듬으세요.";
   return "재료가 아직 없습니다. 틀을 보고 직접 써도 됩니다.";
@@ -1630,6 +1715,11 @@ function threeLinesBlock(isB){
   h += lineCard(3, "promise", isB, prInner,
     isB ? matHTML([["선택 한 줄", state.hlineB], ["이번 주 작은 실천", A.b4x]]) : matHTML([["이번 주 실행", subVal("a3act")]]),
     isB ? "3단계 선택 한 줄과 4단계 작은 실천을 쓰면 초안이 들어갑니다." : "5단계에서 이번 주 실행을 쓰면 재료가 보입니다.");
+  var nid = isB ? "oneB" : "oneA";
+  h += '<div class="tline oneline"><p class="tl-h"><span class="tl-n">✦</span>한 문장 선언문<span class="tl-q">· 세 줄을 이어 한 문장으로</span></p>' +
+    '<p class="savenote">위 세 줄을 이어 붙인 초안입니다. 소리 내어 읽어 보고 어색한 곳을 다듬으세요. 워크시트에는 이 한 문장이 들어갑니다.</p>' +
+    '<textarea class="ans small" rows="3" data-line="' + nid + '" aria-label="한 문장 선언문" placeholder="세 줄을 쓰면 이어 붙인 초안이 들어갑니다">' + esc(oneEff(isB)) + '</textarea>' +
+    lineActs(nid).replace("재료로 다시 만들기", "세 줄로 다시 잇기") + '</div>';
   h += '</div>';
   return h;
 }
@@ -2820,7 +2910,18 @@ function fitTA(t){
   t.style.height = (t.scrollHeight + 2) + "px";
 }
 function fitAllTA(){ Array.prototype.forEach.call(document.querySelectorAll("textarea.ans, textarea.rinput"), fitTA); }
-document.addEventListener("input", function(e){ var t = e.target; if (t && t.tagName === "TEXTAREA" && /(ans|rinput)/.test(t.className)) fitTA(t); });
+document.addEventListener("input", function(e){
+  var t = e.target;
+  if (t && t.tagName === "TEXTAREA" && /\b(ans|rinput)\b/.test(t.className)) fitTA(t);
+  if (t && t.closest && t.closest(".tlines") && !/^one/.test(t.getAttribute("data-line") || "")) setTimeout(refreshOneLine, 0);
+});
+function refreshOneLine(){
+  ["oneA", "oneB"].forEach(function(id){
+    var ta = document.querySelector('[data-line="' + id + '"]');
+    if (!ta || String(state.ans[id] || "").trim()) return;
+    ta.value = oneDraft(id === "oneB"); fitTA(ta);
+  });
+}
 /* 예시문 속 고른 가치 단어를 눈에 띄게 — 단어가 바뀌면 잠깐 반짝인다 */
 var lastMarkedWord = null;
 function markValueWords(){
@@ -3710,37 +3811,24 @@ function pageCanvasNL(){
   return h;
 }
 function pageDeclNL(isB){
-  var A = state.ans;
-  function cv(no, id){ var v = cellAns(id); return v ? (no + " " + clip(v, 70)) : ""; }
-  var canvasMat = [cv("②","c2"), cv("①","c1"), cv("③","c3"), cv("⑨","c9")].filter(Boolean).join("  ·  ");
-  var hl = String(state.hlineA || "").trim(), c8 = cellAns("c8");
-  var choiceMat = [hl, c8 ? ("⑧ " + clip(c8, 70)) : ""].filter(Boolean).join("  ·  ");
-  var decl = String(effDecl() || "").trim();
-  var B = '<i>&nbsp;</i>';
-  var h = '<section class="sheet nl">';
-  h += '<div class="nl-top"><div><p class="nl-kick">' + (isB ? '워크시트 · 관계·개인 성장' : '워크시트 2') + '</p><h1 class="nl-title">나의 존재 선언문 세 줄</h1></div></div>';
+  var one = String(oneEff(isB) || "").trim();
+  var week = String(weekLine(isB) || "").trim();
   var V = declHintWord();
-  function jn(a){ return a.map(function(x){ return String(x || "").trim(); }).filter(Boolean).join("  ·  "); }
-  var rows = isB ? [
-      ["존재 줄 재료", "가치 · 관계 한 줄", jn([V ? "‘" + V + "’" : "", firstSentence(A.b4 || "")])],
-      ["제안 줄 재료", "의미 한 문장", jn([state.meaningB])],
-      ["약속 줄 재료", "선택 한 줄 · 이번 주 실천", jn([state.hlineB, A.b4x])]
-    ] : [
-      ["존재 줄 재료", "가치 · ⑨ 지나온 길", jn([V ? "‘" + V + "’" : "", cv("⑨", "c9")])],
-      ["제안 줄 재료", "캔버스 ② · ① · ③", jn([cv("②", "c2"), cv("①", "c1"), cv("③", "c3")])],
-      ["약속 줄 재료", "지킬 기준 · 이번 주 실행", jn([keepOf(false), subVal("a3act")])]
-    ];
-  h += '<table class="nl-mat"><thead><tr><th>재료</th><th>내가 이미 쓴 문장</th></tr></thead><tbody>';
-  rows.forEach(function(r){
-    h += '<tr><td>' + esc(r[0]) + '<br><span class="ph">' + esc(r[1]) + '</span></td><td>' + (r[2] ? psBody(clip(r[2], 170), "　") : '<span class="ph">손으로 적기</span>') + '</td></tr>';
-  });
-  h += '</tbody></table>';
-  h += '<div class="nl-line s1"><b>존재 줄<small>나는 누구인가</small></b>' + (decl ? '<span class="mine">' + esc(decl) + '</span>' :
-    '<span>나는 ‘' + B + '’를 지키는 ' + B + ' 이다.</span>') + '</div>';
-  var offer = offerEff(isB);
-  h += '<div class="nl-line s2"><b>제안 줄<small>누구에게 무엇을 주나</small></b>' + (offer ? '<span class="mine">' + esc(offer) + '</span>' :
-    (isB ? '<span>나는 ' + B + ' 에게, ' + B + ' 을 돌려준다.</span>' : '<span>나는 ' + B + ' 이, ' + B + ' 으로 ' + B + ' 을 갖도록 돕는다.</span>')) + '</div>';
-  h += '<div class="nl-line s3"><b>약속 줄<small>흔들릴 때 어떻게 지키나</small></b>' + promiseHTML(isB, B) + '</div>';
+  var h = '<section class="sheet nl">';
+  h += '<div class="nl-top"><div><p class="nl-kick">' + (isB ? '워크시트 · 관계·개인 성장' : '워크시트 2') + '</p><h1 class="nl-title">나의 존재 선언문</h1></div></div>';
+  h += '<div class="nl-spacer"></div>';
+  h += '<div class="nl-decl">';
+  if (one){
+    var body = esc(one);
+    if (V) body = body.split(esc("‘" + V + "’")).join('<b class="nl-v1">‘' + esc(V) + '’</b>');
+    h += '<p class="nl-one">' + body + '</p>';
+  } else {
+    h += '<p class="nl-one-ph">나는 ‘　　　　’을(를) 지키는 ______ 으로서, ______ 에게 ______ 을(를) 돌려주고, ______ 대신 ______ 한다.</p>' +
+      '<div class="nl-rule"></div><div class="nl-rule"></div><div class="nl-rule"></div>';
+  }
+  h += '</div>';
+  h += '<div class="nl-bottom"><div class="nl-week"><b>이번 주 실천</b>' + (week ? '<span>' + esc(week.replace(/^이번\s*주(?:에는|에)?\s*/, "")) + '</span>' : '<i></i>') + '</div>' +
+    '<div class="nl-sign"><span>선언한 날 <i></i></span><span>이름 <i></i></span></div></div>';
   h += '<div class="nl-spacer"></div>';
   h += '<p class="nl-src">Source: 저자(서윤숙) 모델 · 뇌과학 경영 Ⅱ 11강 참조</p>';
   h += isB ? nlFoot(1, 1) : nlFoot(2);
