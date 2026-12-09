@@ -3028,8 +3028,14 @@ function exOne(e, id, label){
     '</div>';
 }
 
+/* 멈추고 싶은 반응 — 비어 있으면 앞 단계(2단계 행동, 없으면 1단계 행동)에서 가져온다 */
+function stopVal(){
+  var v = String(state.ans.b3x || "").trim();
+  if (v) return v;
+  return partVal({ id:"b2p1", from:"b1p2" }).trim();
+}
 function extraBlock(extra, mainVal){
-  var v = state.ans[extra.id] || "";
+  var v = extra.id === "b3x" ? stopVal() : (state.ans[extra.id] || "");
   var hidden = mainVal.trim() ? "" : " is-hidden";
   return '<div class="extra' + hidden + '" id="extra">' +
     '<p class="flabel">' + esc(extra.label) + '</p>' +
@@ -3203,7 +3209,7 @@ function bodyB(){
   var scene = (A.b1 || "").trim();
   var pattern = (A.b2 || "").trim();
   var keep = (A.b3 || "").trim();
-  var stop = (A.b3x || "").trim();
+  var stop = stopVal();
   var hline = (state.hlineB || "").trim();
   var key = (A.b4 || "").trim();
   var exp = (A.b4x || "").trim();
@@ -3628,7 +3634,7 @@ function pageMapB(){
   h += shLines([
     ["부딪히는 장면", "1단계", A.b1],
     ["반복 패턴·스키마", "2단계", A.b2],
-    ["멈추고 싶은 반응", "멈출 반응", A.b3x],
+    ["멈추고 싶은 반응", "멈출 반응", stopVal()],
     ["이번 주 작은 실천", "경청·돌봄 한 장면", A.b4x]
   ]);
   h += '</div>';
@@ -3655,7 +3661,7 @@ function pageDecl(isB){
   if (isB){
     h += '<p class="sh-sub" style="margin:2.4mm 0 1.6mm">③ 이번 주에 해 볼 것</p>';
     h += shLines([
-      ["멈추고 싶은 반응", "멈출 반응", state.ans.b3x],
+      ["멈추고 싶은 반응", "멈출 반응", stopVal()],
       ["이번 주 작은 실천", "경청과 돌봄", state.ans.b4x]
     ]);
   }
@@ -3885,7 +3891,7 @@ function buildText(){
     L.push("· 선택 한 줄(어떤 장면에서 어떤 행동을): " + ((state.hlineB || "").trim() || "—"));
     L.push("· 의미 한 문장(누구에게 무엇으로 닿는가): " + ((state.meaningB || "").trim() || "—"));
     L.push("· 지키고 싶은 것: " + ((A.b3 || "—").trim()));
-    L.push("· 멈추고 싶은 반응: " + ((A.b3x || "—").trim())); L.push("");
+    L.push("· 멈추고 싶은 반응: " + (stopVal() || "—")); L.push("");
     L.push("4. 관계 한 줄과 이번 주 작은 실천");
     L.push("· 관계 한 줄: " + ((A.b4 || "—").trim()));
     L.push("· 이번 주 작은 실천: " + ((A.b4x || "—").trim())); L.push("");
@@ -3983,7 +3989,7 @@ function promptB(){
   P.push("- 1) 자주 부딪히는 장면과 진짜 목표: " + ((A.b1 || "").trim() || "(비어 있음)"));
   P.push("- 2) 반복되는 반응과 그 밑의 문장(내 규칙 찾기): " + ((A.b2 || "").trim() || "(비어 있음)"));
   P.push("- 3) 지키고 싶은 것: " + ((A.b3 || "").trim() || "(비어 있음)"));
-  P.push("- 3-1) 멈추고 싶은 반응: " + ((A.b3x || "").trim() || "(비어 있음)"));
+  P.push("- 3-1) 멈추고 싶은 반응: " + (stopVal() || "(비어 있음)"));
   P.push("- 3-2) 가치 카드판(서른 단어)에서 내가 고른 한 단어: " + (((state.valueB || "").trim()) || "(아직 고르지 않음)"));
   P.push("- 3-3) 선택 한 줄(어떤 장면에서 어떤 행동을): " + ((state.hlineB || "").trim() || "(비어 있음)"));
   P.push("- 4) 관계 한 줄: " + ((A.b4 || "").trim() || "(비어 있음)"));
