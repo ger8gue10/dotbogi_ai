@@ -1749,7 +1749,9 @@ function exList(st, extra){
   });
   /* 가치 카드판 단계 — 고른 단어가 있으면 메인 예시문도 그 단어로 조합한 문장을 쓴다 */
   if (!extra && st && st.vboard && out.length){
-    /* 예시는 동업자 사례 그대로 — 고른 단어로 바꾸면 앞뒤 이야기가 끊긴다 */
+    /* 고른 단어에 맞춰 예시를 바꾸되, 동업자 사례 안에서 말한다 */
+    var w = (state.valueB || "").trim();
+    if (w && w !== "정직") out[0] = { text: b3MainExampleText(w), cells: null };
   }
   return out;
 }
@@ -2127,7 +2129,7 @@ function valueAreaOf(w){
 /* ‘책임’을 / ‘자율’을 — 받침에 따라 조사가 붙는다 */
 function b3MainExampleText(w){
   var tail = VALUE_TAIL[valueAreaOf(w)] || "이 가치를 말로도 행동으로도 드러내는 사람이요.";
-  return "가까운 사람 앞에서 ‘" + w + "’" + eul(w) + " 끝까지 지키는 사람이고 싶어요. 좋은 사람처럼 보이기보다, " + tail;
+  return "동업자 앞에서 ‘" + w + "’" + eul(w) + " 끝까지 지키는 사람이고 싶어요. 좋은 사람처럼 보이기보다, " + tail + (isBoardWord(w) ? " 그래서 카드판에서는 ‘" + w + "’" + eul(w) + " 골랐어요." : " 그래서 빈 카드에 ‘" + w + "’" + eul(w) + " 적었어요.");
 }
 /* 7강 H칸 예시 — 가치 카드판의 열 영역마다 장면·행동을 짝지어, 어떤 단어를 골라도 문장이 자연스럽게 서게 한다 */
 var HLINE_CASE = {
