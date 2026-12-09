@@ -348,14 +348,15 @@ textarea.ans:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px va
 .rhead{position:relative;background:var(--band-bg);color:var(--band-ink);padding:24px 20px 22px}
 .rhead::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:1px;background:linear-gradient(to right,var(--gold),rgba(201,162,77,0) 70%)}
 .rkicker{font-size:11.5px;letter-spacing:.16em;color:var(--gold);font-weight:700;margin-bottom:8px}
-.rtitle{font-family:var(--serif);font-size:clamp(22px,6vw,26px);font-weight:600;line-height:1.32;margin:0;color:var(--band-ink);letter-spacing:-.01em;padding-right:60px}
+.rtitle{font-family:var(--serif);font-size:clamp(22px,6vw,26px);font-weight:600;line-height:1.32;margin:0;color:var(--band-ink);letter-spacing:-.01em;padding-right:78px}
 .rmeta{font-size:13px;color:var(--band-soft);margin-top:9px;letter-spacing:.02em;line-height:1.55}
 .seal{
-  position:absolute;right:16px;top:20px;width:58px;height:58px;border-radius:50%;
+  position:absolute;right:14px;top:16px;width:68px;height:68px;border-radius:50%;box-sizing:border-box;
   border:1.5px solid rgba(201,162,77,.85);display:grid;place-items:center;transform:rotate(-9deg);
-  font-family:var(--serif);font-size:12.5px;letter-spacing:.12em;color:var(--gold);line-height:1.2;text-align:center;
+  font-family:var(--serif);font-size:12px;letter-spacing:.01em;color:var(--gold);line-height:1.32;text-align:center;
   box-shadow:inset 0 0 0 3px var(--band-bg), inset 0 0 0 4px rgba(201,162,77,.5);
 }
+.seal span{display:block;padding:0 2px;white-space:nowrap}
 .rbody{padding:4px 20px 24px}
 .rsec{padding:22px 0 0;border-top:1px solid var(--line);margin-top:22px}
 .rsec:first-child{border-top:0;margin-top:0;padding-top:22px}
@@ -2456,7 +2457,8 @@ function assembleDeclFromLines(){
   var isB = track() === "B";
   var L = mapLines();
   var V = declNorm(L.value).replace(/^[‘’'"“”\s]+|[‘’'"“”\s]+$/g, "");
-  var R = declNorm(L.relation);
+  /* ④ 관계 한 줄은 첫 문장만 쓴다 — 뒤에 붙은 실천·설명 문장은 존재 줄에 넣지 않는다 */
+  var R = firstSentence(declNorm(L.relation));
   var M = declNorm(L.meaning);
   var H = declNorm(L.hline);
   if (!V && !R && !M && !H) return "";
@@ -2518,7 +2520,7 @@ function declMapBlock(){
   var h = "";
   h += '<div class="vmap">';
   h += '<p class="stag" style="margin-top:0">가치·의미 지도</p>';
-  h += '<p class="vmaphint">예시를 보고 한 줄씩 <b>내 말로</b>적으세요. 적은 줄로 아래 <b>최종 존재선언</b>이 만들어집니다.</p>';
+  h += '<p class="vmaphint">예시를 보고 한 줄씩 <b>내 말로</b> 적으세요. 적은 줄로 아래 <b>최종 존재선언</b>이 만들어집니다.</p>';
 
   /* ① 핵심 가치 */
   h += '<div class="vmrow"><label class="vmlab" for="vm1">① 핵심 가치<em>가치 카드에서 고른 한 단어</em></label>';
@@ -2818,7 +2820,7 @@ function declBody(){
 function railWizard(steps, i){
   var items = steps.map(function(s, idx){
     var cls = "jitem" + (idx === i ? " on" : "") + (state.ans[s.id] ? " done" : "");
-    var sub = s.canvas ? ((idx + 1) + '-1 ~ ' + (idx + 1) + '-9 · ' + filledCells() + '칸 적음') : s.tag;
+    var sub = s.canvas ? ((idx + 1) + '-1 ~ ' + (idx + 1) + '-9 · ' + filledCells() + '/9칸 채움') : s.tag;
     return '<button class="' + cls + '" type="button" data-step="' + idx + '">' +
       '<span class="jn">' + s.no + '</span>' +
       '<span><span class="jl">' + esc(s.name) + '</span><span class="js">' + esc(sub) + '</span></span></button>';
@@ -2972,8 +2974,8 @@ function bodyB(){
     '<p class="soft">관계 한 줄의 틀은 ‘나는 누구와, 어떻게 함께하며, 무엇이 된다’입니다. 실천은 1주 안에 끝나는 하나면 충분합니다.</p></section>';
 
   h += '<section class="rsec" id="sec-decl"><span class="secno">05</span><h3>존재 선언문 세 줄</h3>' +
-    '<p class="soft scr" style="margin-top:0">위 세 줄로 조립한 초안입니다. 세 줄을 고치면 아래 문장도 바로 바뀌고, 직접 고쳐도 됩니다.</p>' +
     declMapBlock() +
+    '<p class="soft scr" style="margin-top:10px">위 세 줄로 조립한 초안입니다. 세 줄을 고치면 아래 문장도 바로 바뀌고, 직접 고쳐도 됩니다.</p>' +
     '<p class="flabel">존재선언</p>' +
     '<textarea class="rinput" id="decl" rows="3" aria-label="존재선언" placeholder="나는 (가치)로, (누구와) 함께하는, (어떤 존재)입니다.">' + esc(declShown()) + '</textarea>' +
     '<div class="declacts"><span class="savenote" id="declNote">' + declNoteText() + '</span>' +
@@ -3439,7 +3441,7 @@ function pageCanvasNL(){
   var kv = String(A.a3 || "").trim();
   h += '<div class="nl-key"><span>핵심 변수 하나 (가설) : ' + (kv ? '<b>' + esc(kv) + '</b>' : '<i>&nbsp;</i>') + '</span>' +
     '<span>이번 주 실행 : ' + (subVal("a3act") ? '<b>' + esc(subVal("a3act")) + '</b>' : '<i>&nbsp;</i>') + '</span></div>';
-  h += '<p class="nl-src">Source: Maurya (2012) Lean Canvas 배치 · 뉴로-린 세 축은 교수 모델 (○) · 뇌과학 경영 Ⅱ 11강 참조</p>';
+  h += '<p class="nl-src">Source: Maurya (2012) Lean Canvas 배치 · 뉴로-린 세 축은 저자(서윤숙) 모델 · 뇌과학 경영 Ⅱ 11강 참조</p>';
   h += nlFoot(1);
   h += '</section>';
   return h;
@@ -3468,7 +3470,7 @@ function pageDeclNL(isB){
     h += '<tr><td>의미 한 문장</td><td>' + (mean ? psBody(mean, "　") : '<span class="ph">손으로 적기</span>') + '</td></tr>' +
       '<tr><td>존재 선언 초안</td><td>' + psBody(decl, "　") + '</td></tr>' +
       '<tr><td>캔버스 ② · ① · ③ · ⑨</td><td>' + psBody(canvasMat, "　") + '</td></tr>' +
-      '<tr><td>선택 한 줄 · ⑧</td><td>' + (hl ? '' : copyNote + (c8 ? '  ·  ' : '')) + (choiceMat ? esc(choiceMat) : '') + '</td></tr>';
+      '<tr><td>선택 한 줄 · ⑧</td><td>' + ((hl || c8) ? '' : copyNote) + (choiceMat ? esc(choiceMat) : '') + '</td></tr>';
   }
   h += '</tbody></table>';
   h += '<div class="nl-line s1"><b>존재 줄</b>' + (decl ? '<span class="mine">' + esc(decl) + '</span>' :
@@ -3479,7 +3481,7 @@ function pageDeclNL(isB){
   h += '<div class="nl-line s3"><b>약속 줄</b>' + promiseHTML(isB, B) + '</div>';
   h += '<p class="nl-chk">점검 · ☐ 넓지 않은가　☐ 내 말인가　☐ 지킬 수 있는가　☐ 존재가 보이는가　☐ 소리 내어 1분 안에 들어오는가</p>';
   h += '<div class="nl-spacer"></div>';
-  h += '<p class="nl-src">Source: 교수 모델 (○) · 뇌과학 경영 Ⅱ 11강 참조</p>';
+  h += '<p class="nl-src">Source: 저자(서윤숙) 모델 · 뇌과학 경영 Ⅱ 11강 참조</p>';
   h += isB ? nlFoot(1, 1) : nlFoot(2);
   h += '</section>';
   return h;
