@@ -155,6 +155,8 @@ h1 .thin{font-weight:400;color:var(--gold-deep)}
 .schchips{display:grid;gap:7px;margin-top:10px}
 .schip{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:58px;transition:.15s}
 .schip:active{transform:scale(.995)}
+.schip.schinfo{cursor:default;min-height:0}
+.schip.schinfo:active{transform:none}
 .schip .schip-a{display:block;font-size:11.5px;letter-spacing:.05em;color:var(--gold-deep);font-weight:700;line-height:1.45}
 .schip .schip-n{display:block;font-size:16px;font-weight:700;line-height:1.45;color:var(--ink);margin-top:1px}
 .schip .schip-r{display:block;font-size:13px;color:var(--ink-soft);line-height:1.58;margin-top:4px}
@@ -990,8 +992,8 @@ var STEPS = {
       ],
       ph:"예: 동업자가 일을 넘기면 ‘괜찮아, 내가 할게’ 하고 떠안는다. 그 밑에는 ‘내가 참으면 관계가 유지된다’는 문장 — 타인 중심성 영역의 자기희생 스키마",
       ex:[
-        "① 동업자가 일을 넘기면 속으로는 버거워도 ‘괜찮아, 내가 할게’ 하고 떠안아요. ② ‘내가 참으면 관계가 유지된다’는 문장이 떠올라요. 아래 후보에서 자기희생 스키마를 붙였어요.",
-        "① 일이 잘못되면 ‘내가 부족해서’라고 먼저 결론 내요. ② ‘도움을 청하면 약해 보인다’는 문장이 떠올라요. 아래 후보에서 실패 스키마를 붙였어요."
+        "① 동업자가 일을 넘기면 속으로는 버거워도 ‘괜찮아, 내가 할게’ 하고 떠안아요. ② ‘내가 참으면 관계가 유지된다’는 문장이 떠올라요. 아래 후보에 자기희생 스키마가 떴어요.",
+        "① 일이 잘못되면 ‘내가 부족해서’라고 먼저 결론 내요. ② ‘도움을 청하면 약해 보인다’는 문장이 떠올라요. 아래 후보에 실패 스키마가 떴어요."
       ]
     },
     {
@@ -1990,12 +1992,14 @@ function schemaMatches(text){
 function schemaCandidates(text){
   var all = schemaMatches(text);
   if (!all.length) return [];
-  var top = all[0].score;
-  if (top < 2) return [];
-  var floor = Math.max(1, Math.ceil(top * 0.35));
-  var out = [];
-  for (var i = 0; i < all.length && out.length < 4; i++){
-    if (i === 0 || all[i].score >= floor) out.push(all[i]);
+  var out = all.slice(0, 3);
+  if (out.length < 3){
+    var top = out[0];
+    SCHEMA_SIGNALS.forEach(function(x){
+      if (out.length >= 3 || x.area !== top.area) return;
+      if (out.some(function(o){ return o.name === x.name; })) return;
+      out.push({ area:x.area, name:x.name, score:0, hit:[], near:top.name });
+    });
   }
   return out;
 }
@@ -2026,14 +2030,18 @@ function schHas(list, m){
   return list.some(function(x){ return x.area === m.area && x.name === m.name; });
 }
 function schReason(m){
+  if (m.near){
+    var c = m.near.charCodeAt(m.near.length - 1), bat = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0;
+    return "‘" + m.near + "’" + (bat ? "과" : "와") + " 같은 영역이라 함께 나타나기 쉬워요.";
+  }
   var h = m.hit.slice(0, 2).map(function(s){ return "‘" + s + "’"; }).join("·");
   return h + " 표현과 맞닿아 있어요.";
 }
 function schemaRecoInner(text){
   var t = String(text || "");
   var picked = schSelected(t);
-  var note = '한 장면에도 여러 스키마가 함께 작동할 수 있습니다. 떠오르는 후보를 1~2개 함께 골라 보셔도 좋습니다.';
-  var h = '<p class="schlbl">추천 · 핵심 표현 기반 참고</p><span class="schnote">' + note + '</span>';
+  var note = '한 장면에도 여러 스키마가 함께 작동할 수 있습니다. 내 이야기와 닮은 것이 있는지 살펴보세요.';
+  var h = '<p class="schlbl">참고 · 쓴 문장과 가까운 스키마</p><span class="schnote">' + note + '</span>';
   if (normKo(t).length < 6){
     h += '<p class="schask">답을 6자부터 적으면, 문장에 담긴 핵심 표현으로 18가지 스키마 중 가까운 후보를 찾아 드립니다.</p>';
     return h;
@@ -2045,15 +2053,12 @@ function schemaRecoInner(text){
   }
   h += '<div class="schchips">';
   cands.forEach(function(m){
-    var on = schHas(picked, m);
-    h += '<button class="schip" type="button" data-scarea="' + esc(m.area) + '" data-scname="' + esc(m.name) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
-      '<span class="schip-mk">' + (on ? "✓ 붙임" : "＋ 붙이기") + '</span>' +
+    h += '<div class="schip schinfo">' +
       '<span class="schip-a">' + esc(m.area) + ' 영역</span>' +
       '<span class="schip-n">' + esc(m.name) + '</span>' +
-      '<span class="schip-r">' + esc(schReason(m)) + '</span></button>';
+      '<span class="schip-r">' + esc(schReason(m)) + '</span></div>';
   });
   h += '</div>';
-  h += '<p class="schwhy">누르면 답 끝에 ‘— (' + (picked.length ? esc(schLabel(picked)) : '타인 중심성 영역 · 자기희생') + ')’처럼 붙고, 다시 누르면 빠집니다. 직접 고쳐 쓰셔도 됩니다.</p>';
   return h;
 }
 
@@ -4063,7 +4068,7 @@ function wire(){
   var schBox = document.getElementById("schReco");
   if (schBox) schBox.addEventListener("click", function(ev){
     var el = ev.target;
-    var b = el && el.closest ? el.closest(".schip") : null;
+    var b = el && el.closest ? el.closest("button.schip") : null;
     if (!b) return;
     var m = { area: b.getAttribute("data-scarea"), name: b.getAttribute("data-scname") };
     var ta = app.querySelector('[data-part="b2p2"]') || document.getElementById("ans");
