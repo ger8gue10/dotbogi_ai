@@ -1715,7 +1715,7 @@ function lineHasMats(id){
 function lineNoteText(id){
   if (/^one/.test(id)){
     if (String(state.ans[id] || "").trim()) return "직접 다듬은 문장을 쓰고 있습니다. ‘세 줄로 다시 잇기’를 누르면 새로 이어 붙입니다.";
-    if (lineDraft(id)) return "세 줄을 고치면 이 문장도 따라 바뀝니다.";
+    if (lineDraft(id)) return "세 줄이 모두 차 한 문장으로 이어 붙였습니다. 세 줄을 고치면 이 문장도 따라 바뀝니다.";
     if (lineHasMats(id)) return "세 줄 중 아직 비어 있는 줄이 있어 아직 이어 붙이지 못했습니다. 세 줄이 모두 차면 초안이 들어갑니다.";
     return "세 줄을 쓰면 초안이 들어갑니다.";
   }
@@ -2873,7 +2873,10 @@ function valueWordChips(){
       h += '<button class="vmapword" type="button" data-vaw="' + w + '" aria-pressed="' + (picked === w ? "true" : "false") + '">' + w + '</button>';
     });
   });
-  h += '</div></div><p class="wsrc">출처 — Schwartz(1992) 가치 열 영역, 뇌과학 경영 8강 참조.</p></details>';
+  h += '</div>';
+  h += '<div class="vown"><label class="vownl" for="vaown">빈 카드 · 마음에 드는 단어가 없으면 직접 적습니다</label>' +
+    '<input id="vaown" type="text" maxlength="20" value="' + esc(isBoardWord(picked) ? "" : picked) + '" placeholder="예: 꾸준함"></div>';
+  h += '</div><p class="wsrc">출처 — Schwartz(1992) 가치 열 영역, 뇌과학 경영 8강 참조.</p></details>';
   return h;
 }
 function declMapBlock(){
@@ -2959,8 +2962,9 @@ document.addEventListener("input", function(e){
 function refreshOneLine(){
   ["oneA", "oneB"].forEach(function(id){
     var ta = document.querySelector('[data-line="' + id + '"]');
-    if (!ta || String(state.ans[id] || "").trim()) return;
-    ta.value = oneDraft(id === "oneB"); fitTA(ta);
+    if (ta && !String(state.ans[id] || "").trim()){ ta.value = oneDraft(id === "oneB"); fitTA(ta); }
+    var n = document.querySelector('[data-lnote="' + id + '"]');
+    if (n) n.textContent = lineNoteText(id);
   });
 }
 /* 예시문 속 고른 가치 단어를 눈에 띄게 — 단어가 바뀌면 잠깐 반짝인다 */
@@ -3309,9 +3313,9 @@ function bodyA(){
     quoteOr(intro, "1단계로 돌아가 하는 일과 해결하고 싶은 문제를 적어 주세요.") +
     '<p class="soft">이 문장이 뒤에 나오는 9칸의 출발점입니다. 업종과 규모, 요즘 머리에 남는 장면이 들어 있으면 충분합니다.</p></section>';
 
-  var ladTxt = ladderText();
   h += '<section class="rsec" id="sec-goal"><span class="secno">02</span><h3>상위 목표</h3>' +
-    (ladTxt ? '<p class="soft" style="margin-top:0">' + nl2br(ladTxt) + '</p>' : '') +
+    (String(A.a1why || "").trim() ? '<p class="soft" style="margin-top:0">왜? → ' + esc(String(A.a1why).trim()) + '</p>' : '') +
+    (String(A.a1good || "").trim() ? '<p class="soft" style="margin-top:2px">그럼 뭐가 좋은데? → ' + esc(String(A.a1good).trim()) + '</p>' : '') +
     quoteOr(goal, "2단계로 돌아가 이 일을 왜 하려는지 적어 주세요.") +
     '<p class="soft">왜 이 일을 하는지와, 이 일로 고객이나 나의 무엇이 좋아지면 성공인지가 함께 적혀 있는지 확인해 보세요. 돈이나 매출에서 멈춰 있으면, 그 숫자가 좋아져서 실제로 무엇이 달라지는지 한 줄 더 붙이면 됩니다.</p></section>';
 
@@ -4349,6 +4353,22 @@ function wire(){
       applySlots();
       refreshSlotUI();
       refreshDeclDraft();
+      var own = document.getElementById("vaown");
+      if (own) own.value = isBoardWord(state.valueA) ? "" : state.valueA;
+      Array.prototype.forEach.call(app.querySelectorAll(".tline textarea"), function(t){ if (t.offsetParent){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; } });
+    });
+  });
+  /* 가치 카드판에 없는 단어 — 빈 카드에 직접 적으면 존재선언 초안에 바로 반영된다 */
+  Array.prototype.forEach.call(app.querySelectorAll("#vaown"), function(el){
+    el.addEventListener("input", function(){
+      var v = el.value.trim();
+      var oldA = state.valueA;
+      state.valueA = v;
+      sset(K.valueA, v);
+      if (v) swapValueInLines(false, oldA, v);
+      refreshSlotUI();
+      refreshDeclDraft();
+      Array.prototype.forEach.call(app.querySelectorAll("[data-vaw]"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-vaw") === v ? "true" : "false"); });
       Array.prototype.forEach.call(app.querySelectorAll(".tline textarea"), function(t){ if (t.offsetParent){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; } });
     });
   });
