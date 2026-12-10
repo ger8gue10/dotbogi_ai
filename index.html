@@ -236,6 +236,10 @@ mark.vflash{animation:vflash 1.2s ease-out}
 .vsum .vchg{font-size:12.5px;color:var(--ink-faint)}
 .vown{margin-top:10px}
 .vownl{display:block;font-size:12px;letter-spacing:.04em;color:var(--gold-deep);font-weight:700;margin-bottom:6px}
+.vref{margin:10px 0 0;background:var(--paper-2);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.vref p{margin:0;font-size:12.5px;line-height:1.7;color:var(--ink-soft)}
+.vref p.n{margin-top:4px}
+.vref b{color:var(--gold-deep);font-weight:700;margin-right:5px}
 .vown input{width:100%;background:var(--field-bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-family:var(--sans);font-size:15.5px}
 .vown input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
 .vwrap .wsrc{margin-top:10px}
@@ -2220,26 +2224,30 @@ function isBoardWord(w){
   return VALUE_AREAS.some(function(a){ return a.words.indexOf(t) >= 0; });
 }
 function valueSummary(){
-  var v = (state.valueB || "").trim();
-  if (v) return '지금 내가 끝까지 붙들 한 단어 — <b>‘' + esc(v) + '’</b> <span class="vchg">(다른 단어를 누르면 바뀝니다)</span>';
-  return '<b>아직 고르지 않았습니다.</b> 서른 단어 중 지금의 하나만 눌러 보세요.';
+  var v = ((track() === "B" ? state.valueB : state.valueA) || "").trim();
+  if (v) return '지금 내가 끝까지 붙들 한 단어 — <b>‘' + esc(v) + '’</b> <span class="vchg">(바꾸려면 아래 칸에 다시 적으세요)</span>';
+  return '<b>아직 적지 않았습니다.</b> 서른 단어는 참고용입니다. 아래 <b>내 가치 단어</b> 칸에 하나 적어 보세요.';
+}
+/* 가치 카드판 — 1·2·3번 갈래가 같은 구조를 쓴다 (서른 단어는 참고용 예시 글, 적는 칸은 하나) */
+function valueRefHTML(){
+  var h = '<div class="vref">';
+  VALUE_AREAS.forEach(function(a, i){
+    h += '<p' + (i ? ' class="n"' : '') + '><b>' + a.name + '</b>' + a.words.join(" · ") + '</p>';
+  });
+  return h + '</div>';
+}
+function valueOwnHTML(){
+  var picked = ((track() === "B" ? state.valueB : state.valueA) || "").trim();
+  return '<div class="vown"><label class="vownl" for="vown">내 가치 단어 · 서른 단어에 없으면 직접 적습니다</label>' +
+    '<input id="vown" type="text" maxlength="20" value="' + esc(isBoardWord(picked) ? "" : picked) + '" placeholder="예: 꾸준함"></div>';
 }
 function valueBoard(){
-  var picked = (state.valueB || "").trim();
   var h = "";
   h += '<div class="vwrap"><p class="stag" style="margin-top:0">가치 카드판 · 열 영역, 서른 단어</p>';
-  h += '<p class="hint">아래 서른 단어에서 끌리는 것 <b>7개</b>를 마음속으로 고르고, “둘 중 하나만 지킨다면?”으로 비교해 <b>3개</b>까지 줄인 뒤, <b>지금 내 상황에서 끝까지 붙들 한 단어</b>만 눌러 주세요. 정답이 아니라 지금의 우선순위입니다.</p>';
-  h += '<div class="vboard">';
-  VALUE_AREAS.forEach(function(a){
-    h += '<div class="varea"><p class="vaname">' + a.name + '</p><div class="vchips">' +
-      a.words.map(function(w){
-        return '<button class="vchip" type="button" data-v="' + w + '" aria-pressed="' + (picked === w ? "true" : "false") + '">' + w + '</button>';
-      }).join("") + '</div></div>';
-  });
-  h += '</div>';
+  h += '<p class="hint">아래 서른 단어는 참고용 예시입니다. “지금 내 상황에서 끝까지 붙들 한 단어” 하나만 아래 <b>내 가치 단어</b> 칸에 적으세요. 적은 단어는 존재 줄·최종 선언문·워크시트까지 그대로 이어집니다.</p>';
+  h += valueRefHTML();
+  h += valueOwnHTML();
   h += '<p class="vsum" id="vsum">' + valueSummary() + '</p>';
-  h += '<div class="vown"><label class="vownl" for="vown">빈 카드 · 마음에 드는 단어가 없으면 직접 적습니다</label>' +
-    '<input id="vown" type="text" maxlength="20" value="' + esc(isBoardWord(picked) ? "" : picked) + '" placeholder="예: 소박함"></div>';
   h += '<p class="savenote" style="margin-top:8px">출처 — Schwartz(1992) 가치 열 영역 · Miller 등(2001) 가치 카드 분류 방식, 뇌과학 경영 8강 참조.</p></div>';
   return h;
 }
@@ -2866,17 +2874,13 @@ function assembleDeclFromLines(){
   return out.join(" ");
 }
 function valueWordChips(){
-  var picked = (state.valueA || "").trim();
-  var h = '<details class="why whyfold" style="margin-top:9px"><summary>가치 카드판 · 서른 단어에서 고르기</summary><div class="whybody"><div class="vmapwords">';
-  VALUE_AREAS.forEach(function(a){
-    a.words.forEach(function(w){
-      h += '<button class="vmapword" type="button" data-vaw="' + w + '" aria-pressed="' + (picked === w ? "true" : "false") + '">' + w + '</button>';
-    });
-  });
-  h += '</div>';
-  h += '<div class="vown"><label class="vownl" for="vaown">빈 카드 · 마음에 드는 단어가 없으면 직접 적습니다</label>' +
-    '<input id="vaown" type="text" maxlength="20" value="' + esc(isBoardWord(picked) ? "" : picked) + '" placeholder="예: 꾸준함"></div>';
-  h += '</div><p class="wsrc">출처 — Schwartz(1992) 가치 열 영역, 뇌과학 경영 8강 참조.</p></details>';
+  var h = '<div class="vwrap" style="margin-top:10px">';
+  h += '<p class="stag" style="margin-top:0">가치 카드판 · 열 영역, 서른 단어</p>';
+  h += '<p class="hint">서른 단어는 참고용 예시입니다. “지금 내 상황에서 끝까지 붙들 한 단어” 하나를 아래 <b>내 가치 단어</b> 칸에 적으면, 존재 줄 틀·예시·최종 선언문과 워크시트까지 그대로 이어집니다.</p>';
+  h += valueRefHTML();
+  h += valueOwnHTML();
+  h += '<p class="vsum" id="vsum">' + valueSummary() + '</p>';
+  h += '<p class="wsrc">출처 — Schwartz(1992) 가치 열 영역, 뇌과학 경영 8강 참조.</p></div>';
   return h;
 }
 function declMapBlock(){
@@ -2937,9 +2941,6 @@ function refreshSlotUI(){
 
   var vm1 = document.getElementById("vm1");
   if (vm1 && vm1.value !== word) vm1.value = word;
-  Array.prototype.forEach.call(document.querySelectorAll("[data-vaw]"), function(b){
-    b.setAttribute("aria-pressed", b.getAttribute("data-vaw") === word ? "true" : "false");
-  });
 
   Array.prototype.forEach.call([["vmex2","hline"],["vmex3","meaning"],["vmex4","relation"],["hex","hline"],["mex","meaning"]], function(p){
     var el = document.getElementById(p[0]);
@@ -4169,10 +4170,8 @@ function promptB(){
    10. 동작
    ===================================================================== */
 function syncValueUI(keepOwn){
-  var cur = (state.valueB || "").trim();
-  Array.prototype.forEach.call(document.querySelectorAll("[data-v]"), function(b){
-    b.setAttribute("aria-pressed", b.getAttribute("data-v") === cur ? "true" : "false");
-  });
+  var isB = track() === "B";
+  var cur = ((isB ? state.valueB : state.valueA) || "").trim();
   var sum = document.getElementById("vsum");
   if (sum) sum.innerHTML = valueSummary();
   var own = document.getElementById("vown");
@@ -4343,34 +4342,20 @@ function wire(){
       Array.prototype.forEach.call(app.querySelectorAll(".tline textarea"), function(t){ if (t.offsetParent){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; } });
     });
   });
-  Array.prototype.forEach.call(app.querySelectorAll("[data-vaw]"), function(b){
-    b.addEventListener("click", function(){
-      var w = b.getAttribute("data-vaw");
-      var oldA = state.valueA;
-      state.valueA = (state.valueA === w) ? "" : w;
-      sset(K.valueA, state.valueA);
-      swapValueInLines(false, oldA, state.valueA);
-      applySlots();
-      refreshSlotUI();
-      refreshDeclDraft();
-      var own = document.getElementById("vaown");
-      if (own) own.value = isBoardWord(state.valueA) ? "" : state.valueA;
-      Array.prototype.forEach.call(app.querySelectorAll(".tline textarea"), function(t){ if (t.offsetParent){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; } });
-    });
-  });
-  /* 가치 카드판에 없는 단어 — 빈 카드에 직접 적으면 존재선언 초안에 바로 반영된다 */
-  Array.prototype.forEach.call(app.querySelectorAll("#vaown"), function(el){
-    el.addEventListener("input", function(){
-      var v = el.value.trim();
-      var oldA = state.valueA;
-      state.valueA = v;
-      sset(K.valueA, v);
-      if (v) swapValueInLines(false, oldA, v);
-      refreshSlotUI();
-      refreshDeclDraft();
-      Array.prototype.forEach.call(app.querySelectorAll("[data-vaw]"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-vaw") === v ? "true" : "false"); });
-      Array.prototype.forEach.call(app.querySelectorAll(".tline textarea"), function(t){ if (t.offsetParent){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; } });
-    });
+  /* 내 가치 단어 — 서른 단어에 없는 말도 직접 적으면 뒤(틀·예시·조립·워크시트)까지 반영된다 */
+  var vownInput = document.getElementById("vown");
+  if (vownInput) vownInput.addEventListener("input", function(){
+    var isB = track() === "B";
+    var oldV = isB ? state.valueB : state.valueA;
+    var v = vownInput.value.trim();
+    if (isB){ state.valueB = v; sset(K.valueB, v); }
+    else { state.valueA = v; sset(K.valueA, v); }
+    if (v) swapValueInLines(isB, oldV, v);
+    syncValueUI(true);
+    applySlots();
+    refreshSlotUI();
+    refreshDeclDraft();
+    Array.prototype.forEach.call(app.querySelectorAll(".tline textarea"), function(t){ if (t.offsetParent){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; } });
   });
 
   /* 작은 질문 · 제안 줄 · 약속 줄 */
