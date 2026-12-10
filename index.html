@@ -2239,7 +2239,7 @@ function valueRefHTML(){
 function valueOwnHTML(){
   var picked = ((track() === "B" ? state.valueB : state.valueA) || "").trim();
   return '<div class="vown"><label class="vownl" for="vown">내 가치 단어 · 서른 단어에 없으면 직접 적습니다</label>' +
-    '<input id="vown" type="text" maxlength="20" value="' + esc(isBoardWord(picked) ? "" : picked) + '" placeholder="예: 꾸준함"></div>';
+    '<input id="vown" type="text" maxlength="20" value="' + esc(picked) + '" placeholder="예: 꾸준함"></div>';
 }
 function valueBoard(){
   var h = "";
@@ -4175,7 +4175,7 @@ function syncValueUI(keepOwn){
   var sum = document.getElementById("vsum");
   if (sum) sum.innerHTML = valueSummary();
   var own = document.getElementById("vown");
-  if (own && !keepOwn) own.value = isBoardWord(cur) ? "" : cur;
+  if (own && !keepOwn) own.value = cur;
   /* 메인 예시문도 고른 단어로 바로 바뀐다 (직접 적는 칸은 그대로 둔다) */
   var mex = document.getElementById("exmain");
   if (mex){
