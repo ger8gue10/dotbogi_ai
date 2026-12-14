@@ -63,6 +63,14 @@ p{margin:0}
 .masthead > *{position:relative; z-index:1}
 .brand{display:flex;align-items:center;gap:13px}
 .lens{width:50px;height:50px;flex:0 0 50px;color:var(--ink)}
+/* 필통 캐릭터 — 금색 테두리 원형 배지 (머리 오른쪽) */
+.mascot-badge{
+  margin-left:auto; flex:0 0 62px; width:62px; height:62px; border-radius:50%;
+  object-fit:cover; object-position:50% 47%;
+  border:2px solid var(--gold); background:var(--navy);
+  box-shadow:0 10px 22px -14px rgba(16,38,58,.6);
+  transform:rotate(-4deg);
+}
 .brand .eyebrow{font-size:12px;letter-spacing:.09em;font-weight:600;color:var(--gold-deep);margin-bottom:2px}
 h1{
   font-family:var(--serif); font-weight:600; font-size:32px; line-height:1.15;
@@ -74,6 +82,8 @@ h1 .thin{font-weight:400;color:var(--gold-deep)}
 .masthead.home .tagline{display:none}
 .masthead.compact{padding:18px 0 2px;border-bottom:1px solid var(--line);padding-bottom:14px}
 .masthead.compact .lens{width:36px;height:36px;flex:0 0 36px}
+.masthead.compact .mascot-badge{flex:0 0 48px;width:48px;height:48px;border-width:1.5px}
+@media (max-width:365px){.mascot-badge{flex:0 0 52px;width:52px;height:52px}.masthead.compact .mascot-badge{flex:0 0 42px;width:42px;height:42px}}
 .masthead.compact h1{font-size:23px}
 .masthead.compact .eyebrow{font-size:10.5px}
 .masthead.compact .tagline{display:none}
@@ -375,6 +385,12 @@ textarea.ans.partin{min-height:calc(3.3em + 22px);margin-top:6px;font-size:15.5p
 .rhead{position:relative;background:var(--band-bg);color:var(--band-ink);padding:24px 20px 22px}
 .rhead::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:1px;background:linear-gradient(to right,var(--gold),rgba(201,162,77,0) 70%)}
 .rkicker{font-size:11.5px;letter-spacing:.16em;color:var(--gold);font-weight:700;margin-bottom:8px}
+.rhead .rkicker{display:flex;align-items:center;gap:9px;min-height:38px}
+.mascot-sm{
+  flex:0 0 38px; width:38px; height:38px; border-radius:50%; object-fit:cover; object-position:50% 47%;
+  border:1.5px solid rgba(201,162,77,.8); background:var(--navy);
+  box-shadow:0 0 0 3px rgba(201,162,77,.12);
+}
 .rtitle{font-family:var(--serif);font-size:clamp(22px,6vw,26px);font-weight:600;line-height:1.32;margin:0;color:var(--band-ink);letter-spacing:-.01em;padding-right:78px}
 .rmeta{font-size:13px;color:var(--band-soft);margin-top:9px;letter-spacing:.02em;line-height:1.55}
 .seal{
@@ -491,6 +507,8 @@ textarea.ans.partin{min-height:calc(3.3em + 22px);margin-top:6px;font-size:15.5p
   /* ---- 11강 슬라이드 부록 A·B와 같은 꼴 (뉴로-린 캔버스 · 존재 선언문 세 줄) ---- */
   .nl{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#1d2733;gap:2.2mm!important}
   .nl-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm}
+  .nl-head{display:flex;align-items:center;gap:3mm;min-width:0}
+  .nl-mascot{flex:0 0 10mm;width:10mm;height:10mm;border-radius:50%;object-fit:cover;object-position:50% 47%;border:.5pt solid #b0913d;background:#0e1c33}
   .nl-kick{margin:0 0 1mm;font-size:9pt;font-weight:700;color:#0f7173}
   .nl-title{margin:0;font-size:20pt;font-weight:800;color:#10263b;letter-spacing:-.02em;line-height:1.15}
   .nl-right{font-size:7.6pt;color:#555;text-align:right;line-height:1.5}
@@ -599,6 +617,20 @@ textarea.ans.partin{min-height:calc(3.3em + 22px);margin-top:6px;font-size:15.5p
 .coach .cfirst a,.coach .copen a{color:var(--gold-deep);font-weight:600}
 .coach .copen{font-size:14px;margin-top:8px}
 .coach .copen.is-hidden{display:none}
+/* 코치 안내 — 복사 버튼과 제미나이 링크를 나란히 */
+.coachacts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.coachacts > *{flex:1 1 140px;min-width:0;margin:0}
+.coach .coachacts .btn{width:auto;margin-top:0;background:var(--gold-soft);border-color:var(--gold)}
+.coach .geminilink{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:46px;padding:10px 14px;border-radius:11px;text-decoration:none;
+  background:var(--navy);border:1px solid var(--navy);color:var(--band-ink);
+  font-size:14.5px;font-weight:600;
+}
+.coach .geminilink:active{transform:scale(.99)}
+@media (prefers-color-scheme:dark){.coach .geminilink{background:var(--gold);border-color:var(--gold);color:#10263A}}
+.coach .more{margin-top:12px}
+.coach .more textarea{min-height:160px;font-family:var(--sans);font-size:13px;line-height:1.65}
 
 /* ============ 카드 예시 두 개 · 상위 목표 사다리 ============ */
 .exbox + .exbox{margin-top:10px}
@@ -613,11 +645,85 @@ textarea.ans.partin{min-height:calc(3.3em + 22px);margin-top:6px;font-size:15.5p
 .refbox .rl{font-size:14.5px;line-height:1.65;color:var(--ink-soft);margin-top:6px}
 .refbox .rl b{color:var(--ink);font-weight:600}
 .refbox .rn{font-size:13.5px;line-height:1.6;color:var(--gold-deep);margin-top:8px}
+
+/* ============ 화면 안 확인 바 · 알림 배너 ============ */
+/* alert/confirm은 미니앱 화면에 뜨지 않는다 — 확인과 알림을 페이지 안에서 처리한다 */
+.notebar{position:fixed;left:0;right:0;top:0;z-index:880;display:flex;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) 14px 0;pointer-events:none}
+.notebar[hidden]{display:none}
+.notebar .nb{
+  pointer-events:auto;width:100%;max-width:520px;display:flex;gap:10px;align-items:flex-start;
+  background:var(--navy);color:var(--band-ink);border-radius:12px;padding:12px 13px;
+  font-size:14px;line-height:1.55;box-shadow:0 14px 32px -16px rgba(16,38,58,.65);
+}
+.notebar .nb.err{background:#7A2230;color:#FFF3F1}
+@media (prefers-color-scheme:dark){
+  .notebar .nb{background:var(--paper-2);color:var(--ink);border:1px solid var(--line-strong)}
+  .notebar .nb.err{background:#5E1622;color:#FFEDEA;border-color:#8A2A38}
+}
+.notebar .nbt{flex:1 1 auto;min-width:0}
+.notebar .nbx{flex:0 0 auto;background:none;border:0;padding:0 3px;font-size:17px;line-height:1.15;cursor:pointer;color:inherit;opacity:.8}
+.dlgwrap{
+  position:fixed;left:0;right:0;bottom:0;z-index:900;display:flex;justify-content:center;
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom));pointer-events:none;
+  background:linear-gradient(to top, var(--cream) 12%, transparent);
+}
+.dlgwrap[hidden]{display:none}
+.dlgcard{
+  pointer-events:auto;width:100%;max-width:520px;background:var(--paper);
+  border:1px solid var(--gold);border-radius:16px;padding:16px 16px 14px;
+  box-shadow:0 18px 46px -18px rgba(16,38,58,.6);animation:dlgin .16s ease-out;
+}
+@keyframes dlgin{from{transform:translateY(12px);opacity:.4}to{transform:none;opacity:1}}
+.dlgcard .dlgt{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.4;color:var(--ink)}
+.dlgcard .dlgb{font-size:14.5px;color:var(--ink-soft);line-height:1.6;margin-top:6px}
+.dlgcard .dlgacts{display:flex;gap:8px;margin-top:14px}
+.dlgcard .dlgacts .btn{flex:1 1 0;min-width:0;width:auto;margin:0}
+.dlgcard .btn.danger{background:var(--navy);border-color:var(--navy);color:var(--band-ink)}
+@media (prefers-color-scheme:dark){.dlgcard .btn.danger{background:var(--gold);border-color:var(--gold);color:#10263A}}
+/* 파일 고르기 입력 — display:none 대신 화면 밖 1px(일부 웹뷰에서 고르기 창이 열리지 않는 것을 막는다) */
+.visfile{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden;border:0;padding:0;margin:0;pointer-events:none}
+/* 화면 맨 아래 정적 링크 — 파일에 그대로 적힌 <a href="https://…"> (앱이 확인 후 외부 브라우저로 열어 준다) */
+.staticfoot{max-width:720px;margin:0 auto;padding:20px 18px calc(8px + env(safe-area-inset-bottom))}
+.staticfoot .sfbar{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+.staticfoot a{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;padding:8px 14px;border-radius:11px;text-decoration:none;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  font-size:15px;font-weight:600;line-height:1.3;
+}
+.staticfoot a:active{transform:scale(.99)}
+.staticfoot .sfnote{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-faint)}
+@media (prefers-color-scheme:dark){.staticfoot a{background:var(--paper-2);border-color:var(--line)}}
+@media print{.staticfoot{display:none}}
 </style>
 </head>
 <body>
 <div class="shell" id="app"></div>
 <div id="printsheet" aria-hidden="true"></div>
+
+<!-- 화면 맨 아래 정적 링크 — 미니앱 웹뷰는 파일에 그대로 적힌 <a href="https://…"> 만 외부로 열어 준다.
+     화면 코드가 만든 코치 카드 링크가 열리지 않는 기기에서도 눌러 쓸 수 있도록 같은 주소를 여기에 그대로 둔다. -->
+<footer class="staticfoot" aria-label="제미나이 링크">
+  <div class="sfbar">
+    <a href="https://gemini.google.com/app" rel="noopener noreferrer">제미나이 바로 열기 →</a>
+    <a href="https://gemini.google.com/customize/skills/d/1TqC2NgDGDsNq-Hq-ogy9ZjkL_9SFjesc?usp=sharing" rel="noopener noreferrer">돋보기 캔버스 코치 스킬 추가하기</a>
+  </div>
+  <p class="sfnote">제미나이는 구글 계정으로 로그인한 뒤 ‘추가’를 누르면 스킬이 붙습니다.</p>
+</footer>
+
+<!-- 화면 안 알림 배너 · 확인 바 (alert/confirm 대신) -->
+<div class="notebar" id="notebar" hidden></div>
+<div class="dlgwrap" id="dlgwrap" hidden>
+  <div class="dlgcard" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" aria-describedby="dlgBody">
+    <p class="dlgt" id="dlgTitle"></p>
+    <p class="dlgb" id="dlgBody"></p>
+    <div class="dlgacts">
+      <button class="btn small ghost" type="button" id="dlgCancel">취소</button>
+      <button class="btn small danger" type="button" id="dlgOk">확인</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="ansFile" class="visfile" accept=".json,application/json" tabindex="-1" aria-hidden="true">
 
 <script>
 (function(){
@@ -626,11 +732,10 @@ textarea.ans.partin{min-height:calc(3.3em + 22px);margin-top:6px;font-size:15.5p
 /* =====================================================================
    0. 기준 데이터
    ===================================================================== */
-/* AI 코치(제미나이 '돋보기-캔버스-코치' 스킬)로 이어 하기 */
-var COACH_SKILL_URL = "https://gemini.google.com/customize/skills/d/1TqC2NgDGDsNq-Hq-ogy9ZjkL_9SFjesc?usp=sharing";
-var GEMINI_URL = "https://gemini.google.com/app";
-/* 제미나이는 늘 새 탭으로 엽니다. 이름 붙인 탭은 일부 브라우저에서 돋보기 AI 탭 자체를 제미나이로 바꿔 버립니다. */
-var GEMINI_TAB = "_blank";
+/* AI 코치(제미나이 '돋보기-캔버스-코치' 스킬)로 이어 하기
+   주소를 변수로 만들지 않고 화면 코드 안에 https://… 를 그대로 적는다.
+   미니앱 화면은 파일에 그대로 적힌 <a href="https://…">만 확인을 거쳐 외부 브라우저로 열어 주기 때문에,
+   문자열을 이어 붙여 만든 링크는 눌러도 열리지 않는다. */
 
 var BR = {
   grow: {
@@ -1294,8 +1399,72 @@ function resetProgress(){
   Object.keys(state.ans).forEach(function(id){ state.ans[id] = ""; });
   STEPS.A.concat(STEPS.B).forEach(function(st){ if (st.parts) st.parts.forEach(function(f){ state.ans[f.id] = null; }); });
 }
+/* =====================================================================
+   3-1. 화면 안 확인 바 · 알림 배너
+   alert·confirm·prompt는 미니앱 화면에서 뜨지 않으므로(confirm은 늘 '아니오')
+   확인과 알림을 페이지 안에서 처리한다.
+   ===================================================================== */
+var dlgOnOk = null;
+
+function askConfirm(opt){
+  opt = opt || {};
+  var wrap = document.getElementById("dlgwrap");
+  if (!wrap){ if (opt.onOk) opt.onOk(); return; }
+  var t = document.getElementById("dlgTitle");
+  var b = document.getElementById("dlgBody");
+  if (t) t.textContent = opt.title || "확인할까요?";
+  if (b) b.textContent = opt.body || "";
+  document.getElementById("dlgOk").textContent = opt.ok || "확인";
+  document.getElementById("dlgCancel").textContent = opt.cancel || "취소";
+  dlgOnOk = opt.onOk || null;
+  wrap.hidden = false;
+  try { document.getElementById("dlgCancel").focus({ preventScroll:true }); }
+  catch(e){ try { document.getElementById("dlgCancel").focus(); } catch(e2){} }
+}
+function closeConfirm(){
+  var wrap = document.getElementById("dlgwrap");
+  if (wrap) wrap.hidden = true;
+  dlgOnOk = null;
+}
+function confirmOk(){
+  var fn = dlgOnOk;
+  closeConfirm();
+  if (fn){ try { fn(); } catch(e){} }
+}
+function wireConfirm(){
+  var wrap = document.getElementById("dlgwrap");
+  if (!wrap || wrap.getAttribute("data-wired") === "1") return;
+  wrap.setAttribute("data-wired", "1");
+  document.getElementById("dlgCancel").addEventListener("click", closeConfirm);
+  document.getElementById("dlgOk").addEventListener("click", confirmOk);
+  wrap.addEventListener("click", function(e){ if (e.target === wrap) closeConfirm(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeConfirm(); });
+}
+
+var noteTimer = null;
+function notice(msg, kind){
+  var bar = document.getElementById("notebar");
+  if (!bar) return;
+  bar.innerHTML = '<div class="nb' + (kind === "error" ? " err" : "") + '" role="status" aria-live="polite">' +
+    '<span class="nbt">' + esc(msg) + '</span>' +
+    '<button class="nbx" type="button" aria-label="알림 닫기">\u00d7</button></div>';
+  bar.hidden = false;
+  var x = bar.querySelector(".nbx");
+  if (x) x.addEventListener("click", function(){ bar.hidden = true; bar.innerHTML = ""; });
+  if (noteTimer) clearTimeout(noteTimer);
+  noteTimer = setTimeout(function(){ bar.hidden = true; bar.innerHTML = ""; }, kind === "error" ? 9000 : 6500);
+}
+
 function goHome(){
-  if (hasAnswers() && !confirm("처음 화면으로 가면 지금까지 쓴 답이 모두 지워집니다.\n남겨 두려면 ‘취소’를 누르고 ‘내 답 파일로 저장’을 먼저 하세요.\n\n그래도 모두 지우고 새로 시작할까요?")) return;
+  if (hasAnswers()){
+    askConfirm({
+      title: "정말 모두 지울까요?",
+      body: "처음 화면으로 가면 지금까지 쓴 답이 모두 지워집니다. 남겨 두려면 [취소]를 누르고 ‘내 답 파일로 저장’을 먼저 하세요.",
+      ok: "모두 지우기", cancel: "취소",
+      onOk: function(){ resetProgress(); render(); window.scrollTo(0,0); }
+    });
+    return;
+  }
   resetProgress();
   render(); window.scrollTo(0,0);
 }
@@ -1927,6 +2096,7 @@ function masthead(compact){
       '<div><p class="eyebrow">필통의 뇌과학 경영</p>' +
       '<h1>돋보기 <span class="thin">AI</span></h1>' +
       '<p class="tagline">린캔버스 · 관계 성장 코치</p></div>' +
+      '<img class="mascot-badge" src="mascot.png" alt="필통 캐릭터" loading="eager" decoding="async">' +
     '</div></header>';
 }
 
@@ -3263,7 +3433,7 @@ function viewResult(){
   h += editBar(true);
   h += '<article class="report-card">';
   h += '<header class="rhead">';
-  h += '<p class="rkicker">' + kicker + '</p>';
+  h += '<p class="rkicker"><img class="mascot-sm" src="mascot.png" alt="필통 캐릭터" decoding="async">' + kicker + '</p>';
   h += '<h2 class="rtitle">' + esc(title) + '</h2>';
   h += '<p class="rmeta">' + dateKo(now) + ' · ' + br.no + '번 ' + esc(br.label) + '</p>';
   h += '<div class="seal" aria-hidden="true"><span>돋보기<br>' + (isB ? "성장" : "9칸") + '</span></div>';
@@ -3541,68 +3711,75 @@ function coachPrompt(isFinal){
 }
 function coachBlock(isFinal){
   var isB = track() === "B";
+  var text = coachPrompt(isFinal);
   var head = isFinal ? "AI 코치와 이어서 다듬기" : "막히면 · AI 코치와 이어 하기";
   var sub = isFinal
-    ? "지금까지 적은 답을 복사하고 제미나이를 엽니다. 입력창에 붙여 넣고 보내면, 약한 칸부터 질문 하나씩 이어 갑니다."
-    : "이 단계 답을 아직 못 썼어도 그대로 누르세요. 지금까지 적은 답과 이 단계 질문을 복사하고 제미나이를 엽니다. 입력창에 붙여 넣고(Ctrl+V · 휴대폰은 길게 눌러 붙여넣기) 보내면, " + (isB ? "질문 하나씩 이어 갑니다." : "예시 두 개와 질문 하나로 이어 갑니다.");
+    ? "① 지시문 복사를 누르고, ② 제미나이 열기를 누른 뒤 입력창에 붙여 넣어 보내면 약한 칸부터 질문 하나씩 이어 갑니다."
+    : "이 단계 답을 아직 못 썼어도 그대로 하세요. ① 지시문 복사를 누르면 지금까지 적은 답과 이 단계 질문이 복사되고, ② 제미나이 열기를 누른 뒤 입력창에 붙여 넣고(Ctrl+V · 휴대폰은 길게 눌러 붙여넣기) 보내면, " + (isB ? "질문 하나씩 이어 갑니다." : "예시 두 개와 질문 하나로 이어 갑니다.");
   var first = isB ? "" :
-    '<p class="cfirst">처음 한 번만: <a href="' + COACH_SKILL_URL + '" target="_blank" rel="noopener">돋보기 캔버스 코치 스킬 추가하기</a> — 구글 계정으로 제미나이에 로그인한 뒤 ‘추가’를 누르면, 다음부터는 버튼만 누르면 됩니다.</p>';
+    '<p class="cfirst">처음 한 번만: <a href="https://gemini.google.com/customize/skills/d/1TqC2NgDGDsNq-Hq-ogy9ZjkL_9SFjesc?usp=sharing" rel="noopener noreferrer">돋보기 캔버스 코치 스킬 추가하기</a> — 구글 계정으로 제미나이에 로그인한 뒤 ‘추가’를 누르면, 다음부터는 버튼만 누르면 됩니다.</p>';
   return '<section class="coach" aria-label="AI 코치와 이어 하기">' +
     '<p class="ch"><span class="dot" aria-hidden="true"></span>' + head + '</p>' +
     '<p class="cs">' + sub + '</p>' +
-    '<button class="btn small" type="button" data-coach="' + (isFinal ? "final" : "step") + '">' + (isFinal ? "내 답 제미나이와 다듬기" : "막힌 답변 제미나이에게 묻기") + '</button>' +
-    '<p class="cfirst">제미나이가 마지막에 주는 <b>‘돋보기 AI에 붙여 넣을 답: …’</b> 한 줄만 복사해 이 칸에 붙여 넣으세요. 예시는 남의 사례라 복사하지 않습니다. 돋보기 AI는 처음 탭에 그대로 열려 있습니다(휴대폰은 탭 버튼에서 ‘돋보기 AI’를 고르세요).</p>' +
+    '<div class="coachacts">' +
+      '<button class="btn small" type="button" data-coachcopy="' + (isFinal ? "final" : "step") + '">지시문 복사</button>' +
+      '<a class="geminilink" href="https://gemini.google.com/app" rel="noopener noreferrer">제미나이 열기 →</a>' +
+    '</div>' +
     '<p class="copystat" id="coachStat" role="status"></p>' +
-    '<p class="copen is-hidden" id="coachOpen"><a href="' + GEMINI_URL + '" target="' + GEMINI_TAB + '" rel="noopener">제미나이 열기 →</a></p>' +
-    '<div class="fallback is-hidden" id="fallbackC"></div>' +
+    '<details class="more" id="coachMore" data-coachfinal="' + (isFinal ? "1" : "0") + '"><summary>지시문 직접 보기 · 길게 눌러 복사</summary>' +
+      '<div class="morebody"><p class="soft" style="margin-top:0">자동 복사가 안 되면 아래 글자를 길게 눌러 전체 선택한 뒤 복사하세요. 그대로 제미나이 입력창에 붙여 넣으면 됩니다.</p>' +
+      '<textarea class="rinput small" id="coachText" readonly aria-label="제미나이에 붙여 넣을 지시문">' + esc(text) + '</textarea>' +
+      '<button class="btn small ghost" type="button" id="coachSel">전체 선택</button></div></details>' +
+    '<p class="cfirst">제미나이가 마지막에 주는 <b>‘돋보기 AI에 붙여 넣을 답: …’</b> 한 줄만 복사해 이 칸에 붙여 넣으세요. 예시는 남의 사례라 복사하지 않습니다. 돋보기 AI는 처음 탭에 그대로 열려 있습니다(휴대폰은 탭 버튼에서 ‘돋보기 AI’를 고르세요).</p>' +
     first +
   '</section>';
+}
+/* 복사 — execCommand만 쓴다(막히면 펼쳐서 길게 눌러 복사하는 박스를 보여 준다) */
+function copyPlain(text){
+  var ok = false;
+  try {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.left = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+  } catch(e){ ok = false; }
+  return !!ok;
+}
+/* 화면에 붙은 지시문 박스는 화면을 그릴 때의 답을 담고 있다.
+   그사이 답을 고쳤을 수 있으니, 펼칠 때·복사할 때 지금 답으로 다시 채운다. */
+function refreshCoachText(){
+  var ta = document.getElementById("coachText");
+  var d = document.getElementById("coachMore");
+  if (!ta || !d) return;
+  var t = coachPrompt(d.getAttribute("data-coachfinal") === "1");
+  if (ta.value !== t) ta.value = t;
+}
+function openCoachText(){
+  var d = document.getElementById("coachMore");
+  if (d) d.open = true;
+  refreshCoachText();
+  var ta = document.getElementById("coachText");
+  if (!ta) return;
+  try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); } catch(e){}
 }
 function coachGo(isFinal){
   var text = coachPrompt(isFinal);
   var stat = document.getElementById("coachStat");
-  var ok = false;
-  try {
-    var ta = document.createElement("textarea");
-    ta.value = text; ta.setAttribute("readonly", "");
-    ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select(); ta.setSelectionRange(0, text.length);
-    ok = document.execCommand("copy");
-    document.body.removeChild(ta);
-  } catch(e){ ok = false; }
-  var openP = document.getElementById("coachOpen");
-  var box0 = document.getElementById("fallbackC");
-  if (ok){
-    if (stat) stat.textContent = "복사했습니다. 열린 제미나이 입력창에 붙여 넣고 보내세요.";
-    if (box0){ box0.className = "fallback is-hidden"; box0.innerHTML = ""; }
-    try { window.open(GEMINI_URL, GEMINI_TAB, "noopener"); } catch(e){}
-    if (openP) openP.classList.remove("is-hidden");
+  if (copyPlain(text)){
+    if (stat) stat.textContent = "지시문을 복사했습니다. ‘제미나이 열기’를 눌러 입력창에 붙여 넣고 보내세요.";
     return;
   }
-  /* 예전 복사 방식이 막힌 브라우저 — 새 방식으로 한 번 더 시도하고, 열기는 링크로 */
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){
-      if (stat) stat.textContent = "복사했습니다. 아래 ‘제미나이 열기’를 눌러 입력창에 붙여 넣고 보내세요.";
-      if (openP) openP.classList.remove("is-hidden");
-    }, function(){ coachFallback(text); });
-    return;
-  }
-  coachFallback(text);
-}
-function coachFallback(text){
-  var stat = document.getElementById("coachStat");
-  var openP = document.getElementById("coachOpen");
-  if (stat) stat.textContent = "이 화면에서는 자동 복사가 막혀 있습니다. 아래 칸을 전체 선택해 복사한 뒤, ‘제미나이 열기’를 눌러 붙여 넣으세요.";
-  var box = document.getElementById("fallbackC");
-  if (box){
-    box.className = "fallback";
-    box.innerHTML = '<textarea class="rinput small" id="fallbackTextC" readonly aria-label="복사할 내용">' + esc(text) + '</textarea>' +
-      '<button class="btn small ghost" type="button" id="fallbackSelC">전체 선택</button>';
-    var fta = document.getElementById("fallbackTextC"), fsel = document.getElementById("fallbackSelC");
-    if (fsel && fta) fsel.addEventListener("click", function(){ try { fta.focus(); fta.select(); fta.setSelectionRange(0, fta.value.length); } catch(e){} });
-  }
-  if (openP) openP.classList.remove("is-hidden");
+  if (stat) stat.textContent = "이 화면에서는 자동 복사가 막혀 있습니다. 아래 ‘지시문 직접 보기’를 펼쳐 글자를 길게 눌러 복사하세요.";
+  openCoachText();
 }
 
 function moreBlock(){
@@ -3838,7 +4015,7 @@ function nlFoot(page, total){
 function pageCanvasNL(){
   var A = state.ans;
   var h = '<section class="sheet nl">';
-  h += '<div class="nl-top"><div><p class="nl-kick">워크시트 1</p><h1 class="nl-title">나의 뉴로-린 캔버스</h1></div>' +
+  h += '<div class="nl-top"><div class="nl-head"><img class="nl-mascot" src="mascot.png" alt="" onerror="this.remove()"><div><p class="nl-kick">워크시트 1</p><h1 class="nl-title">나의 뉴로-린 캔버스</h1></div></div>' +
     '<p class="nl-right">사업 (또는 ‘나라는 1인 기업’) : <u>' + (subVal("biz") ? esc(subVal("biz")) : '&nbsp;') + '</u><br>[확인됨] · [가설] · ‘확인 필요’를 칸마다 표시</p></div>';
   h += '<div class="nl-grid">';
   h += nlCell("t", "1 / 1 / 3 / 3", "① 문제", "고객이 한 말로 · 1~3개", c1Body(), ["지금 쓰는 대안", subVal("c1x")]);
@@ -3864,7 +4041,7 @@ function pageDeclNL(isB){
   var week = String(weekLine(isB) || "").trim();
   var V = declHintWord();
   var h = '<section class="sheet nl">';
-  h += '<div class="nl-top"><div><p class="nl-kick">' + (isB ? '워크시트 · 관계·개인 성장' : '워크시트 2') + '</p><h1 class="nl-title">나의 존재 선언문</h1></div></div>';
+  h += '<div class="nl-top"><div class="nl-head"><img class="nl-mascot" src="mascot.png" alt="" onerror="this.remove()"><div><p class="nl-kick">' + (isB ? '워크시트 · 관계·개인 성장' : '워크시트 2') + '</p><h1 class="nl-title">나의 존재 선언문</h1></div></div></div>';
   h += '<div class="nl-spacer"></div>';
   h += '<div class="nl-decl">';
   if (one){
@@ -4475,8 +4652,23 @@ function wire(){
     t.addEventListener("input", function(){ saveAns(t.getAttribute("data-ladder"), t.value); });
   });
 
-  Array.prototype.forEach.call(app.querySelectorAll("[data-coach]"), function(b){
-    b.addEventListener("click", function(){ coachGo(b.getAttribute("data-coach") === "final"); });
+  Array.prototype.forEach.call(app.querySelectorAll("[data-coachcopy]"), function(b){
+    b.addEventListener("click", function(){ coachGo(b.getAttribute("data-coachcopy") === "final"); });
+  });
+
+  var csel = document.getElementById("coachSel");
+  if (csel) csel.addEventListener("click", function(){
+    var ta = document.getElementById("coachText");
+    if (ta){ try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); } catch(e){} }
+  });
+  var ctxt = document.getElementById("coachText");
+  if (ctxt) ctxt.addEventListener("click", function(){ try { this.select(); } catch(e){} });
+  var cmore = document.getElementById("coachMore");
+  if (cmore) cmore.addEventListener("toggle", function(){
+    if (!this.open) return;
+    refreshCoachText();
+    var ta2 = document.getElementById("coachText");
+    if (ta2){ try { ta2.focus(); ta2.select(); ta2.setSelectionRange(0, ta2.value.length); } catch(e){} }
   });
 
   var cp = document.getElementById("copyPrompt");
@@ -4518,27 +4710,12 @@ function finish(){
 }
 
 function copyText(text, stat){
-  var okMsg = "복사했습니다. 붙여 넣을 곳으로 가져가세요.";
-  function done(){ if (stat) stat.textContent = okMsg; }
-  function fail(){
-    if (stat) stat.textContent = "이 화면에서는 자동 복사가 막혀 있습니다. 아래 칸에서 직접 선택해 복사해 주세요.";
-    showFallback(text, stat);
+  if (copyPlain(text)){
+    if (stat) stat.textContent = "복사했습니다. 붙여 넣을 곳으로 가져가세요.";
+    return;
   }
-  try {
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly","");
-    ta.style.position = "fixed";
-    ta.style.top = "-1000px";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    ta.setSelectionRange(0, text.length);
-    var ok = document.execCommand("copy");
-    document.body.removeChild(ta);
-    if (ok) { done(); return; }
-  } catch(e){}
-  fail();
+  if (stat) stat.textContent = "이 화면에서는 자동 복사가 막혀 있습니다. 아래 칸을 길게 눌러 전체 선택한 뒤 복사해 주세요.";
+  showFallback(text, stat);
 }
 
 function showFallback(text, stat){
@@ -4548,7 +4725,7 @@ function showFallback(text, stat){
   var taId = second ? "fallbackText2" : "fallbackText";
   var btnId = second ? "fallbackSel2" : "fallbackSel";
   box.className = "fallback";
-  box.innerHTML = '<p class="fbnote">아래 글자를 길게 눌러 전체 선택한 뒤 복사해 주세요. 파일로 저장(.md)을 눌러도 같은 내용이 저장됩니다.</p>' +
+  box.innerHTML = '<p class="fbnote">아래 박스를 길게 눌러 전체 선택한 뒤 복사해 주세요. 파일로 저장(.md)을 눌러도 같은 내용이 저장됩니다.</p>' +
     '<textarea class="rinput small" id="' + taId + '" readonly aria-label="복사할 내용">' + esc(text) + '</textarea>' +
     '<button class="btn small" type="button" id="' + btnId + '">전체 선택</button>';
   var ta = document.getElementById(taId);
@@ -4556,6 +4733,7 @@ function showFallback(text, stat){
   if (sel && ta) sel.addEventListener("click", function(){
     try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); } catch(e){}
   });
+  if (ta) ta.addEventListener("click", function(){ try { this.select(); } catch(e){} });
   if (ta) { try { ta.focus(); } catch(e){} }
 }
 
@@ -4601,7 +4779,9 @@ function allSaved(){
   return o;
 }
 function hasAnswers(){
-  return Object.keys(state.ans).some(function(id){ return String(state.ans[id] || "").trim() !== ""; });
+  if (Object.keys(state.ans).some(function(id){ return String(state.ans[id] || "").trim() !== ""; })) return true;
+  var more = [state.declA, state.declB, state.valueA, state.valueB, state.hlineA, state.hlineB, state.meaningA, state.meaningB, state.relationA];
+  return more.some(function(v){ return String(v || "").trim() !== ""; });
 }
 function saveAnswers(){
   var data = { app: "dotbogi", ver: 1, saved: new Date().toISOString(), items: allSaved() };
@@ -4622,26 +4802,62 @@ function saveAnswers(){
   }
 }
 function pickAnswers(){
-  var inp = document.createElement("input");
-  inp.type = "file"; inp.accept = ".json,application/json"; inp.style.display = "none";
+  var inp = document.getElementById("ansFile");
+  if (!inp){ notice("이 화면에서는 파일 고르기를 열 수 없습니다.", "error"); return; }
+  try { inp.value = ""; } catch(e){}
+  inp.click();
+}
+function wireAnsFile(){
+  var inp = document.getElementById("ansFile");
+  if (!inp || inp.getAttribute("data-wired") === "1") return;
+  inp.setAttribute("data-wired", "1");
   inp.addEventListener("change", function(){
     var f = inp.files && inp.files[0];
     if (!f) return;
+    if (f.size > 3 * 1024 * 1024){
+      notice("파일이 너무 큽니다. ‘내 답 파일로 저장’으로 방금 받은 .json 파일을 골라 주세요.", "error");
+      return;
+    }
     var rd = new FileReader();
     rd.onload = function(){ applyAnswers(String(rd.result || "")); };
+    rd.onerror = function(){ notice("파일을 읽지 못했습니다. 같은 파일을 한 번 더 골라 주세요.", "error"); };
     rd.readAsText(f, "utf-8");
   });
-  document.body.appendChild(inp); inp.click();
-  setTimeout(function(){ inp.remove(); }, 60000);
+}
+/* 파일 안에서 실제로 채워진 답(dotbogi.v2.ans.*) 개수 */
+function answersIn(data){
+  var n = 0;
+  if (!data || !data.items) return 0;
+  Object.keys(data.items).forEach(function(k){
+    if (k.indexOf("dotbogi.v2.ans.") === 0 && String(data.items[k] || "").trim() !== "") n++;
+  });
+  return n;
 }
 function applyAnswers(txt){
   var data;
   try { data = JSON.parse(txt); } catch(e){ data = null; }
   if (!data || data.app !== "dotbogi" || !data.items || typeof data.items !== "object"){
-    alert("돋보기 AI에서 저장한 답 파일(.json)이 아닙니다.");
+    notice("돋보기 AI에서 저장한 답 파일(.json)이 아닙니다. ‘내 답 파일로 저장’으로 받은 파일을 골라 주세요.", "error");
     return;
   }
-  if (hasAnswers() && !confirm("지금 화면에 있는 답을 지우고, 파일의 답으로 바꿉니다. 계속할까요?")) return;
+  var mine = Object.keys(data.items).filter(function(k){ return k.indexOf("dotbogi.") === 0; });
+  if (!mine.length){
+    notice("이 파일에는 불러올 답이 없습니다. 빈 파일이거나 다른 앱에서 만든 파일입니다.", "error");
+    return;
+  }
+  var n = answersIn(data);
+  if (hasAnswers()){
+    askConfirm({
+      title: "파일의 답으로 바꿀까요?",
+      body: "지금 화면에 있는 답을 지우고, 파일에 저장된 답" + (n ? " " + n + "칸" : "") + "으로 바꿉니다.",
+      ok: "파일 답 불러오기", cancel: "취소",
+      onOk: function(){ applyAnswersNow(data, n); }
+    });
+    return;
+  }
+  applyAnswersNow(data, n);
+}
+function applyAnswersNow(data, n){
   resetProgress();
   Object.keys(data.items).forEach(function(k){
     if (k.indexOf("dotbogi.") === 0 && typeof data.items[k] === "string") sset(k, data.items[k]);
@@ -4650,9 +4866,12 @@ function applyAnswers(txt){
   alignLinesToValue();
   if (state.branch && state.done){ state.view = "result"; sset(K.view, "result"); }
   render(); window.scrollTo(0,0);
+  notice(n ? "파일에서 답 " + n + "칸을 불러왔습니다. 이어서 고치면 됩니다." : "파일에서 저장한 상태를 불러왔습니다. 이어서 고치면 됩니다.");
 }
 
 function boot(){
+  wireConfirm();
+  wireAnsFile();
   load();
   alignLinesToValue();
   render();
